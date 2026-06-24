@@ -1,0 +1,63 @@
+services:
+  mysql:
+    image: mariadb:11
+    container_name: diallog_db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${DB_NAME:-ats}
+      MYSQL_USER: ${DB_USER:-asterisk}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-asterisk}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - diallog-net
+
+  backend:
+    image: golang:1.26-alpine
+    container_name: diallog_backend
+    working_dir: /app
+    env_file: .env
+    volumes:
+      - ./backend:/app
+      - ${MONITOR_DIR:-/tmp/monitor}:${MONITOR_DIR:-/tmp/monitor}:ro
+    environment:
+      - CGO_ENABLED=0
+    command: sh -c "go install github.com/air-verse/air@latest && air -c .air.toml"
+    ports:
+      - "${HOST_APP_PORT:-8080}:8080"
+    depends_on:
+      - mysql
+    networks:
+      - diallog-net
+
+  frontend:
+    image: node:22-alpine
+    container_name: diallog_frontend
+    working_dir: /app/frontend
+    volumes:
+      - .:/app
+    command: sh -c "if [ -f package.json ]; then npm install && npm run dev -- --host 0.0.0.0 --port 5173; else tail -f /dev/null; fi"
+    ports:
+      - "${HOST_FRONTEND_PORT:-5173}:5173"
+    networks:
+      - diallog-net
+
+  dbadmin:
+    image: phpmyadmin:latest
+    container_name: diallog_dbadmin
+    restart: always
+    ports:
+      - "${HOST_PMA_PORT:-8081}:80"
+    environment:
+      - PMA_HOSTS=diallog_db
+    networks:
+      - diallog-net
+
+volumes:
+  mysql_data:
+
+networks:
+  diallog-net:
+    driver: bridge

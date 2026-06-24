@@ -1,0 +1,32 @@
+# OS & Editor
+.idea/
+.vscode/
+.DS_Store
+
+# Backend (Go)
+backend/tmp/
+backend/.go-cache/
+*-app
+*-app.exe
+
+# Frontend (Node/Svelte)
+node_modules/
+build/
+.svelte-kit/
+frontend/node_modules/
+frontend/.svelte-kit/
+
+# Встроенная статика
+backend/static-dist/*
+!backend/static-dist/index.html
+
+# Environment & Logs
+.env
+*.log
+
+# Database
+data/*
+!data/.gitkeep
+
+# Another App
+Asterisk-CDR-Viewer-Mod
