@@ -1,0 +1,98 @@
+<script lang="ts">
+	import { onMount, onDestroy } from 'svelte';
+	import flatpickr from 'flatpickr';
+	import 'flatpickr/dist/flatpickr.min.css';
+	import type { Instance } from 'flatpickr/dist/types/instance';
+
+	let { value = $bindable(''), placeholder = '', class: className = '' } = $props<{
+		value?: string;
+		placeholder?: string;
+		class?: string;
+	}>();
+
+	let inputElement: HTMLInputElement;
+	let fp: Instance | undefined;
+
+	onMount(() => {
+		fp = flatpickr(inputElement, {
+			enableTime: true,
+			dateFormat: "Y-m-d\\TH:i",
+			altInput: true,
+			altFormat: "m/d/Y, H:i",
+			defaultDate: value,
+			onChange: (selectedDates, dateStr) => {
+				value = dateStr;
+			}
+		}) as Instance;
+	});
+
+	$effect(() => {
+		if (fp && value !== inputElement.value) {
+			fp.setDate(value, false);
+		}
+	});
+
+	onDestroy(() => {
+		if (fp) fp.destroy();
+	});
+</script>
+
+<div class="relative w-full">
+	<input
+		bind:this={inputElement}
+		type="text"
+		class={className}
+		{placeholder}
+	/>
+	<svg class="h-4 w-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+		<rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+		<line x1="16" y1="2" x2="16" y2="6" />
+		<line x1="8" y1="2" x2="8" y2="6" />
+		<line x1="3" y1="10" x2="21" y2="10" />
+	</svg>
+</div>
+
+<style>
+	:global(.flatpickr-calendar) {
+		font-family: inherit;
+		box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+		border: 1px solid #e2e8f0;
+		border-radius: 0.75rem;
+	}
+	:global(.dark .flatpickr-calendar) {
+		background: #1f2937;
+		border-color: #374151;
+		box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.5);
+	}
+	:global(.flatpickr-day.selected) {
+		background-color: #0f172a !important;
+		border-color: #0f172a !important;
+	}
+	:global(.dark .flatpickr-day.selected) {
+		background-color: #f8fafc !important;
+		border-color: #f8fafc !important;
+		color: #0f172a !important;
+	}
+	:global(.flatpickr-day:hover) {
+		background-color: #f1f5f9;
+	}
+	:global(.dark .flatpickr-day:hover) {
+		background-color: #374151;
+	}
+	:global(.dark .flatpickr-months .flatpickr-month),
+	:global(.dark .flatpickr-months .flatpickr-prev-month),
+	:global(.dark .flatpickr-months .flatpickr-next-month),
+	:global(.dark .flatpickr-weekday),
+	:global(.dark .flatpickr-day) {
+		color: #f3f4f6;
+		fill: #f3f4f6;
+	}
+	:global(.dark .flatpickr-time input),
+	:global(.dark .flatpickr-time .flatpickr-am-pm) {
+		color: #f3f4f6;
+	}
+	:global(.dark .flatpickr-time input:hover),
+	:global(.dark .flatpickr-time .flatpickr-am-pm:hover) {
+		background-color: #374151;
+	}
+</style>

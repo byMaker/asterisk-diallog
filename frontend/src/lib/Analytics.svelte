@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import Chart from 'chart.js/auto';
+	import Select from '$lib/Select.svelte';
 
 	let { params } = $props<{ params: string }>();
 
@@ -94,8 +95,10 @@
 	}
 
 	$effect(() => {
-		// When params change from parent, reload stats
-		if (params !== undefined) {
+		// When params or grouping changes, reload stats
+		const currentParams = params;
+		const currentGrouping = grouping;
+		if (currentParams !== undefined) {
 			loadStats();
 		}
 	});
@@ -106,45 +109,44 @@
 			updateCharts();
 		}
 	});
-
-	// When grouping changes, reload stats
-	function onGroupingChange(e: Event) {
-		grouping = (e.target as HTMLSelectElement).value;
-		loadStats();
-	}
 </script>
 
-<div class="bg-white p-4 rounded-lg shadow-sm border border-slate-200">
-	<div class="flex justify-between items-center mb-6 border-b border-slate-100 pb-4">
-		<h2 class="text-lg font-semibold text-slate-800">Analytics Dashboard</h2>
-		<select class="border-slate-300 rounded text-sm focus:ring-indigo-500 focus:border-indigo-500 py-1.5" value={grouping} onchange={onGroupingChange}>
-			<option value="day">Group by Day</option>
-			<option value="hour">Group by Hour</option>
-		</select>
+<div class="card p-5 overflow-visible">
+	<div class="flex justify-between items-center mb-6 border-b border-slate-200 dark:border-[#374151] pb-4">
+		<h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Analytics Dashboard</h2>
+		<div class="form-group mb-0 max-w-[200px] relative">
+			<Select 
+				bind:value={grouping}
+				options={[
+					{ value: 'day', label: 'Group by Day' },
+					{ value: 'hour', label: 'Group by Hour' }
+				]}
+			/>
+		</div>
 	</div>
 
 	{#if loading}
 		<div class="py-12 flex justify-center">
-			<div class="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+			<div class="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600 dark:border-teal-500"></div>
 		</div>
 	{:else if error}
-		<div class="text-red-600 text-sm p-4 bg-red-50 rounded border border-red-200">{error}</div>
+		<div class="text-red-600 dark:text-red-400 text-sm p-4 bg-red-50 dark:bg-[#2e1919] rounded border border-red-200 dark:border-red-800/50">{error}</div>
 	{:else if stats.length === 0}
-		<div class="text-slate-500 text-center py-12">No data available for the selected filters.</div>
+		<div class="text-slate-500 dark:text-slate-400 text-center py-12">No data available for the selected filters.</div>
 	{:else}
 		<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 			<!-- Call Volume -->
-			<div class="h-72 border border-slate-100 rounded-lg p-3">
+			<div class="h-72 border border-slate-200 dark:border-[#374151] rounded-lg p-3">
 				<canvas bind:this={volumeChartCanvas}></canvas>
 			</div>
 			
 			<!-- Minute Usage -->
-			<div class="h-72 border border-slate-100 rounded-lg p-3">
+			<div class="h-72 border border-slate-200 dark:border-[#374151] rounded-lg p-3">
 				<canvas bind:this={minutesChartCanvas}></canvas>
 			</div>
 
 			<!-- Concurrent Calls -->
-			<div class="h-72 border border-slate-100 rounded-lg p-3 md:col-span-2">
+			<div class="h-72 border border-slate-200 dark:border-[#374151] rounded-lg p-3 md:col-span-2">
 				<canvas bind:this={concurrentChartCanvas}></canvas>
 			</div>
 		</div>
