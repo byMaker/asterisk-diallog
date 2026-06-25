@@ -51,14 +51,14 @@
 	></audio>
 
 	<button 
-		class="w-8 h-8 flex items-center justify-center rounded-full bg-teal-500 hover:bg-teal-600 text-white shrink-0 shadow-sm transition-colors cursor-pointer"
+		class="cursor-pointer flex items-center justify-center w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20 shrink-0"
 		onclick={togglePlay}
 		type="button"
 	>
 		{#if playing}
-			<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
+			<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
 		{:else}
-			<svg class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+			<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg>
 		{/if}
 	</button>
 

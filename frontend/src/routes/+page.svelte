@@ -1,15 +1,32 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { browser } from '$app/environment';
+	import { addToast } from '$lib/toast.svelte.js';
 	import Analytics from '$lib/Analytics.svelte';
 	import Select from '$lib/Select.svelte';
 	import DateTimePicker from '$lib/DateTimePicker.svelte';
 	import AudioPlayer from '$lib/AudioPlayer.svelte';
 	import CommentPopover from '$lib/CommentPopover.svelte';
+	import Modal from '$lib/Modal.svelte';
+	import Tooltip from '$lib/Tooltip.svelte';
 
 	let calls = $state<any[]>([]);
 	let loading = $state(true);
 	let error = $state<string | null>(null);
+	let activeAudioCall = $state<any>(null);
+	
+	let page = $state(1);
+	let itemsPerPage = $state(100);
+	let totalCalls = $state(0);
+
+	let isPaginationDropdownOpen = $state(false);
+	let paginationDropdownRef = $state<HTMLElement | null>(null);
+
+	function handleWindowClick(e: MouseEvent) {
+		if (isPaginationDropdownOpen && paginationDropdownRef && !paginationDropdownRef.contains(e.target as Node)) {
+			isPaginationDropdownOpen = false;
+		}
+	}
 
 	let activeTab = $state(browser ? (localStorage.getItem('activeTab') || 'records') : 'records');
 	let dateFormat = $state('DD.MM.YYYY');
@@ -39,6 +56,9 @@
 		if (filterStatus) params.append('disposition', filterStatus);
 		if (filterDateFrom) params.append('date_from', filterDateFrom);
 		if (filterDateTo) params.append('date_to', filterDateTo);
+		
+		params.append('limit', itemsPerPage.toString());
+		params.append('page', page.toString());
 		return params.toString();
 	}
 
@@ -49,9 +69,20 @@
 			loading = true;
 			const res = await fetch('/api/calls?' + buildParams());
 			if (!res.ok) throw new Error('Failed to load calls');
-			calls = await res.json();
+			const json = await res.json();
+			if (json.data) {
+				calls = json.data;
+				totalCalls = json.total;
+			} else {
+				calls = json;
+			}
+			
+			if (calls.length === 0) {
+				addToast('No records found for the given criteria', 'warning');
+			}
 		} catch (err: any) {
 			error = err.message;
+			addToast('Error loading data: ' + err.message, 'error');
 		} finally {
 			loading = false;
 		}
@@ -95,6 +126,10 @@
 	onMount(() => {
 		const savedFormat = localStorage.getItem('dateFormat');
 		if (savedFormat) dateFormat = savedFormat;
+		
+		const savedLimit = localStorage.getItem('itemsPerPage');
+		if (savedLimit) itemsPerPage = parseInt(savedLimit, 10);
+		
 		loadCalls();
 	});
 
@@ -122,26 +157,51 @@
 		
 		return { date: datePart, time: `${hours}:${minutes}` };
 	}
+
+	function formatCallerId(clid: string, src: string) {
+		if (!clid) return '';
+		let cleaned = clid.replace(new RegExp(`<${src}>`, 'g'), '').replace(/"/g, '').trim();
+		if (cleaned === src) return '';
+		return cleaned;
+	}
 </script>
 
-	<div class="max-w-[98%] mx-auto space-y-4">
+<svelte:window onclick={handleWindowClick} />
+
+	<div class="w-full space-y-4 lg:h-[calc(100vh-32px)] lg:flex lg:flex-col">
 		<!-- Header & Actions -->
-		<header class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 relative">
-			<div>
-				<h1 class="text-xl font-bold tracking-tight text-slate-900">Asterisk Diallog</h1>
+		<header class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative px-2 sm:px-0 z-[100]">
+			<div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+				<h1 class="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Asterisk Diallog</h1>
+				
+				<!-- Tabs Navigation -->
+				<div class="flex p-1 space-x-1 bg-slate-100 dark:bg-[#1a2234] rounded-lg w-max shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] border border-slate-200/80 dark:border-[#374151]">
+					<button class={`px-4 py-1.5 text-sm font-medium rounded-md transition-all ${activeTab === 'records' ? 'bg-white dark:bg-[#374151] text-teal-700 dark:text-teal-400 shadow-sm border border-slate-200/50 dark:border-[#475569]/50' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-[#252f43]'}`} onclick={() => activeTab = 'records'}>
+						Records
+					</button>
+					<button class={`px-4 py-1.5 text-sm font-medium rounded-md transition-all ${activeTab === 'analytics' ? 'bg-white dark:bg-[#374151] text-teal-700 dark:text-teal-400 shadow-sm border border-slate-200/50 dark:border-[#475569]/50' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-[#252f43]'}`} onclick={() => activeTab = 'analytics'}>
+						Analytics & Graphs
+					</button>
+				</div>
 			</div>
 			<div class="flex gap-2 w-full sm:w-auto items-center">
-				<a href={`/api/reports/csv?${currentParamsString}`} target="_blank" class="btn-secondary">
-					<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-					Export CSV
-				</a>
-				<button class="btn-primary" onclick={loadCalls}>
-					<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-					Refresh Data
-				</button>
-				<a href="/settings" class="btn-ghost w-9 h-9 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors p-0" title="Settings">
-					<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/><circle cx="12" cy="12" r="3"/></svg>
-				</a>
+				<Tooltip text="Export CSV" position="bottom">
+					<a href={`/api/reports/csv?${currentParamsString}`} target="_blank" class="btn-ghost w-9 h-9 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors p-0">
+						<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+					</a>
+				</Tooltip>
+				
+				<Tooltip text="Refresh Data" position="bottom">
+					<button class="btn-ghost w-9 h-9 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors p-0" onclick={() => { page = 1; loadCalls(); }}>
+						<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+					</button>
+				</Tooltip>
+
+				<Tooltip text="Settings" position="bottom">
+					<a href="/settings" class="btn-ghost w-9 h-9 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors p-0">
+						<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/><circle cx="12" cy="12" r="3"/></svg>
+					</a>
+				</Tooltip>
 			</div>
 		</header>
 
@@ -150,7 +210,7 @@
 		{/if}
 
 		<!-- Filters -->
-		<div class="card p-4 flex flex-wrap gap-4 items-center overflow-visible">
+		<div class="grid grid-cols-2 xl:grid-cols-6 gap-3 items-end overflow-visible">
 			<div class="form-group">
 				<input type="text" class="form-input" bind:value={filterSrc} placeholder="Source...">
 			</div>
@@ -158,64 +218,59 @@
 				<input type="text" class="form-input" bind:value={filterDst} placeholder="Destination...">
 			</div>
 			<div class="form-group relative">
-				<Select 
-					bind:value={filterStatus} 
-					options={[
-						{ value: '', label: 'Status: All', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400"><circle cx="12" cy="12" r="10"/></svg>' },
-						{ value: 'ANSWERED', label: 'Answered', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-teal-500"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>' },
-						{ value: 'NO ANSWER', label: 'No Answer', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>' },
-						{ value: 'BUSY', label: 'Busy', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-orange-500"><circle cx="12" cy="12" r="10"/><line x1="8" x2="16" y1="12" y2="12"/></svg>' },
-						{ value: 'FAILED', label: 'Failed', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-500"><circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/></svg>' }
-					]} 
-				/>
-			</div>
-			<div class="form-group min-w-[150px] relative">
 				<DateTimePicker class="form-input text-slate-500 w-full pl-3 pr-10" bind:value={filterDateFrom} placeholder="From Date" />
 			</div>
-			<div class="form-group min-w-[150px] relative">
+			<div class="form-group relative">
 				<DateTimePicker class="form-input text-slate-500 w-full pl-3 pr-10" bind:value={filterDateTo} placeholder="To Date" />
 			</div>
-			<div class="flex gap-2 w-full sm:w-auto mt-2 sm:mt-0">
-				<button class="btn-secondary" onclick={() => {
-					filterExten = '';
-					filterStatus = '';
-					filterDateFrom = defaultFrom;
-					filterDateTo = defaultTo;
-				}}>Clear</button>
-				<button class="btn-primary" onclick={loadCalls}>Search</button>
+			<div class="col-span-2 flex gap-4">
+				<div class="w-1/2 relative">
+					<Select 
+						bind:value={filterStatus} 
+						options={[
+							{ value: '', label: 'Status: All', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400"><circle cx="12" cy="12" r="10"/></svg>' },
+							{ value: 'ANSWERED', label: 'Answered', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-teal-500"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>' },
+							{ value: 'NO ANSWER', label: 'No Answer', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>' },
+							{ value: 'BUSY', label: 'Busy', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-orange-500"><circle cx="12" cy="12" r="10"/><line x1="8" x2="16" y1="12" y2="12"/></svg>' },
+							{ value: 'FAILED', label: 'Failed', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-500"><circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/></svg>' }
+						]} 
+					/>
+				</div>
+				<div class="w-1/2 flex gap-2">
+					<button class="btn-secondary flex-1" onclick={() => {
+						page = 1;
+						filterSrc = '';
+						filterDst = '';
+						filterStatus = '';
+						filterDateFrom = '';
+						filterDateTo = '';
+						loadCalls();
+					}}>Clear</button>
+					<button class="btn-primary flex-1" onclick={() => { page = 1; loadCalls(); }}>Search</button>
+				</div>
 			</div>
 		</div>
 
-		<!-- Tabs Navigation -->
-		<div class="flex p-1 space-x-1 bg-slate-100 dark:bg-[#1a2234] rounded-lg w-max mt-4 mb-2 shadow-inner border border-slate-200 dark:border-[#374151]">
-			<button class={`px-4 py-1.5 text-sm font-medium rounded-md transition-all ${activeTab === 'records' ? 'bg-white dark:bg-[#374151] text-teal-700 dark:text-teal-400 shadow-sm border border-slate-200/50 dark:border-[#475569]/50' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-[#252f43]'}`} onclick={() => activeTab = 'records'}>
-				Records
-			</button>
-			<button class={`px-4 py-1.5 text-sm font-medium rounded-md transition-all ${activeTab === 'analytics' ? 'bg-white dark:bg-[#374151] text-teal-700 dark:text-teal-400 shadow-sm border border-slate-200/50 dark:border-[#475569]/50' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-[#252f43]'}`} onclick={() => activeTab = 'analytics'}>
-				Analytics & Graphs
-			</button>
-		</div>
 
 		{#if activeTab === 'records'}
 			<!-- Table View -->
-			<div class="card">
-				<div class="table-container">
+			<div class="card lg:flex-1 lg:flex lg:flex-col lg:min-h-0">
+				<div class="table-container lg:flex-1 lg:overflow-y-auto">
 					<table class="table-base">
 						<thead>
 							<tr>
-								<th class="table-th sticky left-0 z-20 !border-r-0 shadow-[inset_-1px_0_0_0_#e2e8f0] dark:shadow-[inset_-1px_0_0_0_#374151]">Date</th>
-								<th class="table-th">Status</th>
+								<th class="table-th sticky left-0 z-20 lg:z-30 !border-r-0 shadow-[inset_-1px_0_0_0_#e2e8f0] dark:shadow-[inset_-1px_0_0_0_#374151]">Date</th>
+								<th class="table-th hidden sm:table-cell">Status</th>
 								<th class="table-th">Source</th>
-								<th class="table-th">Destination</th>
-								<th class="table-th">CallerID</th>
-								<th class="table-th">Context</th>
-								<th class="table-th">Wait</th>
+								<th class="table-th">Dest</th>
+								<th class="table-th hidden xl:table-cell">Context</th>
+								<th class="table-th hidden lg:table-cell">Wait</th>
 								<th class="table-th">Talk</th>
-								<th class="table-th">App</th>
-								<th class="table-th">In Channel</th>
-								<th class="table-th">Out Channel</th>
-								<th class="table-th">IP</th>
-								<th class="table-th min-w-[180px]">Recording</th>
+								<th class="table-th hidden lg:table-cell">App</th>
+								<th class="table-th hidden xl:table-cell">In Channel</th>
+								<th class="table-th hidden xl:table-cell">Out Channel</th>
+								<th class="table-th hidden xl:table-cell">IP</th>
+								<th class="table-th lg:min-w-[180px]">Recording</th>
 								<th class="table-th w-16">Notes</th>
 							</tr>
 						</thead>
@@ -237,12 +292,16 @@
 							{:else}
 								{#each calls as call (call.id)}
 									{@const dt = formatDateTime(call.calldate)}
+									{@const statusBg = call.disposition === 'ANSWERED' ? 'bg-teal-50 dark:bg-[#173030] sm:bg-transparent sm:dark:bg-transparent' :
+														   call.disposition === 'NO ANSWER' ? 'bg-blue-50 dark:bg-[#1d283c] sm:bg-transparent sm:dark:bg-transparent' :
+														   call.disposition === 'BUSY' ? 'bg-orange-50 dark:bg-[#3a261a] sm:bg-transparent sm:dark:bg-transparent' :
+														   'bg-red-50 dark:bg-[#381f21] sm:bg-transparent sm:dark:bg-transparent'}
 									<tr class="table-row group">
-										<td class="table-td sticky left-0 z-10 bg-white dark:bg-[#1f2937] group-hover:bg-slate-50/80 dark:group-hover:bg-[#252f43] !border-r-0 shadow-[inset_-1px_0_0_0_#e2e8f0] dark:shadow-[inset_-1px_0_0_0_rgba(55,65,81,1)] transition-colors">
+										<td class={`table-td sticky left-0 z-10 !border-r-0 shadow-[inset_-1px_0_0_0_#e2e8f0] dark:shadow-[inset_-1px_0_0_0_#27272a] transition-colors group-hover:bg-slate-50 dark:group-hover:bg-[#1f1f22] sm:bg-white sm:dark:bg-[#18181b] ${statusBg}`}>
 											<div class="font-bold text-slate-900 dark:text-white">{dt.date}</div>
-											<div class="text-slate-700 dark:text-slate-300 text-[11px] font-medium">{dt.time}</div>
+											<div class="text-slate-500 dark:text-slate-400 text-[11px] font-medium">{dt.time}</div>
 										</td>
-										<td class="table-td">
+										<td class="table-td hidden sm:table-cell">
 											<div class="flex justify-center items-center w-full" title={call.disposition}>
 												{#if call.disposition === 'ANSWERED'}
 													<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-teal-500"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
@@ -255,24 +314,35 @@
 												{/if}
 											</div>
 										</td>
-										<td class="table-td font-mono font-medium text-[11px] text-slate-900 dark:text-slate-100">{call.src}</td>
-										<td class="table-td font-mono font-medium text-[11px] text-slate-900 dark:text-slate-100">{call.dst}</td>
-										<td class="table-td font-mono font-medium text-[11px] text-slate-900 dark:text-slate-100">{call.clid}</td>
-										<td class="table-td font-medium text-slate-800 dark:text-slate-200 text-[10px]">{call.dcontext}</td>
+										<td class="table-td">
+											<div class="font-mono font-medium text-slate-900 dark:text-slate-100">{call.src}</div>
+											{#if formatCallerId(call.clid, call.src)}
+												<div class="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[120px]" title={formatCallerId(call.clid, call.src)}>{formatCallerId(call.clid, call.src)}</div>
+											{/if}
+										</td>
+										<td class="table-td font-mono font-medium text-slate-900 dark:text-slate-100">{call.dst}</td>
+										<td class="table-td font-medium text-slate-800 dark:text-slate-200 hidden xl:table-cell">{call.dcontext}</td>
 										
-										<td class="table-td text-slate-900 dark:text-slate-100 font-medium">{formatTime(Math.max(0, call.duration - call.billsec))}</td>
+										<td class="table-td text-slate-900 dark:text-slate-100 font-medium hidden lg:table-cell">{formatTime(Math.max(0, call.duration - call.billsec))}</td>
 										<td class="table-td text-slate-900 dark:text-slate-100 font-medium">{formatTime(call.billsec)}</td>
 										
-										<td class="table-td font-medium text-slate-800 dark:text-slate-200 text-[10px]">{call.lastapp}</td>
-										<td class="table-td font-medium text-slate-800 dark:text-slate-200 text-[10px]">{formatChannel(call.channel)}</td>
-										<td class="table-td font-medium text-slate-800 dark:text-slate-200 text-[10px]">{formatChannel(call.dstchannel)}</td>
-										<td class="table-td font-medium text-slate-800 dark:text-slate-200 text-[10px]">{call.remoteip || '-'}</td>
+										<td class="table-td font-medium text-slate-800 dark:text-slate-200 hidden lg:table-cell">{call.lastapp}</td>
+										<td class="table-td font-medium text-slate-800 dark:text-slate-200 hidden xl:table-cell">{formatChannel(call.channel)}</td>
+										<td class="table-td font-medium text-slate-800 dark:text-slate-200 hidden xl:table-cell">{formatChannel(call.dstchannel)}</td>
+										<td class="table-td font-medium text-slate-800 dark:text-slate-200 hidden xl:table-cell">{call.remoteip || '-'}</td>
 										
 										<td class="table-td">
 											{#if call.filename && call.filename !== 'none'}
-												<AudioPlayer src={`/api/audio/${encodeURIComponent(call.filename)}`} />
+												<div class="hidden lg:flex justify-center">
+													<AudioPlayer src={`/api/audio/${encodeURIComponent(call.filename)}`} />
+												</div>
+												<div class="lg:hidden flex items-center justify-center">
+													<button class="cursor-pointer flex items-center justify-center w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20" onclick={() => activeAudioCall = call}>
+														<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+													</button>
+												</div>
 											{:else}
-												<div class="flex items-center justify-center text-slate-300 dark:text-slate-600">
+												<div class="flex items-center justify-center w-8 h-8 mx-auto text-slate-300 dark:text-slate-600">
 													<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
 												</div>
 											{/if}
@@ -288,9 +358,74 @@
 						</tbody>
 					</table>
 				</div>
+			
+				{#if activeTab === 'records' && calls.length > 0}
+					<div class="px-4 py-3 border-t border-slate-200 dark:border-[#27272a] flex flex-wrap items-center justify-end gap-6 bg-white dark:bg-[#18181b]">
+						<div class="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-400 font-medium">
+							<span>Строк на странице:</span>
+							<div class="relative" bind:this={paginationDropdownRef}>
+								<button 
+									class="bg-white dark:bg-[#09090b] border border-slate-200 dark:border-[#27272a] rounded-md pl-3 pr-2 py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:border-slate-300 dark:hover:border-[#3f3f46] focus:outline-none focus:ring-2 focus:ring-slate-200 dark:focus:ring-[#27272a] transition-all flex items-center justify-between gap-2 min-w-[65px]"
+									onclick={() => isPaginationDropdownOpen = !isPaginationDropdownOpen}
+								>
+									{itemsPerPage}
+									<svg class={`w-4 h-4 text-slate-400 transition-transform ${isPaginationDropdownOpen ? 'rotate-180' : ''}`} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+								</button>
+								{#if isPaginationDropdownOpen}
+									<ul class="absolute right-0 bottom-full mb-1 w-full min-w-[70px] bg-white dark:bg-[#18181b] border border-slate-200 dark:border-[#27272a] rounded-lg shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] py-1 z-50 overflow-hidden">
+										{#each [10, 50, 100, 250, 500] as size}
+											<li>
+												<button 
+													class={`w-full text-left px-3 py-1.5 text-sm transition-colors ${itemsPerPage === size ? 'bg-teal-50 dark:bg-teal-500/10 text-teal-600 dark:text-teal-400 font-semibold' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#252f43]'}`}
+													onclick={() => { 
+														itemsPerPage = size; 
+														isPaginationDropdownOpen = false;
+														page = 1; 
+														localStorage.setItem('itemsPerPage', itemsPerPage.toString()); 
+														loadCalls(); 
+													}}
+												>
+													{size}
+												</button>
+											</li>
+										{/each}
+									</ul>
+								{/if}
+							</div>
+						</div>
+						
+						<div class="text-sm text-slate-600 dark:text-slate-400 font-medium">
+							{(page - 1) * itemsPerPage + 1}-{Math.min(page * itemsPerPage, totalCalls)} из {totalCalls}
+						</div>
+						
+						<div class="flex gap-1.5">
+							<button 
+								class="btn-secondary w-8 h-8 !p-0 flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed bg-white dark:bg-[#18181b] border-slate-200 dark:border-[#27272a] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50" 
+								disabled={page === 1}
+								onclick={() => { if (page > 1) { page--; loadCalls(); } }}>
+								<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+							</button>
+							<button 
+								class="btn-secondary w-8 h-8 !p-0 flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed bg-white dark:bg-[#18181b] border-slate-200 dark:border-[#27272a] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50" 
+								disabled={page * itemsPerPage >= totalCalls}
+								onclick={() => { if (page * itemsPerPage < totalCalls) { page++; loadCalls(); } }}>
+								<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+							</button>
+						</div>
+					</div>
+				{/if}
 			</div>
 		{:else}
 			<!-- Analytics View -->
 			<Analytics params={currentParamsString} />
 		{/if}
 	</div>
+
+	{#if activeAudioCall}
+		<Modal title={`Record: ${activeAudioCall.src} → ${activeAudioCall.dst}`} close={() => activeAudioCall = null}>
+			<div class="p-6 flex flex-col items-center justify-center gap-4 bg-slate-50 dark:bg-[#1a2234]">
+				<div class="text-xs text-slate-500 dark:text-slate-400 font-medium mb-2">{formatDateTime(activeAudioCall.calldate).date} {formatDateTime(activeAudioCall.calldate).time}</div>
+				<AudioPlayer src={`/api/audio/${encodeURIComponent(activeAudioCall.filename)}`} />
+			</div>
+		</Modal>
+	{/if}

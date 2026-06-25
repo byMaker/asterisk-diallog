@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -47,12 +48,36 @@ func GetCalls(c *gin.Context) {
 	var calls []models.CDR
 	query := buildFilterQuery(c)
 
-	if err := query.Order("calldate desc").Limit(100).Find(&calls).Error; err != nil {
+	limitStr := c.Query("limit")
+	pageStr := c.Query("page")
+
+	limit := 100
+	if l, err := strconv.Atoi(limitStr); err == nil && l > 0 && l <= 1000 {
+		limit = l
+	}
+	page := 1
+	if p, err := strconv.Atoi(pageStr); err == nil && p > 0 {
+		page = p
+	}
+
+	var total int64
+	if err := query.Count(&total).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 
-	c.JSON(http.StatusOK, calls)
+	offset := (page - 1) * limit
+	if err := query.Order("calldate desc").Offset(offset).Limit(limit).Find(&calls).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"data":  calls,
+		"total": total,
+		"page":  page,
+		"limit": limit,
+	})
 }
 
 func UpdateComment(c *gin.Context) {

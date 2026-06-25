@@ -6,6 +6,7 @@
 
 	let dateFormat = $state(browser ? (localStorage.getItem('dateFormat') || 'DD.MM.YYYY') : 'DD.MM.YYYY');
 	let theme = $state(browser ? (localStorage.getItem('theme') || 'system') : 'system');
+	let itemsPerPage = $state(browser ? (localStorage.getItem('itemsPerPage') || '100') : '100');
 
 	onMount(() => {
 		// LocalStorage is handled by initial state and effects
@@ -13,6 +14,10 @@
 
 	$effect(() => {
 		localStorage.setItem('dateFormat', dateFormat);
+	});
+
+	$effect(() => {
+		localStorage.setItem('itemsPerPage', itemsPerPage);
 	});
 
 	$effect(() => {
@@ -74,6 +79,18 @@
 					]}
 				/>
 				<p class="mt-2 text-xs text-slate-500 dark:text-slate-400">This format will be applied to all tables and reports in the interface.</p>
+			</div>
+
+			<div class="form-group relative">
+				<Select 
+					bind:value={itemsPerPage}
+					options={[
+						{ value: '50', label: 'Items per page: 50' },
+						{ value: '100', label: 'Items per page: 100' },
+						{ value: '250', label: 'Items per page: 250' },
+						{ value: '500', label: 'Items per page: 500' }
+					]}
+				/>
 			</div>
 		</div>
 	</div>
