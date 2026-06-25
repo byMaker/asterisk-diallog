@@ -9,6 +9,7 @@
 	import CommentPopover from '$lib/CommentPopover.svelte';
 	import Modal from '$lib/Modal.svelte';
 	import Tooltip from '$lib/Tooltip.svelte';
+	import logo from '$lib/assets/logo.svg';
 
 	let calls = $state<any[]>([]);
 	let loading = $state(true);
@@ -18,6 +19,17 @@
 	let page = $state(1);
 	let itemsPerPage = $state(100);
 	let totalCalls = $state(0);
+	let callSummary = $state<{
+		answered_count: number;
+		no_answer_count: number;
+		busy_count: number;
+		failed_count: number;
+		total_talk_time: number;
+	} | null>(null);
+
+	let totalSummaryCalls = $derived(callSummary ? callSummary.answered_count + callSummary.no_answer_count + callSummary.busy_count + callSummary.failed_count : 0);
+	let asrPercentage = $derived(totalSummaryCalls > 0 && callSummary ? Math.round((callSummary.answered_count / totalSummaryCalls) * 100) : 0);
+	let acdSeconds = $derived(callSummary && callSummary.answered_count > 0 ? Math.round(callSummary.total_talk_time / callSummary.answered_count) : 0);
 
 	let isPaginationDropdownOpen = $state(false);
 	let paginationDropdownRef = $state<HTMLElement | null>(null);
@@ -73,6 +85,7 @@
 			if (json.data) {
 				calls = json.data;
 				totalCalls = json.total;
+				callSummary = json.summary || null;
 			} else {
 				calls = json;
 			}
@@ -113,8 +126,13 @@
 
 	function formatTime(seconds: number) {
 		if (isNaN(seconds)) return '00:00';
-		const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+		const h = Math.floor(seconds / 3600);
+		const m = Math.floor((seconds % 3600) / 60).toString().padStart(2, '0');
 		const s = (seconds % 60).toString().padStart(2, '0');
+		if (h > 0) {
+			const hStr = h.toString().padStart(2, '0');
+			return `${hStr}:${m}:${s}`;
+		}
 		return `${m}:${s}`;
 	}
 
@@ -172,7 +190,7 @@
 		<!-- Header & Actions -->
 		<header class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative px-2 sm:px-0 z-[100]">
 			<div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-				<h1 class="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Asterisk Diallog</h1>
+				<img src={logo} alt="Asterisk Diallog" class="h-7 w-auto dark:invert" />
 				
 				<!-- Tabs Navigation -->
 				<div class="flex p-1 space-x-1 bg-slate-100 dark:bg-[#1a2234] rounded-lg w-max shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] border border-slate-200/80 dark:border-[#374151]">
@@ -360,9 +378,67 @@
 				</div>
 			
 				{#if activeTab === 'records' && calls.length > 0}
-					<div class="px-4 py-3 border-t border-slate-200 dark:border-[#27272a] flex flex-wrap items-center justify-end gap-6 bg-white dark:bg-[#18181b]">
-						<div class="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-400 font-medium">
-							<span>Строк на странице:</span>
+					<div class="px-4 py-3 border-t border-slate-200 dark:border-[#27272a] flex flex-wrap items-center justify-between gap-6 bg-white dark:bg-[#18181b]">
+						
+						<!-- Summary Left Side -->
+						{#if callSummary && totalSummaryCalls > 0}
+							<div class="flex items-center flex-1 min-w-0 overflow-hidden">
+								<div class="flex items-stretch gap-6 sm:gap-8 py-0.5">
+									<!-- Status Bar -->
+									<div class="hidden lg:flex flex-col flex-1 min-w-[340px] max-w-[600px] border-r border-slate-200 dark:border-slate-700/50 pr-6 sm:pr-8">
+										<div class="h-4 flex items-center gap-5 text-[11px] font-medium text-slate-600 dark:text-slate-400 leading-none">
+											<span class="flex items-center gap-1.5" title="Answered"><span class="w-1.5 h-1.5 rounded-full bg-teal-500 mb-[1px]"></span>Ans: {callSummary.answered_count}</span>
+											<span class="flex items-center gap-1.5" title="No Answer"><span class="w-1.5 h-1.5 rounded-full bg-blue-500 mb-[1px]"></span>NoA: {callSummary.no_answer_count}</span>
+											<span class="flex items-center gap-1.5" title="Busy"><span class="w-1.5 h-1.5 rounded-full bg-orange-500 mb-[1px]"></span>Bsy: {callSummary.busy_count}</span>
+											<span class="flex items-center gap-1.5" title="Failed"><span class="w-1.5 h-1.5 rounded-full bg-red-500 mb-[1px]"></span>Fld: {callSummary.failed_count}</span>
+										</div>
+										<div class="h-5 flex items-end pb-[3px] mt-0.5">
+											<div class="flex h-2 w-full rounded-full overflow-hidden bg-slate-200 dark:bg-slate-700 gap-[1px]">
+												<div class="bg-teal-500 h-full transition-all" style={`width: ${(callSummary.answered_count / totalSummaryCalls) * 100}%`} title={`Answered: ${callSummary.answered_count}`}></div>
+												<div class="bg-blue-500 h-full transition-all" style={`width: ${(callSummary.no_answer_count / totalSummaryCalls) * 100}%`} title={`No Answer: ${callSummary.no_answer_count}`}></div>
+												<div class="bg-orange-500 h-full transition-all" style={`width: ${(callSummary.busy_count / totalSummaryCalls) * 100}%`} title={`Busy: ${callSummary.busy_count}`}></div>
+												<div class="bg-red-500 h-full transition-all" style={`width: ${(callSummary.failed_count / totalSummaryCalls) * 100}%`} title={`Failed: ${callSummary.failed_count}`}></div>
+											</div>
+										</div>
+									</div>
+
+									<!-- Total Calls -->
+									<div class="flex flex-col">
+										<div class="h-4 flex items-center">
+											<span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 leading-none">Total Calls</span>
+										</div>
+										<div class="h-5 flex items-end mt-0.5">
+											<span class="text-sm font-semibold text-slate-800 dark:text-slate-200 leading-none">{totalSummaryCalls}</span>
+										</div>
+									</div>
+
+									<!-- ASR -->
+									<div class="flex flex-col">
+										<div class="h-4 flex items-center">
+											<span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 leading-none">ASR</span>
+										</div>
+										<div class="h-5 flex items-end mt-0.5">
+											<span class="text-sm font-semibold text-slate-800 dark:text-slate-200 leading-none">{asrPercentage}%</span>
+										</div>
+									</div>
+
+									<!-- Talk Time -->
+									<div class="hidden sm:flex flex-col">
+										<div class="h-4 flex items-center">
+											<span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 leading-none" title="Average / Total Talk Time">Avg / Total Time</span>
+										</div>
+										<div class="h-5 flex items-end mt-0.5 gap-1.5">
+											<span class="text-sm font-semibold text-slate-800 dark:text-slate-200 leading-none">{formatTime(acdSeconds)}</span>
+											<span class="text-sm text-slate-400 font-medium leading-none" title="Total Talk Time">/ {formatTime(callSummary.total_talk_time)}</span>
+										</div>
+									</div>
+								</div>
+							</div>
+						{/if}
+
+						<!-- Pagination Right Side -->
+						<div class="flex items-center flex-wrap justify-end gap-6 ml-auto">
+							<div class="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-400 font-medium">
 							<div class="relative" bind:this={paginationDropdownRef}>
 								<button 
 									class="bg-white dark:bg-[#09090b] border border-slate-200 dark:border-[#27272a] rounded-md pl-3 pr-2 py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:border-slate-300 dark:hover:border-[#3f3f46] focus:outline-none focus:ring-2 focus:ring-slate-200 dark:focus:ring-[#27272a] transition-all flex items-center justify-between gap-2 min-w-[65px]"
@@ -395,7 +471,7 @@
 						</div>
 						
 						<div class="text-sm text-slate-600 dark:text-slate-400 font-medium">
-							{(page - 1) * itemsPerPage + 1}-{Math.min(page * itemsPerPage, totalCalls)} из {totalCalls}
+							{(page - 1) * itemsPerPage + 1}-{Math.min(page * itemsPerPage, totalCalls)} of {totalCalls}
 						</div>
 						
 						<div class="flex gap-1.5">
@@ -411,6 +487,7 @@
 								onclick={() => { if (page * itemsPerPage < totalCalls) { page++; loadCalls(); } }}>
 								<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
 							</button>
+						</div>
 						</div>
 					</div>
 				{/if}

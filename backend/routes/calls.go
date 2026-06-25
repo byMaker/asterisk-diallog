@@ -66,6 +66,25 @@ func GetCalls(c *gin.Context) {
 		return
 	}
 
+	var summary struct {
+		AnsweredCount int64 `json:"answered_count"`
+		NoAnswerCount int64 `json:"no_answer_count"`
+		BusyCount     int64 `json:"busy_count"`
+		FailedCount   int64 `json:"failed_count"`
+		TotalTalkTime int64 `json:"total_talk_time"`
+	}
+
+	if err := buildFilterQuery(c).Select(`
+		COALESCE(SUM(CASE WHEN disposition = 'ANSWERED' THEN 1 ELSE 0 END), 0) as answered_count,
+		COALESCE(SUM(CASE WHEN disposition = 'NO ANSWER' THEN 1 ELSE 0 END), 0) as no_answer_count,
+		COALESCE(SUM(CASE WHEN disposition = 'BUSY' THEN 1 ELSE 0 END), 0) as busy_count,
+		COALESCE(SUM(CASE WHEN disposition = 'FAILED' THEN 1 ELSE 0 END), 0) as failed_count,
+		COALESCE(SUM(billsec), 0) as total_talk_time
+	`).Scan(&summary).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
 	offset := (page - 1) * limit
 	if err := query.Order("calldate desc").Offset(offset).Limit(limit).Find(&calls).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -73,10 +92,11 @@ func GetCalls(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"data":  calls,
-		"total": total,
-		"page":  page,
-		"limit": limit,
+		"data":    calls,
+		"total":   total,
+		"page":    page,
+		"limit":   limit,
+		"summary": summary,
 	})
 }
 
