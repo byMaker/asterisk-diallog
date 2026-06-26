@@ -14,7 +14,7 @@
 	let isOpen = $state(false);
 	let containerRef = $state<HTMLDivElement | null>(null);
 
-	let selectedLabel = $derived(options.find(o => o.value === value)?.label || 'Select...');
+	let selectedOption = $derived(options.find(o => o.value === value));
 
 	function toggle() {
 		isOpen = !isOpen;
@@ -40,14 +40,19 @@
 <div class={`relative w-full ${className}`} bind:this={containerRef}>
 	<button
 		type="button"
-		class="form-input text-left flex justify-between items-center cursor-pointer min-h-[38px]"
+		class="form-input text-left flex justify-between items-center cursor-pointer"
 		onclick={toggle}
 		aria-haspopup="listbox"
 		aria-expanded={isOpen}
 	>
-		<span class="block truncate {value === '' && !options.find(o => o.value === '') ? 'text-slate-400 dark:text-slate-500' : ''}">
-			{selectedLabel}
-		</span>
+		<div class="flex items-center min-w-0 truncate {value === '' && !options.find(o => o.value === '') ? 'text-slate-400 dark:text-slate-500' : ''}">
+			{#if selectedOption?.icon}
+				<span class="mr-2 flex items-center shrink-0">
+					{@html selectedOption.icon}
+				</span>
+			{/if}
+			<span class="block truncate">{selectedOption?.label.replace('Status: ', '') || 'Select...'}</span>
+		</div>
 		<svg 
 			class="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500 transition-transform duration-200 {isOpen ? 'rotate-180' : ''}" 
 			xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"

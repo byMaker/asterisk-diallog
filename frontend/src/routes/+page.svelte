@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { slide } from 'svelte/transition';
 	import { browser } from '$app/environment';
 	import { addToast } from '$lib/toast.svelte.js';
 	import Analytics from '$lib/Analytics.svelte';
@@ -9,7 +10,9 @@
 	import CommentPopover from '$lib/CommentPopover.svelte';
 	import Modal from '$lib/Modal.svelte';
 	import Tooltip from '$lib/Tooltip.svelte';
+	import ClearableInput from '$lib/ClearableInput.svelte';
 	import logo from '$lib/assets/logo.svg';
+	import favicon from '$lib/assets/favicon.svg';
 	import SettingsModal from '$lib/SettingsModal.svelte';
 
 	let calls = $state<any[]>([]);
@@ -18,6 +21,9 @@
 	let activeAudioCall = $state<any>(null);
 	let globalAudioPlaying = $state(false);
 	let isAudioModalOpen = $state(false);
+	
+	let sortBy = $state('calldate');
+	let sortDir = $state<'asc'|'desc'>('desc');
 	
 	let page = $state(1);
 	let itemsPerPage = $state(100);
@@ -37,6 +43,30 @@
 	let isPaginationDropdownOpen = $state(false);
 	let paginationDropdownRef = $state<HTMLElement | null>(null);
 	let isSettingsModalOpen = $state(false);
+	
+	let allowDelete = $state(false);
+	let isDeleteModalOpen = $state(false);
+	let callToDelete = $state<any>(null);
+	let deleteFileCheckbox = $state(false);
+
+	async function handlePlayAudio(call: any) {
+		if (activeAudioCall?.id === call.id) {
+			globalAudioPlaying = !globalAudioPlaying;
+			return;
+		}
+
+		try {
+			const res = await fetch(`/api/audio/${encodeURIComponent(call.filename)}`, { method: 'HEAD' });
+			if (!res.ok) {
+				addToast('Audio file not found', 'error');
+				return;
+			}
+			activeAudioCall = call;
+			globalAudioPlaying = true;
+		} catch (e) {
+			addToast('Network error while checking audio file', 'error');
+		}
+	}
 
 	function handleWindowClick(e: MouseEvent) {
 		if (isPaginationDropdownOpen && paginationDropdownRef && !paginationDropdownRef.contains(e.target as Node)) {
@@ -50,6 +80,7 @@
 	// Filters
 	let filterSrc = $state(browser ? (localStorage.getItem('filterSrc') || '') : '');
 	let filterDst = $state(browser ? (localStorage.getItem('filterDst') || '') : '');
+	let filterSearch = $state(browser ? (localStorage.getItem('filterSearch') || '') : '');
 	let filterStatus = $state(browser ? (localStorage.getItem('filterStatus') || '') : '');
 	let filterDateFrom = $state(browser ? (localStorage.getItem('filterDateFrom') || '') : '');
 	let filterDateTo = $state(browser ? (localStorage.getItem('filterDateTo') || '') : '');
@@ -59,6 +90,7 @@
 			localStorage.setItem('activeTab', activeTab);
 			localStorage.setItem('filterSrc', filterSrc);
 			localStorage.setItem('filterDst', filterDst);
+			localStorage.setItem('filterSearch', filterSearch);
 			localStorage.setItem('filterStatus', filterStatus);
 			localStorage.setItem('filterDateFrom', filterDateFrom);
 			localStorage.setItem('filterDateTo', filterDateTo);
@@ -72,10 +104,24 @@
 		if (filterStatus) params.append('disposition', filterStatus);
 		if (filterDateFrom) params.append('date_from', filterDateFrom);
 		if (filterDateTo) params.append('date_to', filterDateTo);
+		if (filterSearch) params.append('search', filterSearch);
 		
 		params.append('limit', itemsPerPage.toString());
 		params.append('page', page.toString());
+		params.append('sort_by', sortBy);
+		params.append('sort_dir', sortDir);
 		return params.toString();
+	}
+
+	function handleSort(column: string) {
+		if (sortBy === column) {
+			sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+		} else {
+			sortBy = column;
+			sortDir = 'desc';
+		}
+		page = 1;
+		loadCalls();
 	}
 
 	let currentParamsString = $derived(buildParams());
@@ -111,6 +157,10 @@
 		filterStatus = '';
 		filterDateFrom = '';
 		filterDateTo = '';
+		filterContext = '';
+		filterApp = '';
+		filterChannel = '';
+		filterIP = '';
 		loadCalls();
 	}
 
@@ -130,9 +180,15 @@
 
 	function formatTime(seconds: number) {
 		if (isNaN(seconds)) return '00:00';
-		const h = Math.floor(seconds / 3600);
+		const d = Math.floor(seconds / 86400);
+		const h = Math.floor((seconds % 86400) / 3600);
 		const m = Math.floor((seconds % 3600) / 60).toString().padStart(2, '0');
 		const s = (seconds % 60).toString().padStart(2, '0');
+		
+		if (d > 0) {
+			const hStr = h.toString().padStart(2, '0');
+			return `${d}d ${hStr}:${m}:${s}`;
+		}
 		if (h > 0) {
 			const hStr = h.toString().padStart(2, '0');
 			return `${hStr}:${m}:${s}`;
@@ -145,12 +201,20 @@
 		return channel.split('-')[0];
 	}
 
-	onMount(() => {
+	onMount(async () => {
 		const savedFormat = localStorage.getItem('dateFormat');
 		if (savedFormat) dateFormat = savedFormat;
 		
 		const savedLimit = localStorage.getItem('itemsPerPage');
 		if (savedLimit) itemsPerPage = parseInt(savedLimit, 10);
+		
+		try {
+			const res = await fetch('/api/config');
+			const config = await res.json();
+			allowDelete = config.allow_delete;
+		} catch (e) {
+			console.error("Failed to load config");
+		}
 		
 		loadCalls();
 	});
@@ -169,6 +233,7 @@
 		
 		const hours = d.getHours().toString().padStart(2, '0');
 		const minutes = d.getMinutes().toString().padStart(2, '0');
+		const seconds = d.getSeconds().toString().padStart(2, '0');
 		
 		let datePart = '';
 		if (dateFormat === 'DD.MM.YYYY') {
@@ -177,7 +242,7 @@
 			datePart = `${year}-${month}-${day}`;
 		}
 		
-		return { date: datePart, time: `${hours}:${minutes}` };
+		return { date: datePart, time: `${hours}:${minutes}:${seconds}` };
 	}
 
 	function formatCallerId(clid: string, src: string) {
@@ -186,42 +251,107 @@
 		if (cleaned === src) return '';
 		return cleaned;
 	}
+
+	function toggleTheme(event: MouseEvent) {
+		const isDark = document.documentElement.classList.contains('dark');
+		
+		const toggle = () => {
+			if (isDark) {
+				document.documentElement.classList.remove('dark');
+				localStorage.theme = 'light';
+			} else {
+				document.documentElement.classList.add('dark');
+				localStorage.theme = 'dark';
+			}
+		};
+
+		// @ts-ignore
+		if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			toggle();
+			return;
+		}
+
+		const x = event.clientX;
+		const y = event.clientY;
+		const endRadius = Math.hypot(
+			Math.max(x, innerWidth - x),
+			Math.max(y, innerHeight - y)
+		);
+
+		// @ts-ignore
+		const transition = document.startViewTransition(() => toggle());
+
+		transition.ready.then(() => {
+			const clipPath = [
+				`circle(0px at ${x}px ${y}px)`,
+				`circle(${endRadius}px at ${x}px ${y}px)`
+			];
+			
+			document.documentElement.animate(
+				{ clipPath },
+				{
+					duration: 500,
+					easing: 'ease-in-out',
+					pseudoElement: '::view-transition-new(root)'
+				}
+			);
+		});
+	}
+	async function executeDelete() {
+		if (!callToDelete) return;
+		try {
+			const res = await fetch(`/api/calls/${callToDelete.id}?delete_file=${deleteFileCheckbox}`, {
+				method: 'DELETE'
+			});
+			if (!res.ok) throw new Error('Delete failed');
+			addToast('Record deleted successfully', 'success');
+			loadCalls();
+		} catch (err: any) {
+			addToast('Error deleting: ' + err.message, 'error');
+		} finally {
+			isDeleteModalOpen = false;
+			callToDelete = null;
+		}
+	}
 </script>
 
 <svelte:window onclick={handleWindowClick} />
 
 	<div class="w-full space-y-4 lg:h-[calc(100vh-32px)] lg:flex lg:flex-col">
 		<!-- Header & Actions -->
-		<header class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative px-2 sm:px-0 z-[100]">
-			<div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-				<img src={logo} alt="Asterisk Diallog" class="h-7 w-auto" />
+		<header class="flex flex-row flex-wrap items-center justify-between gap-2 sm:gap-4 relative px-2 sm:px-0 z-[100] w-full">
+			<div class="flex flex-row flex-wrap items-center gap-2 sm:gap-4">
+				<button class="shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded-sm transition-transform active:scale-95" onclick={toggleTheme} aria-label="Toggle dark mode" type="button">
+					<img src={logo} alt="Asterisk Diallog" class="hidden sm:block h-7 w-auto cursor-pointer" />
+					<img src={favicon} alt="Asterisk Diallog" class="sm:hidden h-7 w-auto cursor-pointer" />
+				</button>
 				
 				<!-- Tabs Navigation -->
-				<div class="flex p-1 space-x-1 bg-slate-100 dark:bg-[#1a2234] rounded-lg w-max shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] border border-slate-200/80 dark:border-[#374151]">
-					<button class={`px-4 py-1.5 text-sm font-medium rounded-md transition-all ${activeTab === 'records' ? 'bg-white dark:bg-[#374151] text-teal-700 dark:text-teal-400 shadow-sm border border-slate-200/50 dark:border-[#475569]/50' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-[#252f43]'}`} onclick={() => activeTab = 'records'}>
+				<div class="flex p-1 space-x-1 bg-slate-100 dark:bg-[#1a2234] rounded-lg shrink-0 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] border border-slate-200/80 dark:border-[#374151]">
+					<button class={`px-3 sm:px-4 py-1 sm:py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all ${activeTab === 'records' ? 'bg-white dark:bg-[#374151] text-teal-700 dark:text-teal-400 shadow-sm border border-slate-200/50 dark:border-[#475569]/50' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-[#252f43]'}`} onclick={() => activeTab = 'records'}>
 						Records
 					</button>
-					<button class={`px-4 py-1.5 text-sm font-medium rounded-md transition-all ${activeTab === 'analytics' ? 'bg-white dark:bg-[#374151] text-teal-700 dark:text-teal-400 shadow-sm border border-slate-200/50 dark:border-[#475569]/50' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-[#252f43]'}`} onclick={() => activeTab = 'analytics'}>
-						Analytics & Graphs
+					<button class={`px-3 sm:px-4 py-1 sm:py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all ${activeTab === 'analytics' ? 'bg-white dark:bg-[#374151] text-teal-700 dark:text-teal-400 shadow-sm border border-slate-200/50 dark:border-[#475569]/50' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-[#252f43]'}`} onclick={() => activeTab = 'analytics'}>
+						Analytics
 					</button>
 				</div>
 			</div>
-			<div class="flex p-1 space-x-1 bg-slate-100 dark:bg-[#1a2234] rounded-lg w-full sm:w-auto items-center shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] border border-slate-200/80 dark:border-[#374151] sm:mr-2">
+			<div class="flex space-x-1 items-center shrink-0">
 				<Tooltip text="Export CSV" position="bottom">
-					<a href={`/api/reports/csv?${currentParamsString}`} target="_blank" class="btn-ghost w-9 h-9 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors p-0" aria-label="Export CSV">
-						<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+					<a href={`/api/reports/csv?${currentParamsString}`} target="_blank" class="btn-ghost w-8 sm:w-9 h-8 sm:h-9 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors p-0" aria-label="Export CSV">
+						<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
 					</a>
 				</Tooltip>
 				
 				<Tooltip text="Refresh Data" position="bottom">
-					<button class="btn-ghost w-9 h-9 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors p-0" onclick={() => { page = 1; loadCalls(); }} aria-label="Refresh Data">
-						<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+					<button class="btn-ghost w-8 sm:w-9 h-8 sm:h-9 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors p-0" onclick={() => { page = 1; loadCalls(); }} aria-label="Refresh Data">
+						<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
 					</button>
 				</Tooltip>
 
-				<Tooltip text="Settings" position="bottom">
-					<button onclick={() => isSettingsModalOpen = true} class="btn-ghost w-9 h-9 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors p-0" aria-label="Settings">
-						<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/><circle cx="12" cy="12" r="3"/></svg>
+				<Tooltip text="Settings" position="bottom" align="right">
+					<button onclick={() => isSettingsModalOpen = true} class="btn-ghost w-8 sm:w-9 h-8 sm:h-9 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors p-0" aria-label="Settings">
+						<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/><circle cx="12" cy="12" r="3"/></svg>
 					</button>
 				</Tooltip>
 			</div>
@@ -232,21 +362,21 @@
 		{/if}
 
 		<!-- Filters -->
-		<div class="grid grid-cols-2 xl:grid-cols-6 gap-3 items-end overflow-visible">
-			<div class="form-group">
-				<input type="text" class="form-input" bind:value={filterSrc} placeholder="Source...">
-			</div>
-			<div class="form-group">
-				<input type="text" class="form-input" bind:value={filterDst} placeholder="Destination...">
-			</div>
-			<div class="form-group relative">
-				<DateTimePicker class="form-input text-slate-500 w-full pl-3 pr-10" bind:value={filterDateFrom} placeholder="From Date" />
-			</div>
-			<div class="form-group relative">
-				<DateTimePicker class="form-input text-slate-500 w-full pl-3 pr-10" bind:value={filterDateTo} placeholder="To Date" />
-			</div>
-			<div class="col-span-2 flex gap-4">
-				<div class="w-1/2 relative">
+		<form class="flex flex-col gap-3 px-2 sm:px-0" onsubmit={(e) => { e.preventDefault(); page = 1; loadCalls(); }}>
+			<div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3 items-end overflow-visible">
+				<div class="form-group relative">
+					<DateTimePicker class="form-input text-slate-500 w-full pl-3 pr-10" bind:value={filterDateFrom} placeholder="From Date" {dateFormat} />
+				</div>
+				<div class="form-group relative">
+					<DateTimePicker class="form-input text-slate-500 w-full pl-3 pr-10" bind:value={filterDateTo} placeholder="To Date" {dateFormat} />
+				</div>
+				<div class="form-group">
+					<ClearableInput class="form-input" bind:value={filterSrc} placeholder="Source" />
+				</div>
+				<div class="form-group">
+					<ClearableInput class="form-input" bind:value={filterDst} placeholder="Destination" />
+				</div>
+				<div class="form-group relative">
 					<Select 
 						bind:value={filterStatus} 
 						options={[
@@ -258,43 +388,116 @@
 						]} 
 					/>
 				</div>
-				<div class="w-1/2 flex gap-2">
-					<button class="btn-secondary flex-1" onclick={() => {
+				<div class="form-group">
+					<ClearableInput class="form-input" bind:value={filterSearch} placeholder="Additional details..." />
+				</div>
+				<div class="flex gap-2 justify-end w-full col-span-2 md:col-span-1 md:col-start-4 xl:col-start-7">
+					<button type="button" class="btn-ghost w-8 h-8 !p-0 flex items-center justify-center shrink-0 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors" title="Clear Filters" aria-label="Clear Filters" onclick={() => {
 						page = 1;
 						filterSrc = '';
 						filterDst = '';
+						filterSearch = '';
 						filterStatus = '';
 						filterDateFrom = '';
 						filterDateTo = '';
 						loadCalls();
-					}}>Clear</button>
-					<button class="btn-primary flex-1" onclick={() => { page = 1; loadCalls(); }}>Search</button>
+					}}>
+						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+					</button>
+					<button type="submit" class="btn-primary flex-1 max-w-none md:max-w-[120px]">Search</button>
 				</div>
 			</div>
-		</div>
+		</form>
 
-		<SettingsModal bind:isOpen={isSettingsModalOpen} bind:dateFormat bind:itemsPerPage />
+		<SettingsModal bind:isOpen={isSettingsModalOpen} bind:dateFormat />
 
 		{#if activeTab === 'records'}
 			<!-- Table View -->
-			<div class="card lg:flex-1 lg:flex lg:flex-col lg:min-h-0">
+			<div class="card mx-2 sm:mx-0 lg:flex-1 lg:flex lg:flex-col lg:min-h-0">
 				<div class="table-container lg:flex-1 lg:overflow-y-auto">
 					<table class="table-base">
+						{#snippet sortIcon(column: string)}
+							{#if sortBy !== column}
+								<svg class="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 shrink-0 transition-colors group-hover:text-slate-400" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+							{:else if sortDir === 'asc'}
+								<svg class="w-3.5 h-3.5 text-teal-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/></svg>
+							{:else}
+								<svg class="w-3.5 h-3.5 text-teal-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+							{/if}
+						{/snippet}
 						<thead>
 							<tr>
-								<th class="table-th sticky left-0 z-20 lg:z-30 !border-r-0 shadow-[inset_-1px_0_0_0_#e2e8f0] dark:shadow-[inset_-1px_0_0_0_#374151]">Date</th>
-								<th class="table-th hidden sm:table-cell">Status</th>
-								<th class="table-th">Source</th>
-								<th class="table-th">Dest</th>
-								<th class="table-th hidden xl:table-cell">Context</th>
-								<th class="table-th hidden lg:table-cell">Wait</th>
-								<th class="table-th">Talk</th>
-								<th class="table-th hidden lg:table-cell">App</th>
-								<th class="table-th hidden xl:table-cell">In Channel</th>
-								<th class="table-th hidden xl:table-cell">Out Channel</th>
-								<th class="table-th hidden xl:table-cell">IP</th>
-								<th class="table-th lg:min-w-[180px]">Recording</th>
+								<th class="table-th sticky left-0 z-20 lg:z-30 !border-r-0 shadow-[inset_-1px_0_0_0_#e2e8f0] dark:shadow-[inset_-1px_0_0_0_#374151] w-[110px]">
+									<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('calldate')}>
+										Date
+										{@render sortIcon('calldate')}
+									</button>
+								</th>
+								<th class="table-th hidden sm:table-cell w-20">
+									<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('disposition')}>
+										Status
+										{@render sortIcon('disposition')}
+									</button>
+								</th>
+								<th class="table-th min-w-[120px] max-w-[160px] truncate">
+									<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('src')}>
+										Source
+										{@render sortIcon('src')}
+									</button>
+								</th>
+								<th class="table-th min-w-[120px] max-w-[160px] truncate">
+									<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('dst')}>
+										Dest
+										{@render sortIcon('dst')}
+									</button>
+								</th>
+								<th class="table-th hidden xl:table-cell">
+									<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('dcontext')}>
+										Context
+										{@render sortIcon('dcontext')}
+									</button>
+								</th>
+								<th class="table-th hidden lg:table-cell w-[70px]">
+									<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('duration')}>
+										Wait
+										{@render sortIcon('duration')}
+									</button>
+								</th>
+								<th class="table-th w-[70px]">
+									<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('billsec')}>
+										Talk
+										{@render sortIcon('billsec')}
+									</button>
+								</th>
+								<th class="table-th hidden lg:table-cell">
+									<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('lastapp')}>
+										App
+										{@render sortIcon('lastapp')}
+									</button>
+								</th>
+								<th class="table-th hidden xl:table-cell max-w-[150px] truncate">
+									<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('channel')}>
+										In Channel
+										{@render sortIcon('channel')}
+									</button>
+								</th>
+								<th class="table-th hidden xl:table-cell max-w-[150px] truncate">
+									<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('dstchannel')}>
+										Out Channel
+										{@render sortIcon('dstchannel')}
+									</button>
+								</th>
+								<th class="table-th hidden xl:table-cell">
+									<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('remoteip')}>
+										IP
+										{@render sortIcon('remoteip')}
+									</button>
+								</th>
+								<th class="table-th lg:w-[90px]">Audio</th>
 								<th class="table-th w-16">Notes</th>
+								{#if allowDelete}
+									<th class="table-th w-14 text-center">Delete</th>
+								{/if}
 							</tr>
 						</thead>
 						<tbody class="divide-y divide-slate-100 dark:divide-[#374151]/50">
@@ -358,15 +561,8 @@
 											{#if call.filename && call.filename !== 'none'}
 												<div class="flex items-center justify-center">
 													<button 
-														class={`cursor-pointer flex items-center justify-center w-8 h-8 rounded-full shrink-0 transition-all active:scale-90 shadow-sm ${activeAudioCall?.id === call.id ? 'bg-gradient-to-r from-blue-600 to-teal-500 text-white border-0' : 'bg-transparent border border-blue-400/60 dark:border-blue-700 text-blue-500 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:border-blue-500 dark:hover:border-blue-500'}`} 
-														onclick={() => { 
-															if (activeAudioCall?.id === call.id) {
-																globalAudioPlaying = !globalAudioPlaying;
-															} else {
-																activeAudioCall = call; 
-																globalAudioPlaying = true;
-															}
-														}} 
+														class={`cursor-pointer flex items-center justify-center w-8 h-8 rounded-full shrink-0 transition-all shadow-sm ${activeAudioCall?.id === call.id ? 'bg-gradient-to-r from-blue-600 to-teal-500 text-white border-0' : 'bg-transparent border border-blue-400/60 dark:border-blue-700 text-blue-500 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:border-blue-500 dark:hover:border-blue-500'}`} 
+														onclick={() => handlePlayAudio(call)} 
 														aria-label="Play Recording"
 													>
 														{#if activeAudioCall?.id === call.id && globalAudioPlaying}
@@ -387,6 +583,13 @@
 												<CommentPopover bind:comment={call.comment} onsave={() => saveComment(call)} />
 											</div>
 										</td>
+										{#if allowDelete}
+											<td class="table-td w-14 p-2 text-center">
+												<button class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors" onclick={(e) => { e.stopPropagation(); callToDelete = call; deleteFileCheckbox = false; isDeleteModalOpen = true; }} aria-label="Delete">
+													<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+												</button>
+											</td>
+										{/if}
 									</tr>
 								{/each}
 							{/if}
@@ -518,14 +721,14 @@
 	</div>
 
 	{#if activeAudioCall}
-		<div class="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-[150] w-[calc(100%-2rem)] sm:w-auto min-w-[320px] max-w-lg bg-gradient-to-r from-blue-600 to-teal-500 dark:from-blue-950 dark:to-teal-950 border border-white/20 dark:border-white/5 rounded-2xl shadow-2xl shadow-blue-900/30 dark:shadow-black/60 p-3 sm:p-4 flex flex-col sm:flex-row items-center gap-4 transition-all animate-in slide-in-from-bottom-8 duration-300">
+		<div class="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-[150] w-[calc(100%-2rem)] sm:w-max max-w-[calc(100%-2rem)] lg:max-w-3xl min-w-[320px] bg-gradient-to-r from-blue-600 to-teal-500 dark:from-blue-950 dark:to-teal-950 border border-white/20 dark:border-white/5 rounded-2xl shadow-[0_0_40px_rgba(0,113,213,0.25)] dark:shadow-[0_0_50px_rgba(0,0,0,0.6)] p-3 sm:p-4 flex flex-col sm:flex-row items-center gap-3 sm:gap-4 transition-all animate-in slide-in-from-bottom-8 duration-300">
 			<div class="flex flex-col flex-1 min-w-0 px-2 sm:px-0 w-full sm:w-auto pr-8 sm:pr-0">
-				<div class="text-lg sm:text-xl font-extrabold text-white truncate flex items-center gap-2 drop-shadow-sm">
-					<span class="tracking-tight">{activeAudioCall.src}</span>
-					<svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-					<span class="tracking-tight">{activeAudioCall.dst}</span>
+				<div class="text-base sm:text-lg font-extrabold text-white truncate flex items-center gap-1.5 drop-shadow-sm">
+					<span class="tracking-tight truncate">{activeAudioCall.src}</span>
+					<svg class="w-3.5 h-3.5 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+					<span class="tracking-tight truncate">{activeAudioCall.dst}</span>
 				</div>
-				<div class="text-sm text-white font-semibold mt-1 flex items-center gap-1.5 drop-shadow-sm">
+				<div class="text-sm text-white font-semibold mt-1 flex items-center gap-1.5 drop-shadow-sm whitespace-nowrap">
 					<svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
 					{formatDateTime(activeAudioCall.calldate).date} • {formatDateTime(activeAudioCall.calldate).time}
 				</div>
@@ -542,3 +745,51 @@
 			</button>
 		</div>
 	{/if}
+
+	<Modal bind:isOpen={isDeleteModalOpen} title="Delete Call Record">
+		{#if callToDelete}
+			<div class="flex items-start gap-4 mb-6">
+				<div class="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center shrink-0">
+					<svg class="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+				</div>
+				<div class="flex-1 min-w-0">
+					<p class="text-slate-600 dark:text-slate-300 font-medium mb-3 leading-relaxed">
+						Are you sure you want to permanently delete this record? This action cannot be undone.
+					</p>
+					
+					<div class="bg-slate-50 dark:bg-[#1f1f22] border border-slate-200 dark:border-[#27272a] rounded-lg p-3 text-sm flex flex-col gap-1.5 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)]">
+						<div class="flex items-center justify-between">
+							<span class="text-slate-500 dark:text-slate-400">Date:</span>
+							<span class="font-medium text-slate-800 dark:text-slate-200">{formatDateTime(callToDelete.calldate).date} {formatDateTime(callToDelete.calldate).time}</span>
+						</div>
+						<div class="flex items-center justify-between">
+							<span class="text-slate-500 dark:text-slate-400">Source:</span>
+							<span class="font-medium font-mono text-slate-800 dark:text-slate-200">{callToDelete.src}</span>
+						</div>
+						<div class="flex items-center justify-between">
+							<span class="text-slate-500 dark:text-slate-400">Destination:</span>
+							<span class="font-medium font-mono text-slate-800 dark:text-slate-200">{callToDelete.dst}</span>
+						</div>
+						{#if callToDelete.filename && callToDelete.filename !== 'none'}
+							<div class="mt-1 pt-2 border-t border-slate-200 dark:border-[#374151]">
+								<span class="block text-slate-500 dark:text-slate-400 text-xs mb-1">Associated File:</span>
+								<span class="font-mono text-xs text-slate-600 dark:text-slate-300 break-all">{callToDelete.filename}</span>
+							</div>
+						{/if}
+					</div>
+
+					<label class={`flex items-center gap-3 mt-5 group ${(!callToDelete.filename || callToDelete.filename === 'none') ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
+						<input type="checkbox" bind:checked={deleteFileCheckbox} disabled={!callToDelete.filename || callToDelete.filename === 'none'} class="w-5 h-5 rounded border-slate-300 accent-red-600 text-red-600 focus:ring-red-500 dark:border-slate-600 dark:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed pointer-events-none">
+						<span class={`text-sm transition-colors ${(!callToDelete.filename || callToDelete.filename === 'none') ? 'text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white'}`}>
+							Also delete the associated audio file from the server
+						</span>
+					</label>
+				</div>
+			</div>
+			
+			<div class="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-[#374151]">
+				<button class="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors" onclick={() => { isDeleteModalOpen = false; callToDelete = null; }}>Cancel</button>
+				<button class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors shadow-sm" onclick={executeDelete}>Delete Record</button>
+			</div>
+		{/if}
+	</Modal>

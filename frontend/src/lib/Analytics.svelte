@@ -111,7 +111,7 @@
 	});
 </script>
 
-<div class="card p-5 overflow-visible">
+<div class="card p-5 overflow-visible mx-2 sm:mx-0">
 	<div class="flex justify-between items-center mb-6 border-b border-slate-200 dark:border-[#374151] pb-4">
 		<h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Analytics Dashboard</h2>
 		<div class="form-group mb-0 max-w-[200px] relative">

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { addToast } from '$lib/toast.svelte.js';
+
 	let { src = '', autoPlay = false, playing = $bindable(false) } = $props<{ src: string, autoPlay?: boolean, playing?: boolean }>();
 
 	let audio: HTMLAudioElement;
@@ -18,6 +20,11 @@
 
 	function togglePlay() {
 		playing = !playing;
+	}
+
+	function handleError() {
+		playing = false;
+		addToast('Audio file not found or cannot be played', 'error');
 	}
 
 	function onTimeUpdate() {
@@ -56,13 +63,15 @@
 			});
 		}}
 		onpause={() => playing = false}
+		onended={() => playing = false}
 		ontimeupdate={onTimeUpdate}
 		ondurationchange={onDurationChange}
 		onloadedmetadata={onDurationChange}
+		onerror={handleError}
 	></audio>
 
 	<button 
-		class="relative cursor-pointer flex items-center justify-center w-8 h-8 rounded-full shrink-0 group active:scale-90 transition-all shadow-sm"
+		class="relative cursor-pointer flex items-center justify-center w-8 h-8 rounded-full shrink-0 group transition-all shadow-sm"
 		onclick={togglePlay}
 		type="button"
 	>

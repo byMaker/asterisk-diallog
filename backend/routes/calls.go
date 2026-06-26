@@ -18,9 +18,66 @@ func RegisterCallRoutes(r *gin.Engine) {
 	api.GET("/calls", GetCalls)
 	api.PUT("/calls/:id/comment", UpdateComment)
 	api.GET("/audio/:filename", ServeAudio)
+	api.HEAD("/audio/:filename", ServeAudio)
+	
+	api.DELETE("/calls/:id", DeleteCall)
+	api.GET("/config", GetConfig)
 	
 	api.GET("/reports/stats", GetStats)
 	api.GET("/reports/csv", ExportCSV)
+}
+
+func GetConfig(c *gin.Context) {
+	c.JSON(http.StatusOK, gin.H{
+		"allow_delete": os.Getenv("ALLOW_DELETE") == "true",
+	})
+}
+
+func DeleteCall(c *gin.Context) {
+	if os.Getenv("ALLOW_DELETE") != "true" {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Delete not allowed"})
+		return
+	}
+
+	id := c.Param("id")
+	deleteFile := c.Query("delete_file") == "true"
+
+	var call models.CDR
+	if err := database.DB.First(&call, id).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Record not found"})
+		return
+	}
+
+	if call.Filename != "" && call.Filename != "none" {
+		monitorDir := os.Getenv("MONITOR_DIR")
+		if monitorDir == "" {
+			monitorDir = "/var/spool/asterisk/monitor"
+		}
+		filePath := filepath.Join(monitorDir, call.Filename)
+		
+		forceDeleteTiny := false
+		if info, err := os.Stat(filePath); err == nil {
+			minSizeStr := os.Getenv("MIN_AUDIO_SIZE_BYTES")
+			if minSizeStr != "" {
+				if minSize, err := strconv.ParseInt(minSizeStr, 10, 64); err == nil {
+					if info.Size() < minSize {
+						forceDeleteTiny = true
+					}
+				}
+			}
+		}
+
+		if deleteFile || forceDeleteTiny {
+			os.Remove(filePath)
+		}
+	}
+
+	if err := database.DB.Delete(&models.CDR{}, id).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Record deleted"})
 }
 
 func buildFilterQuery(c *gin.Context) *gorm.DB {
@@ -40,6 +97,11 @@ func buildFilterQuery(c *gin.Context) *gorm.DB {
 	}
 	if dateTo := c.Query("date_to"); dateTo != "" {
 		query = query.Where("calldate <= ?", dateTo)
+	}
+	if search := c.Query("search"); search != "" {
+		searchTerm := "%" + search + "%"
+		query = query.Where("dcontext LIKE ? OR lastapp LIKE ? OR channel LIKE ? OR dstchannel LIKE ? OR remoteip LIKE ?", 
+			searchTerm, searchTerm, searchTerm, searchTerm, searchTerm)
 	}
 	return query
 }
@@ -85,10 +147,55 @@ func GetCalls(c *gin.Context) {
 		return
 	}
 
+	sortBy := c.DefaultQuery("sort_by", "calldate")
+	sortDir := c.DefaultQuery("sort_dir", "desc")
+
+	allowedSortColumns := map[string]bool{
+		"calldate":    true,
+		"disposition": true,
+		"src":         true,
+		"dst":         true,
+		"dcontext":    true,
+		"duration":    true,
+		"billsec":     true,
+		"lastapp":     true,
+		"channel":     true,
+		"dstchannel":  true,
+		"remoteip":    true,
+	}
+	if !allowedSortColumns[sortBy] {
+		sortBy = "calldate"
+	}
+	if sortDir != "asc" && sortDir != "desc" {
+		sortDir = "desc"
+	}
+
+	orderClause := sortBy + " " + sortDir
+
 	offset := (page - 1) * limit
-	if err := query.Order("calldate desc").Offset(offset).Limit(limit).Find(&calls).Error; err != nil {
+	if err := query.Order(orderClause).Offset(offset).Limit(limit).Find(&calls).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
+	}
+
+	monitorDir := os.Getenv("MONITOR_DIR")
+	if monitorDir == "" {
+		monitorDir = "/var/spool/asterisk/monitor"
+	}
+	minSizeStr := os.Getenv("MIN_AUDIO_SIZE_BYTES")
+	var minSize int64 = 0
+	if minSizeStr != "" {
+		minSize, _ = strconv.ParseInt(minSizeStr, 10, 64)
+	}
+
+	for i := range calls {
+		if calls[i].Filename != "" && calls[i].Filename != "none" {
+			filePath := filepath.Join(monitorDir, calls[i].Filename)
+			info, err := os.Stat(filePath)
+			if os.IsNotExist(err) || (err == nil && info.Size() < minSize) {
+				calls[i].Filename = ""
+			}
+		}
 	}
 
 	c.JSON(http.StatusOK, gin.H{
@@ -133,9 +240,20 @@ func ServeAudio(c *gin.Context) {
 
 	filePath := filepath.Join(monitorDir, filename)
 
-	if _, err := os.Stat(filePath); os.IsNotExist(err) {
+	info, err := os.Stat(filePath)
+	if os.IsNotExist(err) {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Audio file not found on server"})
 		return
+	}
+
+	minSizeStr := os.Getenv("MIN_AUDIO_SIZE_BYTES")
+	if minSizeStr != "" {
+		if minSize, err := strconv.ParseInt(minSizeStr, 10, 64); err == nil {
+			if info.Size() < minSize {
+				c.JSON(http.StatusNotFound, gin.H{"error": "Audio file too small"})
+				return
+			}
+		}
 	}
 
 	c.File(filePath)

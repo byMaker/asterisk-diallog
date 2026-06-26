@@ -4,21 +4,26 @@
 	import 'flatpickr/dist/flatpickr.min.css';
 	import type { Instance } from 'flatpickr/dist/types/instance';
 
-	let { value = $bindable(''), placeholder = '', class: className = '' } = $props<{
+	let { value = $bindable(''), placeholder = '', class: className = '', dateFormat = 'YYYY-MM-DD' } = $props<{
 		value?: string;
 		placeholder?: string;
 		class?: string;
+		dateFormat?: string;
 	}>();
 
 	let inputElement: HTMLInputElement;
 	let fp: Instance | undefined;
+	
+	let altFormat = $derived(dateFormat === 'DD.MM.YYYY' ? 'd.m.Y, H:i:S' : 'Y-m-d, H:i:S');
 
 	onMount(() => {
 		fp = flatpickr(inputElement, {
 			enableTime: true,
-			dateFormat: "Y-m-d\\TH:i",
+			enableSeconds: true,
+			time_24hr: true,
+			dateFormat: "Y-m-d\\TH:i:S",
 			altInput: true,
-			altFormat: "m/d/Y, H:i",
+			altFormat: altFormat,
 			defaultDate: value,
 			onChange: (selectedDates, dateStr) => {
 				value = dateStr;
@@ -29,6 +34,12 @@
 	$effect(() => {
 		if (fp && value !== inputElement.value) {
 			fp.setDate(value, false);
+		}
+	});
+
+	$effect(() => {
+		if (fp && fp.config.altFormat !== altFormat) {
+			fp.set('altFormat', altFormat);
 		}
 	});
 
