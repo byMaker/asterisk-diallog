@@ -10,11 +10,14 @@
 	import Modal from '$lib/Modal.svelte';
 	import Tooltip from '$lib/Tooltip.svelte';
 	import logo from '$lib/assets/logo.svg';
+	import SettingsModal from '$lib/SettingsModal.svelte';
 
 	let calls = $state<any[]>([]);
 	let loading = $state(true);
 	let error = $state<string | null>(null);
 	let activeAudioCall = $state<any>(null);
+	let globalAudioPlaying = $state(false);
+	let isAudioModalOpen = $state(false);
 	
 	let page = $state(1);
 	let itemsPerPage = $state(100);
@@ -33,6 +36,7 @@
 
 	let isPaginationDropdownOpen = $state(false);
 	let paginationDropdownRef = $state<HTMLElement | null>(null);
+	let isSettingsModalOpen = $state(false);
 
 	function handleWindowClick(e: MouseEvent) {
 		if (isPaginationDropdownOpen && paginationDropdownRef && !paginationDropdownRef.contains(e.target as Node)) {
@@ -190,7 +194,7 @@
 		<!-- Header & Actions -->
 		<header class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative px-2 sm:px-0 z-[100]">
 			<div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-				<img src={logo} alt="Asterisk Diallog" class="h-7 w-auto dark:invert" />
+				<img src={logo} alt="Asterisk Diallog" class="h-7 w-auto" />
 				
 				<!-- Tabs Navigation -->
 				<div class="flex p-1 space-x-1 bg-slate-100 dark:bg-[#1a2234] rounded-lg w-max shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] border border-slate-200/80 dark:border-[#374151]">
@@ -202,23 +206,23 @@
 					</button>
 				</div>
 			</div>
-			<div class="flex gap-2 w-full sm:w-auto items-center">
+			<div class="flex p-1 space-x-1 bg-slate-100 dark:bg-[#1a2234] rounded-lg w-full sm:w-auto items-center shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] border border-slate-200/80 dark:border-[#374151] sm:mr-2">
 				<Tooltip text="Export CSV" position="bottom">
-					<a href={`/api/reports/csv?${currentParamsString}`} target="_blank" class="btn-ghost w-9 h-9 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors p-0">
+					<a href={`/api/reports/csv?${currentParamsString}`} target="_blank" class="btn-ghost w-9 h-9 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors p-0" aria-label="Export CSV">
 						<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
 					</a>
 				</Tooltip>
 				
 				<Tooltip text="Refresh Data" position="bottom">
-					<button class="btn-ghost w-9 h-9 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors p-0" onclick={() => { page = 1; loadCalls(); }}>
+					<button class="btn-ghost w-9 h-9 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors p-0" onclick={() => { page = 1; loadCalls(); }} aria-label="Refresh Data">
 						<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
 					</button>
 				</Tooltip>
 
 				<Tooltip text="Settings" position="bottom">
-					<a href="/settings" class="btn-ghost w-9 h-9 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors p-0">
+					<button onclick={() => isSettingsModalOpen = true} class="btn-ghost w-9 h-9 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors p-0" aria-label="Settings">
 						<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/><circle cx="12" cy="12" r="3"/></svg>
-					</a>
+					</button>
 				</Tooltip>
 			</div>
 		</header>
@@ -269,6 +273,7 @@
 			</div>
 		</div>
 
+		<SettingsModal bind:isOpen={isSettingsModalOpen} bind:dateFormat bind:itemsPerPage />
 
 		{#if activeTab === 'records'}
 			<!-- Table View -->
@@ -351,12 +356,24 @@
 										
 										<td class="table-td">
 											{#if call.filename && call.filename !== 'none'}
-												<div class="hidden lg:flex justify-center">
-													<AudioPlayer src={`/api/audio/${encodeURIComponent(call.filename)}`} />
-												</div>
-												<div class="lg:hidden flex items-center justify-center">
-													<button class="cursor-pointer flex items-center justify-center w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20" onclick={() => activeAudioCall = call}>
-														<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+												<div class="flex items-center justify-center">
+													<button 
+														class={`cursor-pointer flex items-center justify-center w-8 h-8 rounded-full shrink-0 transition-all active:scale-90 shadow-sm ${activeAudioCall?.id === call.id ? 'bg-gradient-to-r from-blue-600 to-teal-500 text-white border-0' : 'bg-transparent border border-blue-400/60 dark:border-blue-700 text-blue-500 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:border-blue-500 dark:hover:border-blue-500'}`} 
+														onclick={() => { 
+															if (activeAudioCall?.id === call.id) {
+																globalAudioPlaying = !globalAudioPlaying;
+															} else {
+																activeAudioCall = call; 
+																globalAudioPlaying = true;
+															}
+														}} 
+														aria-label="Play Recording"
+													>
+														{#if activeAudioCall?.id === call.id && globalAudioPlaying}
+															<svg viewBox="0 0 24 24" fill="currentColor" class="w-3.5 h-3.5"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
+														{:else}
+															<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none" class="ml-[2px]"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+														{/if}
 													</button>
 												</div>
 											{:else}
@@ -383,9 +400,9 @@
 						<!-- Summary Left Side -->
 						{#if callSummary && totalSummaryCalls > 0}
 							<div class="flex items-center flex-1 min-w-0 overflow-hidden">
-								<div class="flex items-stretch gap-6 sm:gap-8 py-0.5">
+								<div class="flex items-stretch gap-4 sm:gap-5 py-0.5">
 									<!-- Status Bar -->
-									<div class="hidden lg:flex flex-col flex-1 min-w-[340px] max-w-[600px] border-r border-slate-200 dark:border-slate-700/50 pr-6 sm:pr-8">
+									<div class="hidden lg:flex flex-col flex-1 min-w-[340px] max-w-[600px] border-r border-slate-200 dark:border-slate-700/50 pr-4 sm:pr-6">
 										<div class="h-4 flex items-center gap-5 text-[11px] font-medium text-slate-600 dark:text-slate-400 leading-none">
 											<span class="flex items-center gap-1.5" title="Answered"><span class="w-1.5 h-1.5 rounded-full bg-teal-500 mb-[1px]"></span>Ans: {callSummary.answered_count}</span>
 											<span class="flex items-center gap-1.5" title="No Answer"><span class="w-1.5 h-1.5 rounded-full bg-blue-500 mb-[1px]"></span>NoA: {callSummary.no_answer_count}</span>
@@ -405,7 +422,7 @@
 									<!-- Total Calls -->
 									<div class="flex flex-col">
 										<div class="h-4 flex items-center">
-											<span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 leading-none">Total Calls</span>
+											<span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 leading-none">Total</span>
 										</div>
 										<div class="h-5 flex items-end mt-0.5">
 											<span class="text-sm font-semibold text-slate-800 dark:text-slate-200 leading-none">{totalSummaryCalls}</span>
@@ -478,13 +495,15 @@
 							<button 
 								class="btn-secondary w-8 h-8 !p-0 flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed bg-white dark:bg-[#18181b] border-slate-200 dark:border-[#27272a] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50" 
 								disabled={page === 1}
-								onclick={() => { if (page > 1) { page--; loadCalls(); } }}>
+								onclick={() => { if (page > 1) { page--; loadCalls(); } }}
+								aria-label="Previous Page">
 								<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
 							</button>
 							<button 
 								class="btn-secondary w-8 h-8 !p-0 flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed bg-white dark:bg-[#18181b] border-slate-200 dark:border-[#27272a] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50" 
 								disabled={page * itemsPerPage >= totalCalls}
-								onclick={() => { if (page * itemsPerPage < totalCalls) { page++; loadCalls(); } }}>
+								onclick={() => { if (page * itemsPerPage < totalCalls) { page++; loadCalls(); } }}
+								aria-label="Next Page">
 								<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
 							</button>
 						</div>
@@ -499,10 +518,27 @@
 	</div>
 
 	{#if activeAudioCall}
-		<Modal title={`Record: ${activeAudioCall.src} → ${activeAudioCall.dst}`} close={() => activeAudioCall = null}>
-			<div class="p-6 flex flex-col items-center justify-center gap-4 bg-slate-50 dark:bg-[#1a2234]">
-				<div class="text-xs text-slate-500 dark:text-slate-400 font-medium mb-2">{formatDateTime(activeAudioCall.calldate).date} {formatDateTime(activeAudioCall.calldate).time}</div>
-				<AudioPlayer src={`/api/audio/${encodeURIComponent(activeAudioCall.filename)}`} />
+		<div class="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-[150] w-[calc(100%-2rem)] sm:w-auto min-w-[320px] max-w-lg bg-gradient-to-r from-blue-600 to-teal-500 dark:from-blue-950 dark:to-teal-950 border border-white/20 dark:border-white/5 rounded-2xl shadow-2xl shadow-blue-900/30 dark:shadow-black/60 p-3 sm:p-4 flex flex-col sm:flex-row items-center gap-4 transition-all animate-in slide-in-from-bottom-8 duration-300">
+			<div class="flex flex-col flex-1 min-w-0 px-2 sm:px-0 w-full sm:w-auto pr-8 sm:pr-0">
+				<div class="text-lg sm:text-xl font-extrabold text-white truncate flex items-center gap-2 drop-shadow-sm">
+					<span class="tracking-tight">{activeAudioCall.src}</span>
+					<svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+					<span class="tracking-tight">{activeAudioCall.dst}</span>
+				</div>
+				<div class="text-sm text-white font-semibold mt-1 flex items-center gap-1.5 drop-shadow-sm">
+					<svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+					{formatDateTime(activeAudioCall.calldate).date} • {formatDateTime(activeAudioCall.calldate).time}
+				</div>
 			</div>
-		</Modal>
+			
+			<div class="w-full sm:w-64 shrink-0 mt-2 sm:mt-0">
+				{#key activeAudioCall.id}
+					<AudioPlayer src={`/api/audio/${encodeURIComponent(activeAudioCall.filename)}`} autoPlay={true} bind:playing={globalAudioPlaying} />
+				{/key}
+			</div>
+
+			<button class="absolute top-2 right-2 sm:static sm:top-auto sm:right-auto w-8 h-8 flex items-center justify-center rounded-full text-white hover:bg-white/20 transition-colors drop-shadow-sm" onclick={() => activeAudioCall = null} aria-label="Close Player">
+				<svg class="w-5 h-5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+			</button>
+		</div>
 	{/if}

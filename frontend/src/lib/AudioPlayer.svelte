@@ -1,18 +1,23 @@
 <script lang="ts">
-	let { src = '' } = $props<{ src: string }>();
+	let { src = '', autoPlay = false, playing = $bindable(false) } = $props<{ src: string, autoPlay?: boolean, playing?: boolean }>();
 
 	let audio: HTMLAudioElement;
-	let playing = $state(false);
 	let duration = $state(0);
 	let currentTime = $state(0);
 	let seeking = $state(false);
 
-	function togglePlay() {
-		if (playing) {
-			audio.pause();
-		} else {
-			audio.play();
+	$effect(() => {
+		if (audio) {
+			if (playing && audio.paused) {
+				audio.play().catch(() => {});
+			} else if (!playing && !audio.paused) {
+				audio.pause();
+			}
 		}
+	});
+
+	function togglePlay() {
+		playing = !playing;
 	}
 
 	function onTimeUpdate() {
@@ -38,12 +43,18 @@
 	}
 </script>
 
-<div class="flex items-center gap-3 bg-slate-100 dark:bg-[#252f43] rounded-full px-2.5 py-1.5 w-full max-w-[200px] opacity-60 group-hover:opacity-100 transition-opacity">
+<div class={`flex items-center gap-3 bg-black/5 dark:bg-black/20 rounded-full px-2.5 py-1.5 w-full transition-all border ${playing ? 'opacity-100 border-teal-500/50' : 'opacity-60 group-hover:opacity-100 border-transparent'}`}>
 	<audio
 		bind:this={audio}
 		{src}
+		autoplay={autoPlay}
 		preload="none"
-		onplay={() => playing = true}
+		onplay={() => {
+			playing = true;
+			document.querySelectorAll('audio').forEach(a => {
+				if (a !== audio && !a.paused) a.pause();
+			});
+		}}
 		onpause={() => playing = false}
 		ontimeupdate={onTimeUpdate}
 		ondurationchange={onDurationChange}
@@ -51,15 +62,22 @@
 	></audio>
 
 	<button 
-		class="cursor-pointer flex items-center justify-center w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20 shrink-0"
+		class="relative cursor-pointer flex items-center justify-center w-8 h-8 rounded-full shrink-0 group active:scale-90 transition-all shadow-sm"
 		onclick={togglePlay}
 		type="button"
 	>
-		{#if playing}
-			<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
-		{:else}
-			<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-		{/if}
+		<!-- Gradient border layer -->
+		<div class="absolute inset-0 rounded-full bg-gradient-to-tr from-teal-500 to-blue-600 opacity-60 group-hover:opacity-100 transition-opacity"></div>
+		<!-- Inner background layer -->
+		<div class="absolute inset-[1.5px] rounded-full bg-white dark:bg-[#1f2937] flex items-center justify-center">
+			<div class="text-teal-600 dark:text-teal-400 flex items-center justify-center">
+				{#if playing}
+					<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
+				{:else}
+					<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none" class="ml-[2px]"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+				{/if}
+			</div>
+		</div>
 	</button>
 
 	<div class="flex flex-col flex-1 mr-1 gap-1">
@@ -73,9 +91,9 @@
 			onmouseup={() => seeking = false}
 			oninput={(e) => { currentTime = parseFloat((e.target as HTMLInputElement).value); }}
 			onchange={handleSeek}
-			class="w-full h-1 bg-slate-300 dark:bg-[#374151] rounded-lg appearance-none cursor-pointer accent-teal-500"
+			class="w-full h-1.5 bg-white/50 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:shadow-sm [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-none [&::-moz-range-thumb]:shadow-sm"
 		/>
-		<div class="flex justify-between text-[10px] text-slate-500 dark:text-slate-400 leading-none font-mono mt-0.5">
+		<div class="flex justify-between text-[11px] text-white font-bold leading-none font-mono mt-1 drop-shadow-sm">
 			<span>{formatTime(currentTime)}</span>
 			<span>{formatTime(duration)}</span>
 		</div>

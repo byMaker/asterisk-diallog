@@ -49,15 +49,31 @@
 	</div>
 
 	{#if isOpen}
-		<div class="absolute right-0 top-full mt-2 z-[60] w-64 bg-white dark:bg-[#1f2937] border border-slate-200 dark:border-[#374151] rounded-xl shadow-xl p-3 flex flex-col gap-2">
-			<textarea 
-				class="form-input text-sm resize-none h-20 w-full"
-				placeholder="Write a comment..."
-				bind:value={tempComment}
-			></textarea>
-			<div class="flex justify-end gap-3 mt-1 items-center">
-				<button class="text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors font-medium cursor-pointer" onclick={() => isOpen = false}>Cancel</button>
-				<button class="btn-primary py-1.5 px-4 text-xs cursor-pointer" onclick={save}>Save</button>
+		<!-- Mobile Backdrop / Desktop Container -->
+		<div class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm sm:backdrop-blur-none sm:bg-transparent sm:p-0 sm:block sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:inset-auto sm:z-[60] w-full sm:w-64 h-full sm:h-auto">
+			
+			<!-- Mobile Click-outside overlay (invisible) -->
+			<!-- svelte-ignore a11y_click_events_have_key_events -->
+			<!-- svelte-ignore a11y_no_static_element_interactions -->
+			<div class="absolute inset-0 sm:hidden" onclick={() => isOpen = false}></div>
+
+			<!-- Popover/Modal Content -->
+			<div class="relative w-full max-w-sm sm:max-w-none bg-white dark:bg-[#1f2937] border border-slate-200 dark:border-[#374151] rounded-xl shadow-xl p-4 sm:p-3 flex flex-col gap-3 sm:gap-2 mx-auto">
+				<div class="flex justify-between items-center sm:hidden mb-1">
+					<h3 class="text-base font-semibold text-slate-900 dark:text-slate-100">Add a Note</h3>
+					<button onclick={() => isOpen = false} class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+					</button>
+				</div>
+				<textarea 
+					class="form-input text-sm resize-none h-24 sm:h-20 w-full"
+					placeholder="Write a comment..."
+					bind:value={tempComment}
+				></textarea>
+				<div class="flex justify-end gap-3 sm:mt-1 items-center">
+					<button class="hidden sm:block text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors font-medium cursor-pointer" onclick={() => isOpen = false}>Cancel</button>
+					<button class="btn-primary py-2 sm:py-1.5 px-5 sm:px-4 text-sm sm:text-xs cursor-pointer w-full sm:w-auto" onclick={save}>Save</button>
+				</div>
 			</div>
 		</div>
 	{/if}

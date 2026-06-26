@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
 	plugins: [tailwindcss(), sveltekit()],
 	server: {
-		host: '0.0.0.0', // Важно для работы внутри Docker
+		host: '0.0.0.0', // Important for Docker compatibility
 		proxy: {
 			'/api': {
 				target: 'http://backend:8080',

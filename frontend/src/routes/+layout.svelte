@@ -1,9 +1,26 @@
 <script lang="ts">
-	import './layout.css';
+	import '../app.css';
 	import favicon from '$lib/assets/favicon.svg';
 	import Toast from '$lib/Toast.svelte';
+	import { onMount } from 'svelte';
 
 	let { children } = $props();
+
+	onMount(() => {
+
+		const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+		const handleChange = (e: MediaQueryListEvent) => {
+			if (!('theme' in localStorage)) {
+				if (e.matches) {
+					document.documentElement.classList.add('dark');
+				} else {
+					document.documentElement.classList.remove('dark');
+				}
+			}
+		};
+		mediaQuery.addEventListener('change', handleChange);
+		return () => mediaQuery.removeEventListener('change', handleChange);
+	});
 </script>
 
 <svelte:head><link rel="icon" href={favicon} /></svelte:head>

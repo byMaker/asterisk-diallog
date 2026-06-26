@@ -38,10 +38,10 @@
 
 		const labels = stats.map(s => s.group_label);
 		const callsData = stats.map(s => s.total_calls);
-		const minutesData = stats.map(s => Math.round(s.total_billsec / 60)); // Convert to minutes
+		const minutesData = stats.map(s => Math.round(s.total_billsec / 60));
 		const concurrentData = stats.map(s => s.max_concurrent);
 
-		// Volume Chart
+
 		if (volumeChart) volumeChart.destroy();
 		volumeChart = new Chart(volumeChartCanvas, {
 			type: 'bar',
@@ -57,7 +57,7 @@
 			options: { responsive: true, maintainAspectRatio: false }
 		});
 
-		// Minutes Chart
+
 		if (minutesChart) minutesChart.destroy();
 		minutesChart = new Chart(minutesChartCanvas, {
 			type: 'line',
@@ -75,7 +75,7 @@
 			options: { responsive: true, maintainAspectRatio: false }
 		});
 
-		// Concurrent Calls Chart
+
 		if (concurrentChart) concurrentChart.destroy();
 		concurrentChart = new Chart(concurrentChartCanvas, {
 			type: 'line',
@@ -95,7 +95,7 @@
 	}
 
 	$effect(() => {
-		// When params or grouping changes, reload stats
+
 		const currentParams = params;
 		const currentGrouping = grouping;
 		if (currentParams !== undefined) {
@@ -104,7 +104,7 @@
 	});
 
 	$effect(() => {
-		// When loading finishes and canvas elements are bound, draw charts
+
 		if (!loading && !error && stats.length > 0 && volumeChartCanvas && minutesChartCanvas && concurrentChartCanvas) {
 			updateCharts();
 		}
