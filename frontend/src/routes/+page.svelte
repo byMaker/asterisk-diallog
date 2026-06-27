@@ -123,6 +123,7 @@
 
 	let activeTab = $state(browser ? (localStorage.getItem('activeTab') || 'records') : 'records');
 	let dateFormat = $state('DD.MM.YYYY');
+	let convertTimezone = $state(true);
 
 	// Filters
 	let filterSrc = $state(browser ? (localStorage.getItem('filterSrc') || '') : '');
@@ -255,6 +256,9 @@
 		const savedFormat = localStorage.getItem('dateFormat');
 		if (savedFormat) dateFormat = savedFormat;
 		
+		const savedConvert = localStorage.getItem('convertTimezone');
+		if (savedConvert !== null) convertTimezone = savedConvert === 'true';
+		
 		const savedLimit = localStorage.getItem('itemsPerPage');
 		if (savedLimit) itemsPerPage = parseInt(savedLimit, 10);
 		
@@ -275,7 +279,19 @@
 	});
 
 	function formatDateTime(dateString: string) {
-		const d = new Date(dateString);
+		let ds = dateString;
+		if (!convertTimezone) {
+			// Strip timezone offset (+03:00 or Z) to parse as local time
+			const plusIdx = ds.indexOf('+');
+			const zIdx = ds.indexOf('Z');
+			if (plusIdx !== -1) {
+				ds = ds.substring(0, plusIdx);
+			} else if (zIdx !== -1) {
+				ds = ds.substring(0, zIdx);
+			}
+		}
+		
+		const d = new Date(ds);
 		if (isNaN(d.getTime())) return { date: '', time: '' };
 
 		const day = d.getDate().toString().padStart(2, '0');
@@ -521,6 +537,7 @@
 		<SettingsModal 
 			bind:isOpen={isSettingsModalOpen} 
 			bind:dateFormat 
+			bind:convertTimezone
 			onsave={() => { page = 1; loadPresets(); loadCalls(); }} 
 			presetTemplate={newPresetTemplate}
 			startTab={settingsStartTab}

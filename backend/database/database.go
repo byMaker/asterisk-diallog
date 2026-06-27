@@ -3,6 +3,7 @@ package database
 import (
 	"fmt"
 	"log"
+	"net/url"
 	"os"
 	"time"
 
@@ -26,7 +27,13 @@ func Connect() {
 		port = "3306"
 	}
 
-	dsn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?charset=utf8mb4&parseTime=True&loc=UTC", user, password, host, port, dbName)
+	loc := os.Getenv("ASTERISK_CDR_TIMEZONE")
+	if loc == "" {
+		loc = "UTC"
+	}
+	loc = url.QueryEscape(loc)
+
+	dsn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?charset=utf8mb4&parseTime=True&loc=%s", user, password, host, port, dbName, loc)
 	
 	var db *gorm.DB
 	var err error

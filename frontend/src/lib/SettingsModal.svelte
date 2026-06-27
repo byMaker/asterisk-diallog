@@ -15,9 +15,10 @@
 	import { addToast } from './toast.svelte.ts';
 	import ClearableInput from './ClearableInput.svelte';
 
-	let { isOpen = $bindable(false), dateFormat = $bindable(), onsave, presetTemplate = null, startTab = 'general' } = $props<{
+	let { isOpen = $bindable(false), dateFormat = $bindable(), convertTimezone = $bindable(true), onsave, presetTemplate = null, startTab = 'general' } = $props<{
 		isOpen: boolean;
 		dateFormat: string;
+		convertTimezone: boolean;
 		onsave?: () => void;
 		presetTemplate?: { src: string; dst: string; disposition: string; search: string } | null;
 		startTab?: 'general' | 'presets';
@@ -26,6 +27,7 @@
 	let activeTab = $state(startTab); // 'general' | 'presets'
 
 	let localDateFormat = $state(dateFormat);
+	let localConvertTimezone = $state(convertTimezone);
 	let localTheme = $state(browser ? (localStorage.getItem('theme') || 'system') : 'system');
 	let localHideDuplicates = $state(browser ? (localStorage.getItem('hideDuplicates') !== 'false') : true);
 	let localPresets = $state<SearchPreset[]>(browser ? JSON.parse(localStorage.getItem('searchPresets') || '[]') : []);
@@ -52,6 +54,7 @@
 	$effect(() => {
 		if (isOpen) {
 			localDateFormat = dateFormat;
+			localConvertTimezone = convertTimezone;
 			localTheme = browser ? (localStorage.getItem('theme') || 'system') : 'system';
 			localHideDuplicates = browser ? (localStorage.getItem('hideDuplicates') !== 'false') : true;
 			localPresets = browser ? JSON.parse(localStorage.getItem('searchPresets') || '[]') : [];
@@ -135,8 +138,10 @@
 
 	function save() {
 		dateFormat = localDateFormat;
+		convertTimezone = localConvertTimezone;
 		
 		localStorage.setItem('dateFormat', dateFormat);
+		localStorage.setItem('convertTimezone', convertTimezone ? 'true' : 'false');
 		localStorage.setItem('hideDuplicates', localHideDuplicates ? 'true' : 'false');
 		localStorage.setItem('searchPresets', JSON.stringify(localPresets));
 		
@@ -278,7 +283,17 @@
 							]}
 						/>
 					</div>
-					<div class="flex items-center justify-between pt-2">
+					<div class="flex items-center justify-between pt-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+						<div>
+							<label for="convert-timezone" class="text-xs font-semibold text-slate-800 dark:text-slate-200">Convert to Local Timezone</label>
+							<p class="text-[10px] text-slate-500 mt-0.5">Convert Asterisk server time to your browser's local timezone. Turn off to view raw server time. <br/><span class="opacity-75">(Note: If Asterisk has <code>usegmtime=yes</code>, the raw time is UTC)</span></p>
+						</div>
+						<label class="relative inline-flex items-center cursor-pointer ml-3">
+							<input type="checkbox" id="convert-timezone" class="sr-only peer" bind:checked={localConvertTimezone}>
+							<div class="w-9 h-5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-teal-500 dark:peer-focus:ring-teal-800 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-slate-600 peer-checked:bg-teal-500"></div>
+						</label>
+					</div>
+					<div class="flex items-center justify-between pt-1">
 						<div>
 							<label for="hide-duplicates" class="text-xs font-semibold text-slate-800 dark:text-slate-200">Hide Asterisk 13 Duplicates</label>
 							<p class="text-[10px] text-slate-500 mt-0.5">Removes duplicate "NO ANSWER" records when an "ANSWERED" record exists for the same call.</p>
