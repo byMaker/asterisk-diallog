@@ -45,8 +45,8 @@ self.addEventListener('fetch', (event) => {
 
 		try {
 			const response = await fetch(event.request);
-			// Ignore API calls and non-successful responses for caching
-			if (response.status === 200 && !url.pathname.startsWith('/api/')) {
+			// Ignore API calls, non-successful responses, and non-http/s protocols (like chrome-extension://) for caching
+			if (response.status === 200 && !url.pathname.startsWith('/api/') && (url.protocol === 'http:' || url.protocol === 'https:')) {
 				cache.put(event.request, response.clone());
 			}
 			return response;

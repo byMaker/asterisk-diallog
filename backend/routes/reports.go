@@ -17,6 +17,29 @@ type StatResult struct {
 	TotalCalls    int    `json:"total_calls"`
 	TotalBillsec  int    `json:"total_billsec"`
 	MaxConcurrent int    `json:"max_concurrent"`
+	AnsweredCalls int    `json:"answered_calls"`
+	NoAnswerCalls int    `json:"no_answer_calls"`
+	BusyCalls     int    `json:"busy_calls"`
+	FailedCalls   int    `json:"failed_calls"`
+}
+
+type TopItem struct {
+	Name  string `json:"name"`
+	Count int    `json:"count"`
+}
+
+type DispositionSummary struct {
+	Answered int `json:"answered"`
+	NoAnswer int `json:"no_answer"`
+	Busy     int `json:"busy"`
+	Failed   int `json:"failed"`
+}
+
+type AnalyticsResponse struct {
+	Timeline        []StatResult       `json:"timeline"`
+	TopSources      []TopItem          `json:"top_sources"`
+	TopDestinations []TopItem          `json:"top_destinations"`
+	Disposition     DispositionSummary `json:"disposition"`
 }
 
 type Event struct {
@@ -39,6 +62,9 @@ func GetStats(c *gin.Context) {
 	}
 
 	groups := make(map[string]*StatResult)
+	srcCounts := make(map[string]int)
+	dstCounts := make(map[string]int)
+	var globalDisp DispositionSummary
 
 	for _, call := range calls {
 		var groupKey string
@@ -54,6 +80,28 @@ func GetStats(c *gin.Context) {
 
 		groups[groupKey].TotalCalls++
 		groups[groupKey].TotalBillsec += call.Billsec
+
+		switch call.Disposition {
+		case "ANSWERED":
+			groups[groupKey].AnsweredCalls++
+			globalDisp.Answered++
+		case "NO ANSWER":
+			groups[groupKey].NoAnswerCalls++
+			globalDisp.NoAnswer++
+		case "BUSY":
+			groups[groupKey].BusyCalls++
+			globalDisp.Busy++
+		case "FAILED":
+			groups[groupKey].FailedCalls++
+			globalDisp.Failed++
+		}
+
+		if call.Src != "" {
+			srcCounts[call.Src]++
+		}
+		if call.Dst != "" {
+			dstCounts[call.Dst]++
+		}
 	}
 
 
@@ -99,7 +147,34 @@ func GetStats(c *gin.Context) {
 		return results[i].GroupLabel < results[j].GroupLabel
 	})
 
-	c.JSON(http.StatusOK, results)
+	var topSources []TopItem
+	for k, v := range srcCounts {
+		topSources = append(topSources, TopItem{Name: k, Count: v})
+	}
+	sort.Slice(topSources, func(i, j int) bool {
+		return topSources[i].Count > topSources[j].Count
+	})
+	if len(topSources) > 10 {
+		topSources = topSources[:10]
+	}
+
+	var topDestinations []TopItem
+	for k, v := range dstCounts {
+		topDestinations = append(topDestinations, TopItem{Name: k, Count: v})
+	}
+	sort.Slice(topDestinations, func(i, j int) bool {
+		return topDestinations[i].Count > topDestinations[j].Count
+	})
+	if len(topDestinations) > 10 {
+		topDestinations = topDestinations[:10]
+	}
+
+	c.JSON(http.StatusOK, AnalyticsResponse{
+		Timeline:        results,
+		TopSources:      topSources,
+		TopDestinations: topDestinations,
+		Disposition:     globalDisp,
+	})
 }
 
 func ExportCSV(c *gin.Context) {

@@ -41,7 +41,7 @@
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<Tooltip text={comment ? comment : "Add a note..."} position="bottom">
 		<div 
-			class="cursor-pointer flex items-center justify-center w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors {comment ? 'text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}"
+			class="cursor-pointer flex items-center justify-center w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors {comment ? 'text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}"
 			onclick={toggle}
 		>
 			<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

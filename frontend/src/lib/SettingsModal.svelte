@@ -15,10 +15,11 @@
 	import { addToast } from './toast.svelte.ts';
 	import ClearableInput from './ClearableInput.svelte';
 
-	let { isOpen = $bindable(false), dateFormat = $bindable(), convertTimezone = $bindable(true), onsave, presetTemplate = null, startTab = 'general' } = $props<{
+	let { isOpen = $bindable(false), dateFormat = $bindable(), convertTimezone = $bindable(true), showTechDetails = $bindable(false), onsave, presetTemplate = null, startTab = 'general' } = $props<{
 		isOpen: boolean;
 		dateFormat: string;
 		convertTimezone: boolean;
+		showTechDetails: boolean;
 		onsave?: () => void;
 		presetTemplate?: { src: string; dst: string; disposition: string; search: string } | null;
 		startTab?: 'general' | 'presets';
@@ -28,6 +29,7 @@
 
 	let localDateFormat = $state(dateFormat);
 	let localConvertTimezone = $state(convertTimezone);
+	let localShowTechDetails = $state(showTechDetails);
 	let localTheme = $state(browser ? (localStorage.getItem('theme') || 'system') : 'system');
 	let localHideDuplicates = $state(browser ? (localStorage.getItem('hideDuplicates') !== 'false') : true);
 	let localPresets = $state<SearchPreset[]>(browser ? JSON.parse(localStorage.getItem('searchPresets') || '[]') : []);
@@ -55,6 +57,7 @@
 		if (isOpen) {
 			localDateFormat = dateFormat;
 			localConvertTimezone = convertTimezone;
+			localShowTechDetails = showTechDetails;
 			localTheme = browser ? (localStorage.getItem('theme') || 'system') : 'system';
 			localHideDuplicates = browser ? (localStorage.getItem('hideDuplicates') !== 'false') : true;
 			localPresets = browser ? JSON.parse(localStorage.getItem('searchPresets') || '[]') : [];
@@ -139,9 +142,11 @@
 	function save() {
 		dateFormat = localDateFormat;
 		convertTimezone = localConvertTimezone;
+		showTechDetails = localShowTechDetails;
 		
 		localStorage.setItem('dateFormat', dateFormat);
 		localStorage.setItem('convertTimezone', convertTimezone ? 'true' : 'false');
+		localStorage.setItem('showTechDetails', showTechDetails ? 'true' : 'false');
 		localStorage.setItem('hideDuplicates', localHideDuplicates ? 'true' : 'false');
 		localStorage.setItem('searchPresets', JSON.stringify(localPresets));
 		
@@ -241,23 +246,23 @@
 				<h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3 flex items-center gap-2">
 					Appearance
 				</h4>
-				<div class="flex items-center gap-2 bg-white dark:bg-[#18181b] p-1 rounded-lg border border-slate-200 dark:border-[#374151]">
+				<div class="flex items-center gap-2 bg-white dark:bg-[#18181b] p-1 rounded-xl border border-slate-200 dark:border-[#374151]">
 					<button 
-						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-md text-xs font-semibold transition-all ${localTheme === 'light' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${localTheme === 'light' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
 						onclick={(e) => applyTheme('light', e)}
 					>
 						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
 						Light
 					</button>
 					<button 
-						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-md text-xs font-semibold transition-all ${localTheme === 'system' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${localTheme === 'system' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
 						onclick={(e) => applyTheme('system', e)}
 					>
 						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
 						System
 					</button>
 					<button 
-						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-md text-xs font-semibold transition-all ${localTheme === 'dark' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${localTheme === 'dark' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
 						onclick={(e) => applyTheme('dark', e)}
 					>
 						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
@@ -282,6 +287,16 @@
 								{ value: 'YYYY-MM-DD', label: 'YYYY-MM-DD (2025-12-31)' }
 							]}
 						/>
+					</div>
+					<div class="flex items-center justify-between pt-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+						<div>
+							<label for="show-tech-details" class="text-xs font-semibold text-slate-800 dark:text-slate-200">Show Technical Details Column</label>
+							<p class="text-[10px] text-slate-500 mt-0.5">Show the "i" column with additional database fields (UniqueID, IPs, etc).</p>
+						</div>
+						<label class="relative inline-flex items-center cursor-pointer ml-3">
+							<input type="checkbox" id="show-tech-details" class="sr-only peer" bind:checked={localShowTechDetails}>
+							<div class="w-9 h-5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-teal-500 dark:peer-focus:ring-teal-800 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-slate-600 peer-checked:bg-teal-500"></div>
+						</label>
 					</div>
 					<div class="flex items-center justify-between pt-2 border-b border-slate-100 dark:border-slate-800 pb-3">
 						<div>

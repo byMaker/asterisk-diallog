@@ -7,6 +7,7 @@
 	import Select from '$lib/Select.svelte';
 	import DateTimePicker from '$lib/DateTimePicker.svelte';
 	import AudioPlayer from '$lib/AudioPlayer.svelte';
+	import InfoPopover from '$lib/InfoPopover.svelte';
 	import CommentPopover from '$lib/CommentPopover.svelte';
 	import Modal from '$lib/Modal.svelte';
 	import Tooltip from '$lib/Tooltip.svelte';
@@ -27,6 +28,7 @@
 	
 	let page = $state(1);
 	let itemsPerPage = $state(100);
+	let refreshCounter = $state(0);
 	let totalCalls = $state(0);
 	let callSummary = $state<{
 		answered_count: number;
@@ -124,6 +126,7 @@
 	let activeTab = $state(browser ? (localStorage.getItem('activeTab') || 'records') : 'records');
 	let dateFormat = $state('DD.MM.YYYY');
 	let convertTimezone = $state(true);
+	let showTechDetails = $state(false);
 
 	// Filters
 	let filterSrc = $state(browser ? (localStorage.getItem('filterSrc') || '') : '');
@@ -259,6 +262,9 @@
 		const savedConvert = localStorage.getItem('convertTimezone');
 		if (savedConvert !== null) convertTimezone = savedConvert === 'true';
 		
+		const savedShowTech = localStorage.getItem('showTechDetails');
+		if (savedShowTech !== null) showTechDetails = savedShowTech === 'true';
+		
 		const savedLimit = localStorage.getItem('itemsPerPage');
 		if (savedLimit) itemsPerPage = parseInt(savedLimit, 10);
 		
@@ -393,17 +399,17 @@
 		<!-- Header & Actions -->
 		<header class="flex flex-row flex-wrap items-center justify-between gap-2 sm:gap-4 relative px-2 sm:px-0 z-[100] w-full">
 			<div class="flex flex-row flex-wrap items-center gap-2 sm:gap-4">
-				<button class="shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded-sm transition-transform active:scale-95" onclick={toggleTheme} aria-label="Toggle dark mode" type="button">
+				<button class="shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded-lg transition-transform active:scale-95" onclick={toggleTheme} aria-label="Toggle dark mode" type="button">
 					<img src={logo} alt="Asterisk Diallog" class="hidden sm:block h-7 w-auto cursor-pointer" />
 					<img src={favicon} alt="Asterisk Diallog" class="sm:hidden h-7 w-auto cursor-pointer" />
 				</button>
 				
 				<!-- Tabs Navigation -->
-				<div class="flex p-1 space-x-1 bg-slate-100 dark:bg-[#1a2234] rounded-lg shrink-0 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] border border-slate-200/80 dark:border-[#374151]">
-					<button class={`px-3 sm:px-4 py-1 sm:py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all ${activeTab === 'records' ? 'bg-white dark:bg-[#374151] text-teal-700 dark:text-teal-400 shadow-sm border border-slate-200/50 dark:border-[#475569]/50' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-[#252f43]'}`} onclick={() => activeTab = 'records'}>
+				<div class="flex p-1 space-x-1 bg-slate-100 dark:bg-[#1a2234] rounded-xl shrink-0 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] border border-slate-200/80 dark:border-[#374151]">
+					<button class={`px-3 sm:px-4 py-1 sm:py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all ${activeTab === 'records' ? 'bg-white dark:bg-[#374151] text-teal-700 dark:text-teal-400 shadow-sm border border-slate-200/50 dark:border-[#475569]/50' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-[#252f43]'}`} onclick={() => activeTab = 'records'}>
 						Records
 					</button>
-					<button class={`px-3 sm:px-4 py-1 sm:py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all ${activeTab === 'analytics' ? 'bg-white dark:bg-[#374151] text-teal-700 dark:text-teal-400 shadow-sm border border-slate-200/50 dark:border-[#475569]/50' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-[#252f43]'}`} onclick={() => activeTab = 'analytics'}>
+					<button class={`px-3 sm:px-4 py-1 sm:py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all ${activeTab === 'analytics' ? 'bg-white dark:bg-[#374151] text-teal-700 dark:text-teal-400 shadow-sm border border-slate-200/50 dark:border-[#475569]/50' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-[#252f43]'}`} onclick={() => activeTab = 'analytics'}>
 						Analytics
 					</button>
 				</div>
@@ -416,7 +422,7 @@
 				</Tooltip>
 				
 				<Tooltip text="Refresh Data" position="bottom">
-					<button class="btn-ghost w-8 sm:w-9 h-8 sm:h-9 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors p-0" onclick={() => { page = 1; loadCalls(); }} aria-label="Refresh Data">
+					<button class="btn-ghost w-8 sm:w-9 h-8 sm:h-9 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors p-0" onclick={() => { page = 1; loadCalls(); refreshCounter++; }} aria-label="Refresh Data">
 						<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
 					</button>
 				</Tooltip>
@@ -475,7 +481,7 @@
 							<div class="absolute right-0 top-full mt-1 w-64 bg-white dark:bg-[#18181b] border border-slate-200 dark:border-[#27272a] rounded-xl shadow-lg z-50 overflow-hidden flex flex-col max-h-[400px]">
 								<div class="px-4 py-3 bg-slate-50 dark:bg-[#1f1f22] border-b border-slate-100 dark:border-[#27272a] flex items-center justify-between">
 									<span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Saved Presets</span>
-									<button type="button" class="p-1 -mr-1 text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors rounded hover:bg-slate-200/50 dark:hover:bg-[#27272a]" onclick={openManagePresets} aria-label="Manage Presets" title="Manage Presets">
+									<button type="button" class="p-1 -mr-1 text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors rounded-lg hover:bg-slate-200/50 dark:hover:bg-[#27272a]" onclick={openManagePresets} aria-label="Manage Presets" title="Manage Presets">
 										<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
 									</button>
 								</div>
@@ -538,6 +544,7 @@
 			bind:isOpen={isSettingsModalOpen} 
 			bind:dateFormat 
 			bind:convertTimezone
+			bind:showTechDetails
 			onsave={() => { page = 1; loadPresets(); loadCalls(); }} 
 			presetTemplate={newPresetTemplate}
 			startTab={settingsStartTab}
@@ -626,6 +633,9 @@
 									</button>
 								</th>
 								<th class="table-th lg:w-[90px]">Audio</th>
+								{#if showTechDetails}
+									<th class="table-th w-8"></th>
+								{/if}
 								<th class="table-th w-16">Notes</th>
 								{#if allowDelete}
 									<th class="table-th w-14 text-center">Delete</th>
@@ -633,17 +643,7 @@
 							</tr>
 						</thead>
 						<tbody class="divide-y divide-slate-100 dark:divide-[#374151]/50">
-							{#if loading}
-								<tr>
-									<td colspan="14" class="px-3 py-8 text-center text-slate-500">
-										<div class="flex items-center justify-center space-x-1.5">
-											<div class="w-1.5 h-1.5 bg-indigo-600 rounded-full animate-bounce"></div>
-											<div class="w-1.5 h-1.5 bg-indigo-600 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
-											<div class="w-1.5 h-1.5 bg-indigo-600 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
-										</div>
-									</td>
-								</tr>
-							{:else if calls.length === 0}
+							{#if calls.length === 0 && !loading}
 								<tr>
 									<td colspan="14" class="px-3 py-8 text-center text-slate-500 font-medium">No calls found matching your filters</td>
 								</tr>
@@ -697,7 +697,7 @@
 											{#if call.filename && call.filename !== 'none'}
 												<div class="flex items-center justify-center">
 														<button 
-															class={`cursor-pointer flex items-center justify-center w-8 h-8 rounded-full shrink-0 transition-all shadow-sm ${activeAudioCall?.id === call.id ? 'bg-gradient-to-r from-blue-600 to-teal-500 text-white border-0' : 'bg-transparent border border-blue-400/60 dark:border-blue-700 text-blue-500 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:border-blue-500 dark:hover:border-blue-500'}`} 
+															class={`cursor-pointer flex items-center justify-center w-8 h-8 rounded-lg shrink-0 transition-all shadow-sm ${activeAudioCall?.id === call.id ? 'bg-teal-500 text-white border-0' : 'bg-transparent border border-blue-400/60 dark:border-blue-700 text-blue-500 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:border-blue-500 dark:hover:border-blue-500'}`} 
 															onclick={() => handlePlayAudio(call)} 
 															aria-label="Play Recording"
 														>
@@ -714,6 +714,13 @@
 												</div>
 											{/if}
 										</td>
+										{#if showTechDetails}
+											<td class="table-td w-8 p-1">
+												<div class="flex items-center justify-center">
+													<InfoPopover {call} />
+												</div>
+											</td>
+										{/if}
 										<td class="table-td">
 											<div class="flex items-center justify-center">
 												<CommentPopover bind:comment={call.comment} onsave={() => saveComment(call)} />
@@ -797,7 +804,7 @@
 							<div class="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-400 font-medium">
 							<div class="relative" bind:this={paginationDropdownRef}>
 								<button 
-									class="bg-white dark:bg-[#09090b] border border-slate-200 dark:border-[#27272a] rounded-md pl-3 pr-2 py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:border-slate-300 dark:hover:border-[#3f3f46] focus:outline-none focus:ring-2 focus:ring-slate-200 dark:focus:ring-[#27272a] transition-all flex items-center justify-between gap-2 min-w-[65px]"
+									class="bg-white dark:bg-[#09090b] border border-slate-200 dark:border-[#27272a] rounded-lg pl-3 pr-2 py-1 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:border-slate-300 dark:hover:border-[#3f3f46] focus:outline-none focus:ring-2 focus:ring-slate-200 dark:focus:ring-[#27272a] transition-all flex items-center justify-between gap-2 min-w-[65px]"
 									onclick={() => isPaginationDropdownOpen = !isPaginationDropdownOpen}
 								>
 									{itemsPerPage}
@@ -852,7 +859,16 @@
 			</div>
 		{:else}
 			<!-- Analytics View -->
-			<Analytics params={currentParamsString} />
+			<Analytics params={currentParamsString} {refreshCounter} />
+		{/if}
+
+		<!-- Global Loading Overlay for Records -->
+		{#if loading && activeTab === 'records'}
+			<div class="fixed inset-0 z-[200] flex items-center justify-center bg-slate-50/50 dark:bg-[#09090b]/50 backdrop-blur-[2px]">
+				<div class="bg-white dark:bg-[#18181b] p-4 rounded-2xl shadow-xl border border-slate-200 dark:border-[#27272a] flex items-center justify-center">
+					<div class="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600 dark:border-teal-500"></div>
+				</div>
+			</div>
 		{/if}
 	</div>
 
@@ -878,12 +894,12 @@
 
 			<div class="flex items-center sm:gap-1 absolute top-2 right-2 sm:static sm:top-auto sm:right-auto">
 				<Tooltip text="Download Audio" position="bottom">
-					<a href={`/api/audio/${encodeURIComponent(activeAudioCall.filename)}?download=true`} download class="w-8 h-8 flex items-center justify-center rounded-full text-white hover:bg-white/20 transition-colors drop-shadow-sm">
+					<a href={`/api/audio/${encodeURIComponent(activeAudioCall.filename)}?download=true`} download class="w-8 h-8 flex items-center justify-center rounded-lg text-white hover:bg-white/20 transition-colors drop-shadow-sm">
 						<svg class="w-5 h-5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
 					</a>
 				</Tooltip>
 				<Tooltip text="Close Player" position="bottom">
-					<button class="w-8 h-8 flex items-center justify-center rounded-full text-white hover:bg-white/20 transition-colors drop-shadow-sm" onclick={() => activeAudioCall = null} aria-label="Close Player">
+					<button class="w-8 h-8 flex items-center justify-center rounded-lg text-white hover:bg-white/20 transition-colors drop-shadow-sm" onclick={() => activeAudioCall = null} aria-label="Close Player">
 						<svg class="w-5 h-5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
 					</button>
 				</Tooltip>
@@ -924,7 +940,7 @@
 					</div>
 
 					<label class={`flex items-center gap-3 mt-5 group ${(!callToDelete.filename || callToDelete.filename === 'none') ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
-						<input type="checkbox" bind:checked={deleteFileCheckbox} disabled={!callToDelete.filename || callToDelete.filename === 'none'} class="w-5 h-5 rounded border-slate-300 accent-red-600 text-red-600 focus:ring-red-500 dark:border-slate-600 dark:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed pointer-events-none">
+						<input type="checkbox" bind:checked={deleteFileCheckbox} disabled={!callToDelete.filename || callToDelete.filename === 'none'} class="w-5 h-5 rounded-lg border-slate-300 accent-red-600 text-red-600 focus:ring-red-500 dark:border-slate-600 dark:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed pointer-events-none">
 						<span class={`text-sm transition-colors ${(!callToDelete.filename || callToDelete.filename === 'none') ? 'text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white'}`}>
 							Also delete the associated audio file from the server
 						</span>
