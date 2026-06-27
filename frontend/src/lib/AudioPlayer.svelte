@@ -7,6 +7,7 @@
 	let duration = $state(0);
 	let currentTime = $state(0);
 	let seeking = $state(false);
+	let volume = $state(1);
 
 	$effect(() => {
 		if (audio) {
@@ -53,6 +54,7 @@
 <div class={`flex items-center gap-3 bg-black/5 dark:bg-black/20 rounded-full px-2.5 py-1.5 w-full transition-all border ${playing ? 'opacity-100 border-teal-500/50' : 'opacity-60 group-hover:opacity-100 border-transparent'}`}>
 	<audio
 		bind:this={audio}
+		bind:volume
 		{src}
 		autoplay={autoPlay}
 		preload="none"
@@ -89,7 +91,7 @@
 		</div>
 	</button>
 
-	<div class="flex flex-col flex-1 mr-1 gap-1">
+	<div class="flex flex-col flex-1 gap-1">
 		<!-- svelte-ignore a11y_unknown_role -->
 		<input 
 			type="range" 
@@ -100,10 +102,32 @@
 			onmouseup={() => seeking = false}
 			oninput={(e) => { currentTime = parseFloat((e.target as HTMLInputElement).value); }}
 			onchange={handleSeek}
-			class="w-full h-1.5 bg-white/50 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:shadow-sm [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-none [&::-moz-range-thumb]:shadow-sm"
+			class="w-full h-1.5 bg-slate-300 dark:bg-white/30 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:bg-teal-500 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:shadow-sm [&::-moz-range-thumb]:w-3.5 [&::-moz-range-thumb]:h-3.5 [&::-moz-range-thumb]:bg-teal-500 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-none [&::-moz-range-thumb]:shadow-sm"
 		/>
-		<div class="flex justify-between text-[11px] text-white font-bold leading-none font-mono mt-1 drop-shadow-sm">
+		<div class="flex justify-between items-center text-[11px] text-white font-bold leading-none font-mono mt-1 drop-shadow-sm">
 			<span>{formatTime(currentTime)}</span>
+			
+			<!-- Volume Control -->
+			<div class="flex items-center gap-1.5 shrink-0 w-16 group/vol mx-2">
+				<button class="text-white/70 hover:text-white" onclick={() => volume = volume === 0 ? 1 : 0} title={volume === 0 ? "Unmute" : "Mute"}>
+					{#if volume === 0}
+						<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+					{:else if volume < 0.5}
+						<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+					{:else}
+						<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+					{/if}
+				</button>
+				<input 
+					type="range" 
+					min="0" 
+					max="1" 
+					step="0.01" 
+					bind:value={volume}
+					class="w-full h-1 bg-white/30 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-2.5 [&::-webkit-slider-thumb]:h-2.5 [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:shadow-sm [&::-moz-range-thumb]:w-2.5 [&::-moz-range-thumb]:h-2.5 [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-none [&::-moz-range-thumb]:shadow-sm opacity-50 group-hover/vol:opacity-100 transition-opacity"
+				/>
+			</div>
+
 			<span>{formatTime(duration)}</span>
 		</div>
 	</div>

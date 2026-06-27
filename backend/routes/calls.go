@@ -48,6 +48,7 @@ func DeleteCall(c *gin.Context) {
 		return
 	}
 
+	var fileDeleteErr error
 	if call.Filename != "" && call.Filename != "none" {
 		monitorDir := os.Getenv("MONITOR_DIR")
 		if monitorDir == "" {
@@ -68,7 +69,7 @@ func DeleteCall(c *gin.Context) {
 		}
 
 		if deleteFile || forceDeleteTiny {
-			os.Remove(filePath)
+			fileDeleteErr = os.Remove(filePath)
 		}
 	}
 
@@ -77,7 +78,18 @@ func DeleteCall(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message": "Record deleted"})
+	response := gin.H{"message": "Record deleted"}
+	if fileDeleteErr != nil {
+		if os.IsNotExist(fileDeleteErr) {
+			response["warning"] = "file not found, but record deleted"
+		} else if os.IsPermission(fileDeleteErr) {
+			response["warning"] = "no permission to delete audio file, but record deleted"
+		} else {
+			response["warning"] = "failed to delete audio file, but record deleted"
+		}
+	}
+
+	c.JSON(http.StatusOK, response)
 }
 
 func buildFilterQuery(c *gin.Context) *gorm.DB {
@@ -103,6 +115,11 @@ func buildFilterQuery(c *gin.Context) *gorm.DB {
 		query = query.Where("dcontext LIKE ? OR lastapp LIKE ? OR channel LIKE ? OR dstchannel LIKE ? OR remoteip LIKE ?", 
 			searchTerm, searchTerm, searchTerm, searchTerm, searchTerm)
 	}
+	
+	if hideDuplicates := c.Query("hide_duplicates"); hideDuplicates == "true" {
+		query = query.Where("NOT (disposition = 'NO ANSWER' AND EXISTS (SELECT 1 FROM cdr c2 WHERE c2.uniqueid = cdr.uniqueid AND c2.id != cdr.id AND c2.disposition IN ('ANSWERED', 'NORMAL_CLEARING', 'NORMAL_UNSPECIFIED')))")
+	}
+	
 	return query
 }
 
@@ -254,6 +271,10 @@ func ServeAudio(c *gin.Context) {
 				return
 			}
 		}
+	}
+
+	if c.Query("download") == "true" {
+		c.Writer.Header().Set("Content-Disposition", `attachment; filename="`+filename+`"`)
 	}
 
 	c.File(filePath)

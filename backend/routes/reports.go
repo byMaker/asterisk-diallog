@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -111,8 +112,31 @@ func ExportCSV(c *gin.Context) {
 		return
 	}
 
+	dateFrom := c.Query("date_from")
+	dateTo := c.Query("date_to")
+
+	filename := "diallog_export"
+	if dateFrom != "" || dateTo != "" {
+		df := "start"
+		if dateFrom != "" {
+			df = strings.ReplaceAll(dateFrom, ":", "-")
+			df = strings.ReplaceAll(df, " ", "_")
+			df = strings.ReplaceAll(df, "T", "_")
+			df = strings.ReplaceAll(df, "Z", "")
+		}
+		dt := "end"
+		if dateTo != "" {
+			dt = strings.ReplaceAll(dateTo, ":", "-")
+			dt = strings.ReplaceAll(dt, " ", "_")
+			dt = strings.ReplaceAll(dt, "T", "_")
+			dt = strings.ReplaceAll(dt, "Z", "")
+		}
+		filename = fmt.Sprintf("diallog_export_%s_to_%s", df, dt)
+	}
+	filename += ".csv"
+
 	c.Writer.Header().Set("Content-Type", "text/csv; charset=utf-8")
-	c.Writer.Header().Set("Content-Disposition", "attachment;filename=calls_export.csv")
+	c.Writer.Header().Set("Content-Disposition", "attachment; filename=\""+filename+"\"")
 
 
 	c.Writer.Write([]byte{0xEF, 0xBB, 0xBF})

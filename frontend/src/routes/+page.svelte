@@ -43,6 +43,50 @@
 	let isPaginationDropdownOpen = $state(false);
 	let paginationDropdownRef = $state<HTMLElement | null>(null);
 	let isSettingsModalOpen = $state(false);
+
+	type SearchPreset = { id: string; name: string; src: string; dst: string; disposition: string; search: string; };
+	let searchPresets = $state<SearchPreset[]>([]);
+	let isPresetDropdownOpen = $state(false);
+	let presetDropdownRef = $state<HTMLElement | null>(null);
+	let activePresetId = $state<string | null>(null);
+	let newPresetTemplate = $state<{ src: string; dst: string; disposition: string; search: string } | null>(null);
+	let settingsStartTab = $state<'general' | 'presets'>('general');
+
+	function loadPresets() {
+		if (browser) {
+			searchPresets = JSON.parse(localStorage.getItem('searchPresets') || '[]');
+		}
+	}
+
+	function applyPreset(p: SearchPreset) {
+		filterSrc = p.src;
+		filterDst = p.dst;
+		filterStatus = p.disposition;
+		filterSearch = p.search;
+		activePresetId = p.id;
+		isPresetDropdownOpen = false;
+		page = 1;
+		loadCalls();
+	}
+
+	function openCreatePreset() {
+		isPresetDropdownOpen = false;
+		settingsStartTab = 'presets';
+		newPresetTemplate = {
+			src: filterSrc,
+			dst: filterDst,
+			disposition: filterStatus,
+			search: filterSearch
+		};
+		isSettingsModalOpen = true;
+	}
+
+	function openManagePresets() {
+		isPresetDropdownOpen = false;
+		newPresetTemplate = null;
+		settingsStartTab = 'presets';
+		isSettingsModalOpen = true;
+	}
 	
 	let allowDelete = $state(false);
 	let isDeleteModalOpen = $state(false);
@@ -71,6 +115,9 @@
 	function handleWindowClick(e: MouseEvent) {
 		if (isPaginationDropdownOpen && paginationDropdownRef && !paginationDropdownRef.contains(e.target as Node)) {
 			isPaginationDropdownOpen = false;
+		}
+		if (isPresetDropdownOpen && presetDropdownRef && !presetDropdownRef.contains(e.target as Node)) {
+			isPresetDropdownOpen = false;
 		}
 	}
 
@@ -105,6 +152,9 @@
 		if (filterDateFrom) params.append('date_from', filterDateFrom);
 		if (filterDateTo) params.append('date_to', filterDateTo);
 		if (filterSearch) params.append('search', filterSearch);
+		
+		const hideDuplicates = browser ? (localStorage.getItem('hideDuplicates') !== 'false') : true;
+		if (hideDuplicates) params.append('hide_duplicates', 'true');
 		
 		params.append('limit', itemsPerPage.toString());
 		params.append('page', page.toString());
@@ -216,6 +266,7 @@
 			console.error("Failed to load config");
 		}
 		
+		loadPresets();
 		loadCalls();
 	});
 
@@ -304,7 +355,12 @@
 				method: 'DELETE'
 			});
 			if (!res.ok) throw new Error('Delete failed');
-			addToast('Record deleted successfully', 'success');
+			const data = await res.json();
+			if (data.warning) {
+				addToast(data.warning, 'warning');
+			} else {
+				addToast('Record deleted successfully', 'success');
+			}
 			loadCalls();
 		} catch (err: any) {
 			addToast('Error deleting: ' + err.message, 'error');
@@ -350,7 +406,7 @@
 				</Tooltip>
 
 				<Tooltip text="Settings" position="bottom" align="right">
-					<button onclick={() => isSettingsModalOpen = true} class="btn-ghost w-8 sm:w-9 h-8 sm:h-9 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors p-0" aria-label="Settings">
+					<button onclick={() => { settingsStartTab = 'general'; newPresetTemplate = null; isSettingsModalOpen = true; }} class="btn-ghost w-8 sm:w-9 h-8 sm:h-9 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors p-0" aria-label="Settings">
 						<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/><circle cx="12" cy="12" r="3"/></svg>
 					</button>
 				</Tooltip>
@@ -392,24 +448,83 @@
 					<ClearableInput class="form-input" bind:value={filterSearch} placeholder="Additional details..." />
 				</div>
 				<div class="flex gap-2 justify-end w-full col-span-2 md:col-span-1 md:col-start-4 xl:col-start-7">
-					<button type="button" class="btn-ghost w-8 h-8 !p-0 flex items-center justify-center shrink-0 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors" title="Clear Filters" aria-label="Clear Filters" onclick={() => {
-						page = 1;
-						filterSrc = '';
-						filterDst = '';
-						filterSearch = '';
-						filterStatus = '';
-						filterDateFrom = '';
-						filterDateTo = '';
-						loadCalls();
-					}}>
-						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+					<!-- Presets Dropdown -->
+					<div class="relative flex" bind:this={presetDropdownRef}>
+						<Tooltip text="Search Presets" position="bottom">
+							<button type="button" class="btn-ghost w-8 h-8 !p-0 flex items-center justify-center shrink-0 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-400 transition-colors" aria-label="Search Presets" onclick={() => isPresetDropdownOpen = !isPresetDropdownOpen}>
+								<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>
+							</button>
+						</Tooltip>
+						{#if isPresetDropdownOpen}
+							<div class="absolute right-0 top-full mt-1 w-64 bg-white dark:bg-[#18181b] border border-slate-200 dark:border-[#27272a] rounded-xl shadow-lg z-50 overflow-hidden flex flex-col max-h-[400px]">
+								<div class="px-4 py-3 bg-slate-50 dark:bg-[#1f1f22] border-b border-slate-100 dark:border-[#27272a] flex items-center justify-between">
+									<span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Saved Presets</span>
+									<button type="button" class="p-1 -mr-1 text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors rounded hover:bg-slate-200/50 dark:hover:bg-[#27272a]" onclick={openManagePresets} aria-label="Manage Presets" title="Manage Presets">
+										<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+									</button>
+								</div>
+								<div class="overflow-y-auto flex-1 p-1 space-y-1">
+									{#if searchPresets.length === 0}
+										<div class="px-3 py-4 text-sm text-center text-slate-500 italic">No presets saved</div>
+									{:else}
+										{#each searchPresets as preset (preset.id)}
+											<button type="button" class="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-slate-50 dark:hover:bg-[#252f43] transition-colors group flex items-center gap-2" onclick={() => applyPreset(preset)}>
+												<div class="w-3.5 h-3.5 shrink-0 flex items-center justify-center">
+													{#if activePresetId === preset.id}
+														<svg class="w-3.5 h-3.5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+													{/if}
+												</div>
+												<span class={`font-medium truncate ${activePresetId === preset.id ? 'text-teal-600 dark:text-teal-400' : 'text-slate-700 dark:text-slate-200'}`}>{preset.name}</span>
+											</button>
+										{/each}
+									{/if}
+								</div>
+								<div class="border-t border-slate-100 dark:border-[#27272a] p-1">
+									{#if searchPresets.length >= 10}
+										<div class="px-3 py-2 text-xs text-center text-slate-500">
+											Maximum 10 presets limit reached
+										</div>
+									{:else}
+										<button type="button" class="w-full text-left px-3 py-2 text-sm rounded-lg text-teal-600 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-500/10 font-medium transition-colors flex items-center gap-2" onclick={openCreatePreset}>
+											<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+											Create search preset
+										</button>
+									{/if}
+								</div>
+							</div>
+						{/if}
+					</div>
+
+					<Tooltip text="Clear Filters" position="bottom">
+						<button type="button" class="btn-ghost w-8 h-8 !p-0 flex items-center justify-center shrink-0 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors" aria-label="Clear Filters" onclick={() => {
+							page = 1;
+							filterSrc = '';
+							filterDst = '';
+							filterSearch = '';
+							filterStatus = '';
+							filterDateFrom = '';
+							filterDateTo = '';
+							activePresetId = null;
+							loadCalls();
+						}}>
+							<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+						</button>
+					</Tooltip>
+					<button type="submit" class="btn-primary flex-1 max-w-none md:max-w-[120px]">
+						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+						Search
 					</button>
-					<button type="submit" class="btn-primary flex-1 max-w-none md:max-w-[120px]">Search</button>
 				</div>
 			</div>
 		</form>
 
-		<SettingsModal bind:isOpen={isSettingsModalOpen} bind:dateFormat />
+		<SettingsModal 
+			bind:isOpen={isSettingsModalOpen} 
+			bind:dateFormat 
+			onsave={() => { page = 1; loadPresets(); loadCalls(); }} 
+			presetTemplate={newPresetTemplate}
+			startTab={settingsStartTab}
+		/>
 
 		{#if activeTab === 'records'}
 			<!-- Table View -->
@@ -527,23 +642,27 @@
 											<div class="font-bold text-slate-900 dark:text-white">{dt.date}</div>
 											<div class="text-slate-500 dark:text-slate-400 text-[11px] font-medium">{dt.time}</div>
 										</td>
-										<td class="table-td hidden sm:table-cell">
-											<div class="flex justify-center items-center w-full" title={call.disposition}>
-												{#if call.disposition === 'ANSWERED'}
-													<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-teal-500"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-												{:else if call.disposition === 'NO ANSWER'}
-													<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
-												{:else if call.disposition === 'BUSY'}
-													<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-orange-500"><circle cx="12" cy="12" r="10"/><line x1="8" x2="16" y1="12" y2="12"/></svg>
-												{:else}
-													<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-500"><circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/></svg>
-												{/if}
-											</div>
+										<td class="table-td hidden sm:table-cell w-12">
+											<Tooltip text={call.disposition} position="top">
+												<div class="flex justify-center items-center w-full">
+													{#if call.disposition === 'ANSWERED'}
+														<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-teal-500"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+													{:else if call.disposition === 'NO ANSWER'}
+														<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+													{:else if call.disposition === 'BUSY'}
+														<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-orange-500"><circle cx="12" cy="12" r="10"/><line x1="8" x2="16" y1="12" y2="12"/></svg>
+													{:else}
+														<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-500"><circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/></svg>
+													{/if}
+												</div>
+											</Tooltip>
 										</td>
 										<td class="table-td">
 											<div class="font-mono font-medium text-slate-900 dark:text-slate-100">{call.src}</div>
 											{#if formatCallerId(call.clid, call.src)}
-												<div class="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[120px]" title={formatCallerId(call.clid, call.src)}>{formatCallerId(call.clid, call.src)}</div>
+												<Tooltip text={formatCallerId(call.clid, call.src)} position="top">
+													<div class="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[120px]">{formatCallerId(call.clid, call.src)}</div>
+												</Tooltip>
 											{/if}
 										</td>
 										<td class="table-td font-mono font-medium text-slate-900 dark:text-slate-100">{call.dst}</td>
@@ -560,21 +679,21 @@
 										<td class="table-td">
 											{#if call.filename && call.filename !== 'none'}
 												<div class="flex items-center justify-center">
-													<button 
-														class={`cursor-pointer flex items-center justify-center w-8 h-8 rounded-full shrink-0 transition-all shadow-sm ${activeAudioCall?.id === call.id ? 'bg-gradient-to-r from-blue-600 to-teal-500 text-white border-0' : 'bg-transparent border border-blue-400/60 dark:border-blue-700 text-blue-500 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:border-blue-500 dark:hover:border-blue-500'}`} 
-														onclick={() => handlePlayAudio(call)} 
-														aria-label="Play Recording"
-													>
-														{#if activeAudioCall?.id === call.id && globalAudioPlaying}
-															<svg viewBox="0 0 24 24" fill="currentColor" class="w-3.5 h-3.5"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
-														{:else}
-															<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none" class="ml-[2px]"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-														{/if}
-													</button>
+														<button 
+															class={`cursor-pointer flex items-center justify-center w-8 h-8 rounded-full shrink-0 transition-all shadow-sm ${activeAudioCall?.id === call.id ? 'bg-gradient-to-r from-blue-600 to-teal-500 text-white border-0' : 'bg-transparent border border-blue-400/60 dark:border-blue-700 text-blue-500 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:border-blue-500 dark:hover:border-blue-500'}`} 
+															onclick={() => handlePlayAudio(call)} 
+															aria-label="Play Recording"
+														>
+															{#if activeAudioCall?.id === call.id && globalAudioPlaying}
+																<svg viewBox="0 0 24 24" fill="currentColor" class="w-3.5 h-3.5"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
+															{:else}
+																<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none" class="ml-[2px]"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+															{/if}
+														</button>
 												</div>
 											{:else}
 												<div class="flex items-center justify-center w-8 h-8 mx-auto text-slate-300 dark:text-slate-600">
-													<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
+														<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
 												</div>
 											{/if}
 										</td>
@@ -585,9 +704,9 @@
 										</td>
 										{#if allowDelete}
 											<td class="table-td w-14 p-2 text-center">
-												<button class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors" onclick={(e) => { e.stopPropagation(); callToDelete = call; deleteFileCheckbox = false; isDeleteModalOpen = true; }} aria-label="Delete">
-													<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-												</button>
+													<button class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors" onclick={(e) => { e.stopPropagation(); callToDelete = call; deleteFileCheckbox = false; isDeleteModalOpen = true; }} aria-label="Delete">
+														<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+													</button>
 											</td>
 										{/if}
 									</tr>
@@ -740,9 +859,18 @@
 				{/key}
 			</div>
 
-			<button class="absolute top-2 right-2 sm:static sm:top-auto sm:right-auto w-8 h-8 flex items-center justify-center rounded-full text-white hover:bg-white/20 transition-colors drop-shadow-sm" onclick={() => activeAudioCall = null} aria-label="Close Player">
-				<svg class="w-5 h-5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
-			</button>
+			<div class="flex items-center sm:gap-1 absolute top-2 right-2 sm:static sm:top-auto sm:right-auto">
+				<Tooltip text="Download Audio" position="bottom">
+					<a href={`/api/audio/${encodeURIComponent(activeAudioCall.filename)}?download=true`} download class="w-8 h-8 flex items-center justify-center rounded-full text-white hover:bg-white/20 transition-colors drop-shadow-sm">
+						<svg class="w-5 h-5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+					</a>
+				</Tooltip>
+				<Tooltip text="Close Player" position="bottom">
+					<button class="w-8 h-8 flex items-center justify-center rounded-full text-white hover:bg-white/20 transition-colors drop-shadow-sm" onclick={() => activeAudioCall = null} aria-label="Close Player">
+						<svg class="w-5 h-5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+					</button>
+				</Tooltip>
+			</div>
 		</div>
 	{/if}
 

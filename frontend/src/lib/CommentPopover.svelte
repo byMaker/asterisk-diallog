@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import Tooltip from './Tooltip.svelte';
 
 	let { comment = $bindable(''), onsave } = $props<{
 		comment: string;
@@ -38,15 +39,16 @@
 <div class="relative inline-flex" bind:this={popoverRef}>
 	<!-- svelte-ignore a11y_click_events_have_key_events -->
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
-	<div 
-		class="cursor-pointer flex items-center justify-center w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors {comment ? 'text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}"
-		onclick={toggle}
-		title={comment ? comment : "Add a note..."}
-	>
-		<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-			<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>
-		</svg>
-	</div>
+	<Tooltip text={comment ? comment : "Add a note..."} position="bottom">
+		<div 
+			class="cursor-pointer flex items-center justify-center w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors {comment ? 'text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}"
+			onclick={toggle}
+		>
+			<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+				<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>
+			</svg>
+		</div>
+	</Tooltip>
 
 	{#if isOpen}
 		<!-- Mobile Backdrop / Desktop Container -->
