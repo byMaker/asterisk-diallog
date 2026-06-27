@@ -2,7 +2,9 @@
 	import { onMount, onDestroy } from 'svelte';
 	import flatpickr from 'flatpickr';
 	import 'flatpickr/dist/flatpickr.min.css';
+	import { Russian } from 'flatpickr/dist/l10n/ru.js';
 	import type { Instance } from 'flatpickr/dist/types/instance';
+	import { getLanguagePreference } from '$lib/i18n.svelte.ts';
 
 	let { value = $bindable(''), placeholder = '', class: className = '', dateFormat = 'YYYY-MM-DD' } = $props<{
 		value?: string;
@@ -17,6 +19,9 @@
 	let altFormat = $derived(dateFormat === 'DD.MM.YYYY' ? 'd.m.Y, H:i:S' : 'Y-m-d, H:i:S');
 
 	onMount(() => {
+		const langPref = getLanguagePreference();
+		const isRu = langPref === 'ru' || (langPref === 'system' && navigator.language.startsWith('ru'));
+		
 		fp = flatpickr(inputElement, {
 			enableTime: true,
 			enableSeconds: true,
@@ -25,6 +30,7 @@
 			altInput: true,
 			altFormat: altFormat,
 			defaultDate: value,
+			locale: isRu ? Russian : undefined,
 			onChange: (selectedDates, dateStr) => {
 				value = dateStr;
 			}
@@ -34,6 +40,12 @@
 	$effect(() => {
 		if (fp && value !== inputElement.value) {
 			fp.setDate(value, false);
+		}
+	});
+
+	$effect(() => {
+		if (fp && fp.altInput) {
+			fp.altInput.placeholder = placeholder;
 		}
 	});
 

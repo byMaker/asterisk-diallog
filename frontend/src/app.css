@@ -90,6 +90,9 @@
   .table-th {
     @apply px-3 py-2.5 text-center align-bottom border-b border-r last:border-r-0 border-slate-300 dark:border-[#27272a] text-[10px] text-slate-900 dark:text-teal-100/80 uppercase font-bold bg-slate-100 dark:bg-[#18181b] lg:sticky lg:top-0 lg:z-20;
   }
+  .table-th button {
+    @apply uppercase;
+  }
   .table-td {
     @apply px-3 py-2 text-slate-900 dark:text-teal-100/90 border-b border-r last:border-r-0 border-slate-200 dark:border-[#27272a]/40;
   }

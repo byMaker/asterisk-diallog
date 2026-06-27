@@ -3,6 +3,7 @@
 	import Chart from 'chart.js/auto';
 	import Select from '$lib/Select.svelte';
 	import ChartInfo from '$lib/ChartInfo.svelte';
+	import { t } from '$lib/i18n.svelte.ts';
 
 	let { params, refreshCounter = 0 } = $props<{ params: string, refreshCounter?: number }>();
 
@@ -80,10 +81,10 @@
 				data: {
 					labels: stats.map((s: any) => s.group_label),
 					datasets: [
-						{ label: 'Answered', data: stats.map((s: any) => s.answered_calls), backgroundColor: '#10b981', stack: 'Stack 0' },
-						{ label: 'No Answer', data: stats.map((s: any) => s.no_answer_calls), backgroundColor: '#f59e0b', stack: 'Stack 0' },
-						{ label: 'Busy', data: stats.map((s: any) => s.busy_calls), backgroundColor: '#3b82f6', stack: 'Stack 0' },
-						{ label: 'Failed', data: stats.map((s: any) => s.failed_calls), backgroundColor: '#ef4444', stack: 'Stack 0' }
+						{ label: t('answered'), data: stats.map((s: any) => s.answered_calls), backgroundColor: '#10b981', stack: 'Stack 0' },
+						{ label: t('noAnswer'), data: stats.map((s: any) => s.no_answer_calls), backgroundColor: '#f59e0b', stack: 'Stack 0' },
+						{ label: t('busy'), data: stats.map((s: any) => s.busy_calls), backgroundColor: '#3b82f6', stack: 'Stack 0' },
+						{ label: t('failed'), data: stats.map((s: any) => s.failed_calls), backgroundColor: '#ef4444', stack: 'Stack 0' }
 					]
 				},
 				options: { ...commonOptions, plugins: { ...commonOptions.plugins, tooltip: { mode: 'index', intersect: false } } }
@@ -98,7 +99,7 @@
 				data: {
 					labels: stats.map((s: any) => s.group_label),
 					datasets: [{
-						label: 'Average Talk Time (sec)',
+						label: t('avgTalkTime'),
 						data: stats.map((s: any) => s.answered_calls > 0 ? Math.round(s.total_billsec / s.answered_calls) : 0),
 						borderColor: '#8b5cf6',
 						backgroundColor: 'rgba(139, 92, 246, 0.1)',
@@ -116,7 +117,7 @@
 			dispositionChart = new Chart(dispositionChartCanvas, {
 				type: 'doughnut',
 				data: {
-					labels: ['Answered', 'No Answer', 'Busy', 'Failed'],
+					labels: [t('answered'), t('noAnswer'), t('busy'), t('failed')],
 					datasets: [{
 						data: [disposition.answered, disposition.no_answer, disposition.busy, disposition.failed],
 						backgroundColor: ['#10b981', '#f59e0b', '#3b82f6', '#ef4444'],
@@ -150,7 +151,7 @@
 				data: {
 					labels: topSources.map((s: any) => s.name || 'Unknown'),
 					datasets: [{
-						label: 'Total Calls',
+						label: t('totalCalls'),
 						data: topSources.map((s: any) => s.count),
 						backgroundColor: '#0ea5e9',
 						borderRadius: 4
@@ -168,7 +169,7 @@
 				data: {
 					labels: topDestinations.map((s: any) => s.name || 'Unknown'),
 					datasets: [{
-						label: 'Total Calls',
+						label: t('totalCalls'),
 						data: topDestinations.map((s: any) => s.count),
 						backgroundColor: '#ec4899',
 						borderRadius: 4
@@ -186,7 +187,7 @@
 				data: {
 					labels: stats.map((s: any) => s.group_label),
 					datasets: [{
-						label: 'Peak Concurrent Calls',
+						label: t('peakConcurrentCalls'),
 						data: stats.map((s: any) => s.max_concurrent),
 						borderColor: '#f43f5e',
 						backgroundColor: 'rgba(244, 63, 94, 0.1)',
@@ -217,8 +218,7 @@
 
 <div class="pb-4">
 	<div class="card p-5 overflow-visible mx-2 sm:mx-0">
-	<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-0 mb-6">
-		<h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Analytics Dashboard</h2>
+	<div class="flex flex-col sm:flex-row justify-end items-start sm:items-center gap-4 sm:gap-0 mb-6">
 		<div class="flex items-center gap-3">
 			<div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
 				<button 
@@ -236,12 +236,12 @@
 					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
 				</button>
 			</div>
-			<div class="form-group mb-0 w-[150px] relative">
+			<div class="form-group mb-0 w-[200px] relative">
 				<Select 
 					bind:value={grouping}
 					options={[
-						{ value: 'day', label: 'Group by Day' },
-						{ value: 'hour', label: 'Group by Hour' }
+						{ value: 'day', label: t('groupByDay') },
+						{ value: 'hour', label: t('groupByHour') }
 					]}
 				/>
 			</div>
@@ -251,22 +251,22 @@
 	{#if error}
 		<div class="text-red-600 dark:text-red-400 text-sm p-4 bg-red-50 dark:bg-[#2e1919] rounded-lg border border-red-200 dark:border-red-800/50">{error}</div>
 	{:else if stats.length === 0 && !loading}
-		<div class="text-slate-500 dark:text-slate-400 text-center py-12">No data available for the selected filters.</div>
+		<div class="text-slate-500 dark:text-slate-400 text-center py-12">{t('noDataAvailable')}</div>
 	{:else if stats.length > 0}
 		<div class="flex flex-col gap-8">
 			<!-- Top row: Volume and Doughnut -->
 			<div class={`grid grid-cols-1 ${layoutMode === 'grid' ? 'lg:grid-cols-3' : ''} gap-6`}>
 				<div class={`${layoutMode === 'grid' ? 'h-80 lg:col-span-2' : 'h-[500px]'} border border-slate-200 dark:border-[#374151] rounded-lg p-4 bg-white dark:bg-[#18181b] shadow-sm`}>
 					<div class="flex items-center gap-2 mb-2">
-						<h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Call Volume & Success</h3>
-						<ChartInfo title="Call Volume & Success" description="Shows the total number of calls grouped by hour or day. Colors indicate call status: Answered (Green), No Answer (Yellow), Busy (Blue), and Failed (Red). Useful for spotting understaffing or connection issues." />
+						<h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">{t('callVolumeAndSuccess')}</h3>
+						<ChartInfo title={t('callVolumeAndSuccess')} description={t('infoVolume')} />
 					</div>
 					<div class="h-[calc(100%-2rem)]"><canvas bind:this={volumeChartCanvas}></canvas></div>
 				</div>
 				<div class={`${layoutMode === 'grid' ? 'h-80' : 'h-[500px]'} border border-slate-200 dark:border-[#374151] rounded-lg p-4 bg-white dark:bg-[#18181b] shadow-sm`}>
 					<div class="flex items-center gap-2 mb-2">
-						<h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Overall Dispositions</h3>
-						<ChartInfo title="Overall Dispositions" description="Displays the exact ratio of all call statuses over the selected timeframe. A quick way to determine your Answer Seizure Ratio (ASR) and overall PBX health." />
+						<h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">{t('overallDispositions')}</h3>
+						<ChartInfo title={t('overallDispositions')} description={t('infoDispo')} />
 					</div>
 					<div class="h-[calc(100%-2rem)]"><canvas bind:this={dispositionChartCanvas}></canvas></div>
 				</div>
@@ -276,15 +276,15 @@
 			<div class={`grid grid-cols-1 ${layoutMode === 'grid' ? 'lg:grid-cols-2' : ''} gap-6`}>
 				<div class={`${layoutMode === 'grid' ? 'h-72' : 'h-[400px]'} border border-slate-200 dark:border-[#374151] rounded-lg p-4 bg-white dark:bg-[#18181b] shadow-sm`}>
 					<div class="flex items-center gap-2 mb-2">
-						<h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Average Call Duration (ACD)</h3>
-						<ChartInfo title="Average Call Duration (ACD)" description="Shows the average talk time of Answered calls. A sudden drop might indicate dropped calls or bad connections, while a steady increase might indicate longer support times." />
+						<h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">{t('averageCallDuration')}</h3>
+						<ChartInfo title={t('averageCallDuration')} description={t('infoAcd')} />
 					</div>
 					<div class="h-[calc(100%-2rem)]"><canvas bind:this={acdChartCanvas}></canvas></div>
 				</div>
 				<div class={`${layoutMode === 'grid' ? 'h-72' : 'h-[400px]'} border border-slate-200 dark:border-[#374151] rounded-lg p-4 bg-white dark:bg-[#18181b] shadow-sm`}>
 					<div class="flex items-center gap-2 mb-2">
-						<h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Peak Concurrent Calls</h3>
-						<ChartInfo title="Peak Concurrent Calls" description="Indicates the maximum number of simultaneous calls that were active at the same time. Crucial for capacity planning and preventing SIP trunk limits from rejecting calls." />
+						<h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">{t('peakConcurrentCalls')}</h3>
+						<ChartInfo title={t('peakConcurrentCalls')} description={t('infoConcurrent')} />
 					</div>
 					<div class="h-[calc(100%-2rem)]"><canvas bind:this={concurrentChartCanvas}></canvas></div>
 				</div>
@@ -294,8 +294,8 @@
 			<div class={`grid grid-cols-1 ${layoutMode === 'grid' ? 'lg:grid-cols-2' : ''} gap-6`}>
 				<div class={`${layoutMode === 'grid' ? 'h-[400px]' : 'h-[500px]'} border border-slate-200 dark:border-[#374151] rounded-lg p-4 bg-white dark:bg-[#18181b] shadow-sm`}>
 					<div class="flex items-center gap-2 mb-2">
-						<h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Top 10 Active Extensions (Sources)</h3>
-						<ChartInfo title="Top Active Extensions" description="Identifies the most active callers (extensions or external numbers) by total volume of calls made." />
+						<h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">{t('topActiveExtensions')}</h3>
+						<ChartInfo title={t('topActiveExtensions')} description={t('infoSources')} />
 					</div>
 					<div class="h-[calc(100%-2rem)]"><canvas bind:this={sourcesChartCanvas}></canvas></div>
 				</div>

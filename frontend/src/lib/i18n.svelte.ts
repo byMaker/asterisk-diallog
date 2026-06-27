@@ -1,0 +1,361 @@
+export type Locale = 'en' | 'ru';
+export type PreferenceLocale = Locale | 'system';
+
+import { browser } from '$app/environment';
+
+export const dictionaries = {
+	en: {
+		// Navigation & Actions
+		records: 'Records',
+		analytics: 'Analytics',
+		refreshData: 'Refresh Data',
+		exportCsv: 'Export CSV',
+		settings: 'Settings',
+		search: 'Search',
+		reset: 'Reset',
+		
+		// Filters
+		dateRange: 'Date Range',
+		fromDate: 'From Date',
+		toDate: 'To Date',
+		source: 'Source',
+		destination: 'Destination',
+		disposition: 'Disposition',
+		allStatuses: 'All Statuses',
+		additionalDetails: 'Additional details...',
+		
+		// Dispositions
+		answered: 'Answered',
+		noAnswer: 'No Answer',
+		busy: 'Busy',
+		failed: 'Failed',
+
+		// Table Headers
+		date: 'Date',
+		time: 'Time',
+		src: 'Source',
+		dst: 'Destination',
+		dispos: 'Status',
+		duration: 'Duration',
+		remoteIp: 'IP',
+		audio: 'Audio',
+		notes: 'Notes',
+		delete: 'Delete',
+		
+		// Table Empty State
+		noCallsFound: 'No calls found matching your filters',
+
+		// Analytics
+		analyticsDashboard: 'Analytics Dashboard',
+		groupByDay: 'Group by Day',
+		groupByHour: 'Group by Hour',
+		callVolumeAndSuccess: 'Call Volume & Success',
+		overallDispositions: 'Overall Dispositions',
+		averageCallDuration: 'Average Call Duration (ACD)',
+		peakConcurrentCalls: 'Peak Concurrent Calls',
+		topActiveExtensions: 'Top 10 Active Extensions (Sources)',
+		topMostDialed: 'Top 10 Most Dialed (Destinations)',
+		noDataAvailable: 'No data available for the selected filters.',
+		totalCalls: 'Total Calls',
+		avgTalkTime: 'Average Talk Time (sec)',
+		avgTotalTime: 'Avg / Total Time',
+		totalTalkTimeTooltip: 'Total Talk Time',
+		showing: 'Showing',
+		of: 'of',
+		statAns: 'Ans',
+		statNoA: 'NoA',
+		statBsy: 'Bsy',
+		statFld: 'Fld',
+		statTotal: 'TOTAL',
+		statAsr: 'ASR',
+		timeDay: 'd',
+		
+		// Table Columns
+		colDate: 'Date',
+		colStatus: 'Status',
+		colSource: 'Source',
+		colDest: 'Dest',
+		colContext: 'Context',
+		colWait: 'Wait',
+		colDuration: 'Duration',
+		colApp: 'App',
+		colInChannel: 'In Channel',
+		colOutChannel: 'Out Channel',
+		colIp: 'IP',
+		colAudio: 'Audio',
+		colNotes: 'Notes',
+		colDelete: 'Delete',
+
+		// Technical Details
+		techStart: 'Start',
+		techAnswer: 'Answer',
+		techEnd: 'End',
+		techUniqueId: 'UniqueID',
+		techLinkedId: 'LinkedID',
+		techAccountCode: 'Account Code',
+		techPeerAccount: 'Peer Account',
+		techAmaFlags: 'AMA Flags',
+		techUserfield: 'Userfield',
+		techRealDst: 'Real Dst',
+		techRemoteIp: 'Remote IP',
+		techDid: 'DID',
+
+		// Chart Info Tooltips
+		infoVolume: 'Shows the total number of calls grouped by hour or day. Colors indicate call status: Answered (Green), No Answer (Yellow), Busy (Blue), and Failed (Red). Useful for spotting understaffing or connection issues.',
+		infoDispo: 'Displays the exact ratio of all call statuses over the selected timeframe. A quick way to determine your Answer Seizure Ratio (ASR) and overall PBX health.',
+		infoAcd: 'Shows the average talk time of Answered calls. A sudden drop might indicate dropped calls or bad connections, while a steady increase might indicate longer support times.',
+		infoConcurrent: 'Indicates the maximum number of simultaneous calls that were active at the same time. Crucial for capacity planning and preventing SIP trunk limits from rejecting calls.',
+		infoSources: 'Identifies the most active callers (extensions or external numbers) by total volume of calls made.',
+		infoDest: 'Identifies the most frequently dialed destinations. This could be popular external numbers or highly active inbound queues.',
+
+		// Settings
+		preferences: 'Preferences',
+		general: 'General',
+		appearance: 'Appearance',
+		presets: 'Presets',
+		theme: 'Theme',
+		system: 'System',
+		light: 'Light',
+		dark: 'Dark',
+		language: 'Language',
+		systemDefault: 'System Default',
+		english: 'English',
+		russian: 'Русский',
+		settingsDesc: 'Customize your dashboard appearance and data presentation.',
+		dateFormat: 'Date Format',
+		convertTimezone: 'Convert to Local Timezone',
+		convertTzDesc: 'Convert Asterisk server time to your browser\'s local timezone. Turn off to view raw server time. <br/><span class="opacity-75">(Note: If Asterisk has <code>usegmtime=yes</code>, the raw time is UTC)</span>',
+		displayOptions: 'Display Options',
+		showTechnicalDetails: 'Show Technical Details',
+		showTechDesc: 'Display an info icon with extra CDR fields (channel, app, etc).',
+		allowRecordDeletion: 'Allow Record Deletion',
+		allowDelDesc: 'Enable the ability to permanently delete call records and audio.',
+		hideDuplicates: 'Hide Duplicates',
+		hideDupDesc: 'Hide duplicate records in the table view.',
+		editPreset: 'Edit Preset',
+		createPreset: 'Create Preset',
+		presetName: 'Preset Name (e.g. Failed Support Calls)',
+		addPreset: 'Add Preset',
+		updatePreset: 'Update Preset',
+		cancelEdit: 'Cancel Edit',
+		savedPresets: 'Saved Presets',
+		noPresetsSaved: 'No presets saved yet.',
+		
+		// Delete Modal
+		confirmDeletion: 'Confirm Deletion',
+		deleteWarning: 'Are you sure you want to delete this call record?',
+		deleteFileAlso: 'Also delete the associated audio file',
+		cancel: 'Cancel',
+
+		// Popovers
+		addNote: 'Add a note...',
+		save: 'Save',
+		saved: 'Saved!',
+		technicalDetails: 'Technical Details',
+
+		// Toasts
+		settingsSaved: 'Settings saved successfully',
+		presetReq: 'Preset name is required',
+		presetUpdated: 'Preset updated',
+		presetCreated: 'Preset created',
+		noteSaved: 'Note saved successfully',
+		errorLoadingData: 'Error loading data: ',
+		errorDeleting: 'Error deleting: ',
+		recordDeleted: 'Record deleted successfully',
+
+		// Audio Player
+		downloadAudio: 'Download Audio',
+		closePlayer: 'Close Player',
+	},
+	ru: {
+		// Navigation & Actions
+		records: 'Записи',
+		analytics: 'Аналитика',
+		refreshData: 'Обновить данные',
+		exportCsv: 'Экспорт CSV',
+		settings: 'Настройки',
+		search: 'Поиск',
+		reset: 'Сбросить',
+		
+		// Filters
+		dateRange: 'Период',
+		fromDate: 'С даты',
+		toDate: 'По дату',
+		source: 'Откуда',
+		destination: 'Куда',
+		disposition: 'Статус',
+		allStatuses: 'Все статусы',
+		additionalDetails: 'Доп. детали...',
+		
+		// Dispositions
+		answered: 'Отвечен',
+		noAnswer: 'Нет ответа',
+		busy: 'Занято',
+		failed: 'Ошибка',
+
+		// Table Headers
+		date: 'Дата',
+		time: 'Время',
+		src: 'Откуда',
+		dst: 'Куда',
+		dispos: 'Статус',
+		duration: 'Длит-ть',
+		remoteIp: 'IP',
+		audio: 'Аудио',
+		notes: 'Заметки',
+		delete: 'Удалить',
+
+		// Table Empty State
+		noCallsFound: 'По вашим фильтрам звонков не найдено',
+		
+		// Analytics
+		analyticsDashboard: 'Дашборд Аналитики',
+		groupByDay: 'Группировка по дням',
+		groupByHour: 'Группировка по часам',
+		callVolumeAndSuccess: 'Объем звонков и успешность',
+		overallDispositions: 'Общая статистика статусов',
+		averageCallDuration: 'Средняя длительность (ACD)',
+		peakConcurrentCalls: 'Пик одновременных звонков',
+		topActiveExtensions: 'Топ 10 активных источников',
+		topMostDialed: 'Топ 10 популярных направлений',
+		noDataAvailable: 'Нет данных по выбранным фильтрам.',
+		totalCalls: 'Всего звонков',
+		avgTalkTime: 'Ср. время разговора (сек)',
+		avgTotalTime: 'Средн. / Общее время',
+		totalTalkTimeTooltip: 'Общее время разговора',
+		showing: 'Показано',
+		of: 'из',
+		statAns: 'Отв',
+		statNoA: 'Нет',
+		statBsy: 'Зан',
+		statFld: 'Ошб',
+		statTotal: 'ВСЕГО',
+		statAsr: 'ASR',
+		timeDay: 'д',
+
+		// Table Columns
+		colContext: 'Контекст',
+		colWait: 'Ожидание',
+		colApp: 'Приложение',
+		colInChannel: 'Вх. Канал',
+		colOutChannel: 'Исх. Канал',
+
+		// Technical Details
+		techStart: 'Начало',
+		techAnswer: 'Ответ',
+		techEnd: 'Конец',
+		techUniqueId: 'Уникальный ID',
+		techLinkedId: 'Связанный ID',
+		techAccountCode: 'Код аккаунта',
+		techPeerAccount: 'Пир аккаунт',
+		techAmaFlags: 'Флаги AMA',
+		techUserfield: 'Польз. поле',
+		techRealDst: 'Реальн. назначение',
+		techRemoteIp: 'Удаленный IP',
+		techDid: 'DID',
+		
+		// Chart Info Tooltips
+		infoVolume: 'Показывает общее количество звонков по часам или дням. Цвета указывают на статус: Отвечен (Зеленый), Нет ответа (Желтый), Занято (Синий) и Ошибка (Красный). Полезно для выявления проблем со связью.',
+		infoDispo: 'Отображает точное соотношение всех статусов вызовов за выбранный период. Быстрый способ определить ваш ASR (Answer Seizure Ratio) и общее здоровье PBX.',
+		infoAcd: 'Показывает среднее время разговора (только для отвеченных). Внезапное падение может указывать на обрывы связи, а рост — на увеличение времени обслуживания.',
+		infoConcurrent: 'Показывает максимальное количество одновременных разговоров. Критически важно для планирования емкости SIP-транков.',
+		infoSources: 'Определяет самых активных абонентов (внутренние номера или внешние) по общему количеству исходящих звонков.',
+		infoDest: 'Определяет самые частые направления звонков. Это могут быть популярные внешние номера или загруженные входящие очереди.',
+
+		// Settings
+		preferences: 'Настройки',
+		general: 'Основные',
+		appearance: 'Внешний вид',
+		presets: 'Пресеты',
+		theme: 'Тема',
+		system: 'Системная',
+		light: 'Светлая',
+		dark: 'Темная',
+		language: 'Язык',
+		systemDefault: 'Системный',
+		english: 'English',
+		russian: 'Русский',
+		settingsDesc: 'Настройте внешний вид и отображение данных дашборда.',
+		dateFormat: 'Формат даты',
+		convertTimezone: 'Конвертировать в локальное время',
+		convertTzDesc: 'Преобразовывать серверное время Asterisk в локальное время вашего браузера. Отключите, чтобы видеть время сервера. <br/><span class="opacity-75">(Примечание: Если в Asterisk <code>usegmtime=yes</code>, время сервера - UTC)</span>',
+		displayOptions: 'Отображение',
+		showTechnicalDetails: 'Показывать тех. детали',
+		showTechDesc: 'Показывать иконку "i" с дополнительными полями CDR (channel, app и т.д.).',
+		allowRecordDeletion: 'Разрешить удаление',
+		allowDelDesc: 'Включает возможность безвозвратно удалять записи звонков и аудиофайлы.',
+		hideDuplicates: 'Скрыть дубликаты',
+		hideDupDesc: 'Скрыть дублирующиеся записи в таблице.',
+		editPreset: 'Редактировать пресет',
+		createPreset: 'Создать пресет',
+		presetName: 'Имя пресета (например, Пропущенные)',
+		addPreset: 'Добавить пресет',
+		updatePreset: 'Обновить пресет',
+		cancelEdit: 'Отменить',
+		savedPresets: 'Сохраненные пресеты',
+		noPresetsSaved: 'Пресеты пока не сохранены.',
+		
+		// Delete Modal
+		confirmDeletion: 'Подтверждение',
+		deleteWarning: 'Вы уверены, что хотите удалить эту запись звонка?',
+		deleteFileAlso: 'Также удалить связанный аудиофайл',
+		cancel: 'Отмена',
+
+		// Popovers
+		addNote: 'Добавить заметку...',
+		save: 'Сохранить',
+		saved: 'Сохранено!',
+		technicalDetails: 'Технические детали',
+
+		// Toasts
+		settingsSaved: 'Настройки успешно сохранены',
+		presetReq: 'Имя пресета обязательно',
+		presetUpdated: 'Пресет обновлен',
+		presetCreated: 'Пресет создан',
+		noteSaved: 'Заметка успешно сохранена',
+		errorLoadingData: 'Ошибка загрузки: ',
+		errorDeleting: 'Ошибка удаления: ',
+		recordDeleted: 'Запись успешно удалена',
+
+		// Audio Player
+		downloadAudio: 'Скачать аудио',
+		closePlayer: 'Закрыть плеер',
+	}
+};
+
+export type TranslationKey = keyof typeof dictionaries.en;
+
+// Global state
+let currentLocale = $state<Locale>('en');
+
+export function initI18n() {
+	if (!browser) return;
+	
+	const savedPref = localStorage.getItem('languagePref') as PreferenceLocale | null;
+	if (savedPref && savedPref !== 'system') {
+		currentLocale = savedPref as Locale;
+	} else {
+		// Detect system
+		currentLocale = navigator.language.startsWith('ru') ? 'ru' : 'en';
+	}
+}
+
+export function setLanguagePreference(pref: PreferenceLocale) {
+	if (!browser) return;
+	
+	localStorage.setItem('languagePref', pref);
+	if (pref === 'system') {
+		currentLocale = navigator.language.startsWith('ru') ? 'ru' : 'en';
+	} else {
+		currentLocale = pref;
+	}
+}
+
+export function getLanguagePreference(): PreferenceLocale {
+	if (!browser) return 'system';
+	return (localStorage.getItem('languagePref') as PreferenceLocale) || 'system';
+}
+
+export function t(key: TranslationKey): string {
+	return dictionaries[currentLocale][key] || dictionaries.en[key] || key;
+}

@@ -1,11 +1,23 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { browser } from '$app/environment';
 	
-	let { isOpen = $bindable(false), title, children, overflowVisible = false }: { isOpen?: boolean, title?: string, children?: Snippet, overflowVisible?: boolean } = $props();
+	let { isOpen = $bindable(false), title, children, overflowVisible = false, maxWidth = 'max-w-lg' }: { isOpen?: boolean, title?: string, children?: Snippet, overflowVisible?: boolean, maxWidth?: string } = $props();
 
 	function close() {
 		isOpen = false;
 	}
+
+	$effect(() => {
+		if (!browser) return;
+		if (isOpen) {
+			const originalOverflow = document.body.style.overflow;
+			document.body.style.overflow = 'hidden';
+			return () => {
+				document.body.style.overflow = originalOverflow;
+			};
+		}
+	});
 </script>
 
 {#if isOpen}
@@ -16,7 +28,7 @@
 		<div class="absolute inset-0 bg-slate-900/60 dark:bg-black/60 backdrop-blur-sm transition-opacity" onclick={close} aria-hidden="true"></div>
 		
 		<!-- Modal Content -->
-		<div class={`relative w-full max-w-lg bg-white dark:bg-[#18181b] border border-slate-200 dark:border-[#27272a] rounded-2xl shadow-2xl z-10 flex flex-col max-h-[90vh] ${overflowVisible ? '!overflow-visible' : 'overflow-hidden'}`}>
+		<div class={`relative w-full ${maxWidth} bg-white dark:bg-[#18181b] border border-slate-200 dark:border-[#27272a] rounded-2xl shadow-2xl z-10 flex flex-col max-h-[90vh] ${overflowVisible ? '!overflow-visible' : 'overflow-hidden'}`}>
 			{#if title}
 				<div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-[#374151]">
 					<h3 class="text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h3>

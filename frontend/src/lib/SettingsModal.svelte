@@ -14,6 +14,7 @@
 	import { browser } from '$app/environment';
 	import { addToast } from './toast.svelte.ts';
 	import ClearableInput from './ClearableInput.svelte';
+	import { t, getLanguagePreference, setLanguagePreference, type PreferenceLocale } from './i18n.svelte.ts';
 
 	let { isOpen = $bindable(false), dateFormat = $bindable(), convertTimezone = $bindable(true), showTechDetails = $bindable(false), onsave, presetTemplate = null, startTab = 'general' } = $props<{
 		isOpen: boolean;
@@ -27,10 +28,8 @@
 
 	let activeTab = $state(startTab); // 'general' | 'presets'
 
-	let localDateFormat = $state(dateFormat);
-	let localConvertTimezone = $state(convertTimezone);
-	let localShowTechDetails = $state(showTechDetails);
 	let localTheme = $state(browser ? (localStorage.getItem('theme') || 'system') : 'system');
+	let localLang = $state<PreferenceLocale>(getLanguagePreference());
 	let localHideDuplicates = $state(browser ? (localStorage.getItem('hideDuplicates') !== 'false') : true);
 	let localPresets = $state<SearchPreset[]>(browser ? JSON.parse(localStorage.getItem('searchPresets') || '[]') : []);
 
@@ -55,10 +54,8 @@
 
 	$effect(() => {
 		if (isOpen) {
-			localDateFormat = dateFormat;
-			localConvertTimezone = convertTimezone;
-			localShowTechDetails = showTechDetails;
 			localTheme = browser ? (localStorage.getItem('theme') || 'system') : 'system';
+			localLang = getLanguagePreference();
 			localHideDuplicates = browser ? (localStorage.getItem('hideDuplicates') !== 'false') : true;
 			localPresets = browser ? JSON.parse(localStorage.getItem('searchPresets') || '[]') : [];
 
@@ -139,25 +136,25 @@
 		});
 	}
 
-	function save() {
-		dateFormat = localDateFormat;
-		convertTimezone = localConvertTimezone;
-		showTechDetails = localShowTechDetails;
-		
-		localStorage.setItem('dateFormat', dateFormat);
-		localStorage.setItem('convertTimezone', convertTimezone ? 'true' : 'false');
-		localStorage.setItem('showTechDetails', showTechDetails ? 'true' : 'false');
-		localStorage.setItem('hideDuplicates', localHideDuplicates ? 'true' : 'false');
-		localStorage.setItem('searchPresets', JSON.stringify(localPresets));
-		
-		addToast('Settings saved successfully', 'success');
-		isOpen = false;
-		if (onsave) onsave();
+	$effect(() => {
+		if (browser) {
+			localStorage.setItem('dateFormat', dateFormat);
+			localStorage.setItem('convertTimezone', convertTimezone ? 'true' : 'false');
+			localStorage.setItem('showTechDetails', showTechDetails ? 'true' : 'false');
+			localStorage.setItem('hideDuplicates', localHideDuplicates ? 'true' : 'false');
+			localStorage.setItem('searchPresets', JSON.stringify(localPresets));
+			if (onsave) onsave();
+		}
+	});
+
+	function applyLanguage(lang: PreferenceLocale) {
+		localLang = lang;
+		setLanguagePreference(lang);
 	}
 
 	function addPreset() {
 		if (!newPresetName.trim()) {
-			addToast('Preset name is required', 'error');
+			addToast(t('presetReq'), 'error');
 			return;
 		}
 		if (presetError) return;
@@ -175,7 +172,7 @@
 				};
 			}
 			editingPreset = null;
-			addToast('Preset updated', 'success');
+			addToast(t('presetUpdated'), 'success');
 		} else {
 			localPresets = [...localPresets, {
 				id: Math.random().toString(36).substring(2),
@@ -185,7 +182,7 @@
 				disposition: newPresetDisp,
 				search: newPresetSearch
 			}];
-			addToast('Preset created', 'success');
+			addToast(t('presetCreated'), 'success');
 		}
 		newPresetName = '';
 		newPresetSrc = '';
@@ -208,17 +205,17 @@
 	}
 </script>
 
-<Modal bind:isOpen title="Settings" overflowVisible={true}>
+<Modal bind:isOpen title={t('settings')} maxWidth="max-w-4xl">
 	<div class="flex items-start gap-4 mb-4">
 		<div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 shadow-inner">
 			<svg class="w-6 h-6 text-slate-600 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
 		</div>
 		<div class="flex-1 min-w-0 pt-1">
 			<p class="text-slate-700 dark:text-slate-200 font-medium mb-1">
-				Application Preferences
+				{t('preferences')}
 			</p>
 			<p class="text-sm text-slate-500 dark:text-slate-400">
-				Customize your dashboard appearance and data presentation.
+				{t('settingsDesc')}
 			</p>
 		</div>
 	</div>
@@ -229,59 +226,91 @@
 			class={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${activeTab === 'general' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'}`}
 			onclick={() => activeTab = 'general'}
 		>
-			General
+			{t('general')}
 		</button>
 		<button 
 			class={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${activeTab === 'presets' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'}`}
 			onclick={() => activeTab = 'presets'}
 		>
-			Search Presets
+			{t('presets')}
 		</button>
 	</div>
 
-	<div class="space-y-5">
+	<div class="space-y-5 pb-12">
 		{#if activeTab === 'general'}
-			<!-- Appearance Group -->
+			<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+				<!-- Column 1: Language and Theme -->
+				<div class="space-y-5">
 			<div class="bg-slate-50 dark:bg-[#1f1f22] border border-slate-200 dark:border-[#27272a] rounded-xl p-4 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)]">
 				<h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3 flex items-center gap-2">
-					Appearance
+					{t('language')}
+				</h4>
+				<div class="flex items-center gap-2 bg-white dark:bg-[#18181b] p-1 rounded-xl border border-slate-200 dark:border-[#374151] mb-5">
+					<button 
+						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${localLang === 'system' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+						onclick={() => applyLanguage('system')}
+					>
+						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+						{t('systemDefault')}
+					</button>
+					<button 
+						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${localLang === 'en' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+						onclick={() => applyLanguage('en')}
+					>
+						<span class="text-[20px] leading-5">🇬🇧</span>
+						{t('english')}
+					</button>
+					<button 
+						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${localLang === 'ru' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+						onclick={() => applyLanguage('ru')}
+					>
+						<span class="text-[20px] leading-5">🇷🇺</span>
+						{t('russian')}
+					</button>
+				</div>
+
+				<h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3 flex items-center gap-2">
+					{t('theme')}
 				</h4>
 				<div class="flex items-center gap-2 bg-white dark:bg-[#18181b] p-1 rounded-xl border border-slate-200 dark:border-[#374151]">
-					<button 
-						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${localTheme === 'light' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
-						onclick={(e) => applyTheme('light', e)}
-					>
-						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-						Light
-					</button>
 					<button 
 						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${localTheme === 'system' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
 						onclick={(e) => applyTheme('system', e)}
 					>
 						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-						System
+						{t('system')}
+					</button>
+					<button 
+						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${localTheme === 'light' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+						onclick={(e) => applyTheme('light', e)}
+					>
+						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+						{t('light')}
 					</button>
 					<button 
 						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${localTheme === 'dark' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
 						onclick={(e) => applyTheme('dark', e)}
 					>
 						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
-						Dark
+						{t('dark')}
 					</button>
 				</div>
 			</div>
-
-			<!-- Display Group -->
+				</div>
+				
+				<!-- Column 2: Display Options -->
+				<div class="space-y-5">
+					<!-- Display Group -->
 			<div class="bg-slate-50 dark:bg-[#1f1f22] border border-slate-200 dark:border-[#27272a] rounded-xl p-4 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)]">
 				<h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-4 flex items-center gap-2">
-					Data Display
+					{t('displayOptions')}
 				</h4>
 				<div class="space-y-4">
 					<div class="form-group relative">
 						<!-- svelte-ignore a11y_label_has_associated_control -->
-						<label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">Date Format</label>
+						<label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">{t('dateFormat')}</label>
 						<Select 
-							bind:value={localDateFormat}
+							bind:value={dateFormat}
 							options={[
 								{ value: 'DD.MM.YYYY', label: 'DD.MM.YYYY (31.12.2025)' },
 								{ value: 'YYYY-MM-DD', label: 'YYYY-MM-DD (2025-12-31)' }
@@ -290,28 +319,28 @@
 					</div>
 					<div class="flex items-center justify-between pt-2 border-b border-slate-100 dark:border-slate-800 pb-3">
 						<div>
-							<label for="show-tech-details" class="text-xs font-semibold text-slate-800 dark:text-slate-200">Show Technical Details Column</label>
-							<p class="text-[10px] text-slate-500 mt-0.5">Show the "i" column with additional database fields (UniqueID, IPs, etc).</p>
+							<label for="show-tech-details" class="text-xs font-semibold text-slate-800 dark:text-slate-200">{t('showTechnicalDetails')}</label>
+							<p class="text-[10px] text-slate-500 mt-0.5">{t('showTechDesc')}</p>
 						</div>
 						<label class="relative inline-flex items-center cursor-pointer ml-3">
-							<input type="checkbox" id="show-tech-details" class="sr-only peer" bind:checked={localShowTechDetails}>
+							<input type="checkbox" id="show-tech-details" class="sr-only peer" bind:checked={showTechDetails}>
 							<div class="w-9 h-5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-teal-500 dark:peer-focus:ring-teal-800 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-slate-600 peer-checked:bg-teal-500"></div>
 						</label>
 					</div>
 					<div class="flex items-center justify-between pt-2 border-b border-slate-100 dark:border-slate-800 pb-3">
 						<div>
-							<label for="convert-timezone" class="text-xs font-semibold text-slate-800 dark:text-slate-200">Convert to Local Timezone</label>
-							<p class="text-[10px] text-slate-500 mt-0.5">Convert Asterisk server time to your browser's local timezone. Turn off to view raw server time. <br/><span class="opacity-75">(Note: If Asterisk has <code>usegmtime=yes</code>, the raw time is UTC)</span></p>
+							<label for="convert-timezone" class="text-xs font-semibold text-slate-800 dark:text-slate-200">{t('convertTimezone')}</label>
+							<p class="text-[10px] text-slate-500 mt-0.5">{@html t('convertTzDesc')}</p>
 						</div>
 						<label class="relative inline-flex items-center cursor-pointer ml-3">
-							<input type="checkbox" id="convert-timezone" class="sr-only peer" bind:checked={localConvertTimezone}>
+							<input type="checkbox" id="convert-timezone" class="sr-only peer" bind:checked={convertTimezone}>
 							<div class="w-9 h-5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-teal-500 dark:peer-focus:ring-teal-800 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-slate-600 peer-checked:bg-teal-500"></div>
 						</label>
 					</div>
 					<div class="flex items-center justify-between pt-1">
 						<div>
-							<label for="hide-duplicates" class="text-xs font-semibold text-slate-800 dark:text-slate-200">Hide Asterisk 13 Duplicates</label>
-							<p class="text-[10px] text-slate-500 mt-0.5">Removes duplicate "NO ANSWER" records when an "ANSWERED" record exists for the same call.</p>
+							<label for="hide-duplicates" class="text-xs font-semibold text-slate-800 dark:text-slate-200">{t('hideDuplicates')}</label>
+							<p class="text-[10px] text-slate-500 mt-0.5">{t('hideDupDesc')}</p>
 						</div>
 						<label class="relative inline-flex items-center cursor-pointer ml-3">
 							<input type="checkbox" id="hide-duplicates" class="sr-only peer" bind:checked={localHideDuplicates}>
@@ -320,28 +349,30 @@
 					</div>
 				</div>
 			</div>
+		</div>
+	</div>
 		{:else}
 			<!-- Presets Group -->
-			<div class="space-y-4">
+			<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 				<div class="bg-slate-50 dark:bg-[#1f1f22] border border-slate-200 dark:border-[#27272a] rounded-xl p-4 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)]">
-					<h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">{editingPreset ? 'Edit Preset' : 'Create Preset'}</h4>
+					<h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">{editingPreset ? t('editPreset') : t('createPreset')}</h4>
 					<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
 						<div class="col-span-1 sm:col-span-2">
-							<ClearableInput placeholder="Preset Name (e.g. Failed Support Calls)" bind:value={newPresetName} class="form-input w-full" />
+							<ClearableInput placeholder={t('presetName')} bind:value={newPresetName} class="form-input w-full" />
 						</div>
-						<ClearableInput placeholder="Source" bind:value={newPresetSrc} class="form-input w-full" />
-						<ClearableInput placeholder="Destination" bind:value={newPresetDst} class="form-input w-full" />
+						<ClearableInput placeholder={t('source')} bind:value={newPresetSrc} class="form-input w-full" />
+						<ClearableInput placeholder={t('destination')} bind:value={newPresetDst} class="form-input w-full" />
 						<Select 
 							bind:value={newPresetDisp} 
 							options={[
-								{ value: '', label: 'Status: All' },
-								{ value: 'ANSWERED', label: 'Answered' },
-								{ value: 'NO ANSWER', label: 'No Answer' },
-								{ value: 'BUSY', label: 'Busy' },
-								{ value: 'FAILED', label: 'Failed' }
+								{ value: '', label: t('allStatuses') },
+								{ value: 'ANSWERED', label: t('answered') },
+								{ value: 'NO ANSWER', label: t('noAnswer') },
+								{ value: 'BUSY', label: t('busy') },
+								{ value: 'FAILED', label: t('failed') }
 							]} 
 						/>
-						<ClearableInput placeholder="Additional details..." bind:value={newPresetSearch} class="form-input w-full" />
+						<ClearableInput placeholder={t('additionalDetails')} bind:value={newPresetSearch} class="form-input w-full" />
 					</div>
 					<div class="flex items-center justify-between mt-1">
 						<div class="text-xs">
@@ -358,21 +389,21 @@
 									newPresetDst = '';
 									newPresetDisp = '';
 									newPresetSearch = '';
-								}}>Cancel Edit</button>
+								}}>{t('cancelEdit')}</button>
 							{/if}
 							<button class="btn-secondary py-1.5 px-3 text-xs disabled:opacity-50 disabled:cursor-not-allowed" 
 								onclick={addPreset} 
 								disabled={!!presetError || !newPresetName.trim()}>
-								{editingPreset ? 'Update Preset' : 'Add Preset'}
+								{editingPreset ? t('updatePreset') : t('addPreset')}
 							</button>
 						</div>
 					</div>
 				</div>
 
 				<div class="bg-slate-50 dark:bg-[#1f1f22] border border-slate-200 dark:border-[#27272a] rounded-xl p-4 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] max-h-[300px] overflow-y-auto">
-					<h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Saved Presets</h4>
+					<h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">{t('savedPresets')}</h4>
 					{#if localPresets.length === 0}
-						<p class="text-sm text-slate-500 italic text-center py-4">No presets saved yet.</p>
+						<p class="text-sm text-slate-500 italic text-center py-4">{t('noPresetsSaved')}</p>
 					{:else}
 						<div class="space-y-2">
 							{#each localPresets as preset (preset.id)}
@@ -401,11 +432,5 @@
 				</div>
 			</div>
 		{/if}
-
-		<!-- Action Buttons -->
-		<div class="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
-			<button class="btn-ghost" onclick={() => isOpen = false}>Cancel</button>
-			<button class="btn-primary" onclick={save}>Save Changes</button>
-		</div>
 	</div>
 </Modal>

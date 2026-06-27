@@ -15,6 +15,7 @@
 	import logo from '$lib/assets/logo.svg';
 	import favicon from '$lib/assets/favicon.svg';
 	import SettingsModal from '$lib/SettingsModal.svelte';
+	import { t } from '$lib/i18n.svelte.ts';
 
 	let calls = $state<any[]>([]);
 	let loading = $state(true);
@@ -199,7 +200,7 @@
 			}
 		} catch (err: any) {
 			error = err.message;
-			addToast('Error loading data: ' + err.message, 'error');
+			addToast(t('errorLoadingData') + err.message, 'error');
 		} finally {
 			loading = false;
 		}
@@ -226,9 +227,9 @@
 				body: JSON.stringify({ comment: call.comment })
 			});
 			if (!res.ok) throw new Error('Failed to save comment');
-			addToast('Comment saved', 'success');
+			addToast(t('noteSaved'), 'success');
 		} catch (err: any) {
-			addToast('Save error: ' + err.message, 'error');
+			addToast(t('errorLoadingData') + err.message, 'error'); // Fallback generic error string
 		}
 	}
 
@@ -241,7 +242,7 @@
 		
 		if (d > 0) {
 			const hStr = h.toString().padStart(2, '0');
-			return `${d}d ${hStr}:${m}:${s}`;
+			return `${d}${t('timeDay')} ${hStr}:${m}:${s}`;
 		}
 		if (h > 0) {
 			const hStr = h.toString().padStart(2, '0');
@@ -381,11 +382,11 @@
 			if (data.warning) {
 				addToast(data.warning, 'warning');
 			} else {
-				addToast('Record deleted successfully', 'success');
+				addToast(t('recordDeleted'), 'success');
 			}
 			loadCalls();
 		} catch (err: any) {
-			addToast('Error deleting: ' + err.message, 'error');
+			addToast(t('errorDeleting') + err.message, 'error');
 		} finally {
 			isDeleteModalOpen = false;
 			callToDelete = null;
@@ -407,27 +408,27 @@
 				<!-- Tabs Navigation -->
 				<div class="flex p-1 space-x-1 bg-slate-100 dark:bg-[#1a2234] rounded-xl shrink-0 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] border border-slate-200/80 dark:border-[#374151]">
 					<button class={`px-3 sm:px-4 py-1 sm:py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all ${activeTab === 'records' ? 'bg-white dark:bg-[#374151] text-teal-700 dark:text-teal-400 shadow-sm border border-slate-200/50 dark:border-[#475569]/50' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-[#252f43]'}`} onclick={() => activeTab = 'records'}>
-						Records
+						{t('records')}
 					</button>
 					<button class={`px-3 sm:px-4 py-1 sm:py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all ${activeTab === 'analytics' ? 'bg-white dark:bg-[#374151] text-teal-700 dark:text-teal-400 shadow-sm border border-slate-200/50 dark:border-[#475569]/50' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-[#252f43]'}`} onclick={() => activeTab = 'analytics'}>
-						Analytics
+						{t('analytics')}
 					</button>
 				</div>
 			</div>
 			<div class="flex space-x-1 items-center shrink-0">
-				<Tooltip text="Export CSV" position="bottom">
+				<Tooltip text={t('exportCsv')} position="bottom">
 					<a href={`/api/reports/csv?${currentParamsString}`} target="_blank" class="btn-ghost w-8 sm:w-9 h-8 sm:h-9 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors p-0" aria-label="Export CSV">
 						<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
 					</a>
 				</Tooltip>
 				
-				<Tooltip text="Refresh Data" position="bottom">
+				<Tooltip text={t('refreshData')} position="bottom">
 					<button class="btn-ghost w-8 sm:w-9 h-8 sm:h-9 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors p-0" onclick={() => { page = 1; loadCalls(); refreshCounter++; }} aria-label="Refresh Data">
 						<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
 					</button>
 				</Tooltip>
 
-				<Tooltip text="Settings" position="bottom" align="right">
+				<Tooltip text={t('settings')} position="bottom" align="right">
 					<button onclick={() => { settingsStartTab = 'general'; newPresetTemplate = null; isSettingsModalOpen = true; }} class="btn-ghost w-8 sm:w-9 h-8 sm:h-9 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors p-0" aria-label="Settings">
 						<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/><circle cx="12" cy="12" r="3"/></svg>
 					</button>
@@ -443,36 +444,36 @@
 		<form class="flex flex-col gap-3 px-2 sm:px-0" onsubmit={(e) => { e.preventDefault(); page = 1; loadCalls(); }}>
 			<div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3 items-end overflow-visible">
 				<div class="form-group relative">
-					<DateTimePicker class="form-input text-slate-500 w-full pl-3 pr-10" bind:value={filterDateFrom} placeholder="From Date" {dateFormat} />
+					<DateTimePicker class="form-input text-slate-500 w-full pl-3 pr-10" bind:value={filterDateFrom} placeholder={t('fromDate')} {dateFormat} />
 				</div>
 				<div class="form-group relative">
-					<DateTimePicker class="form-input text-slate-500 w-full pl-3 pr-10" bind:value={filterDateTo} placeholder="To Date" {dateFormat} />
+					<DateTimePicker class="form-input text-slate-500 w-full pl-3 pr-10" bind:value={filterDateTo} placeholder={t('toDate')} {dateFormat} />
 				</div>
 				<div class="form-group">
-					<ClearableInput class="form-input" bind:value={filterSrc} placeholder="Source" />
+					<ClearableInput class="form-input" bind:value={filterSrc} placeholder={t('source')} />
 				</div>
 				<div class="form-group">
-					<ClearableInput class="form-input" bind:value={filterDst} placeholder="Destination" />
+					<ClearableInput class="form-input" bind:value={filterDst} placeholder={t('destination')} />
 				</div>
 				<div class="form-group relative">
 					<Select 
 						bind:value={filterStatus} 
 						options={[
-							{ value: '', label: 'Status: All', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400"><circle cx="12" cy="12" r="10"/></svg>' },
-							{ value: 'ANSWERED', label: 'Answered', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-teal-500"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>' },
-							{ value: 'NO ANSWER', label: 'No Answer', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>' },
-							{ value: 'BUSY', label: 'Busy', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-orange-500"><circle cx="12" cy="12" r="10"/><line x1="8" x2="16" y1="12" y2="12"/></svg>' },
-							{ value: 'FAILED', label: 'Failed', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-500"><circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/></svg>' }
+							{ value: '', label: t('allStatuses'), icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400"><circle cx="12" cy="12" r="10"/></svg>' },
+							{ value: 'ANSWERED', label: t('answered'), icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-teal-500"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>' },
+							{ value: 'NO ANSWER', label: t('noAnswer'), icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>' },
+							{ value: 'BUSY', label: t('busy'), icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-orange-500"><circle cx="12" cy="12" r="10"/><line x1="8" x2="16" y1="12" y2="12"/></svg>' },
+							{ value: 'FAILED', label: t('failed'), icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-500"><circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/></svg>' }
 						]} 
 					/>
 				</div>
 				<div class="form-group">
-					<ClearableInput class="form-input" bind:value={filterSearch} placeholder="Additional details..." />
+					<ClearableInput class="form-input" bind:value={filterSearch} placeholder={t('additionalDetails')} />
 				</div>
 				<div class="flex gap-2 justify-end w-full col-span-2 md:col-span-1 md:col-start-4 xl:col-start-7">
 					<!-- Presets Dropdown -->
 					<div class="relative flex" bind:this={presetDropdownRef}>
-						<Tooltip text="Search Presets" position="bottom">
+						<Tooltip text={t('savedPresets')} position="bottom">
 							<button type="button" class="btn-ghost w-8 h-8 !p-0 flex items-center justify-center shrink-0 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-400 transition-colors" aria-label="Search Presets" onclick={() => isPresetDropdownOpen = !isPresetDropdownOpen}>
 								<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>
 							</button>
@@ -480,14 +481,14 @@
 						{#if isPresetDropdownOpen}
 							<div class="absolute right-0 top-full mt-1 w-64 bg-white dark:bg-[#18181b] border border-slate-200 dark:border-[#27272a] rounded-xl shadow-lg z-50 overflow-hidden flex flex-col max-h-[400px]">
 								<div class="px-4 py-3 bg-slate-50 dark:bg-[#1f1f22] border-b border-slate-100 dark:border-[#27272a] flex items-center justify-between">
-									<span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Saved Presets</span>
+									<span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">{t('savedPresets')}</span>
 									<button type="button" class="p-1 -mr-1 text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors rounded-lg hover:bg-slate-200/50 dark:hover:bg-[#27272a]" onclick={openManagePresets} aria-label="Manage Presets" title="Manage Presets">
 										<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
 									</button>
 								</div>
 								<div class="overflow-y-auto flex-1 p-1 space-y-1">
 									{#if searchPresets.length === 0}
-										<div class="px-3 py-4 text-sm text-center text-slate-500 italic">No presets saved</div>
+										<div class="px-3 py-4 text-sm text-center text-slate-500 italic">{t('noPresetsSaved')}</div>
 									{:else}
 										{#each searchPresets as preset (preset.id)}
 											<button type="button" class="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-slate-50 dark:hover:bg-[#252f43] transition-colors group flex items-center gap-2" onclick={() => applyPreset(preset)}>
@@ -509,7 +510,7 @@
 									{:else}
 										<button type="button" class="w-full text-left px-3 py-2 text-sm rounded-lg text-teal-600 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-500/10 font-medium transition-colors flex items-center gap-2" onclick={openCreatePreset}>
 											<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-											Create search preset
+											{t('createPreset')}
 										</button>
 									{/if}
 								</div>
@@ -517,7 +518,7 @@
 						{/if}
 					</div>
 
-					<Tooltip text="Clear Filters" position="bottom">
+					<Tooltip text={t('reset')} position="bottom">
 						<button type="button" class="btn-ghost w-8 h-8 !p-0 flex items-center justify-center shrink-0 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors" aria-label="Clear Filters" onclick={() => {
 							page = 1;
 							filterSrc = '';
@@ -534,21 +535,11 @@
 					</Tooltip>
 					<button type="submit" class="btn-primary flex-1 max-w-none md:max-w-[120px]">
 						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-						Search
+						{t('search')}
 					</button>
 				</div>
 			</div>
 		</form>
-
-		<SettingsModal 
-			bind:isOpen={isSettingsModalOpen} 
-			bind:dateFormat 
-			bind:convertTimezone
-			bind:showTechDetails
-			onsave={() => { page = 1; loadPresets(); loadCalls(); }} 
-			presetTemplate={newPresetTemplate}
-			startTab={settingsStartTab}
-		/>
 
 		{#if activeTab === 'records'}
 			<!-- Table View -->
@@ -568,84 +559,84 @@
 							<tr>
 								<th class="table-th sticky left-0 z-20 lg:z-30 !border-r-0 shadow-[inset_-1px_0_0_0_#e2e8f0] dark:shadow-[inset_-1px_0_0_0_#374151] w-[110px]">
 									<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('calldate')}>
-										Date
+										{t('date')}
 										{@render sortIcon('calldate')}
 									</button>
 								</th>
 								<th class="table-th hidden sm:table-cell w-20">
 									<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('disposition')}>
-										Status
+										{t('dispos')}
 										{@render sortIcon('disposition')}
 									</button>
 								</th>
 								<th class="table-th min-w-[120px] max-w-[160px] truncate">
 									<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('src')}>
-										Source
+										{t('src')}
 										{@render sortIcon('src')}
 									</button>
 								</th>
 								<th class="table-th min-w-[120px] max-w-[160px] truncate">
 									<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('dst')}>
-										Dest
+										{t('dst')}
 										{@render sortIcon('dst')}
 									</button>
 								</th>
 								<th class="table-th hidden xl:table-cell">
 									<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('dcontext')}>
-										Context
+										{t('colContext')}
 										{@render sortIcon('dcontext')}
 									</button>
 								</th>
 								<th class="table-th hidden lg:table-cell w-[70px]">
 									<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('duration')}>
-										Wait
+										{t('colWait')}
 										{@render sortIcon('duration')}
 									</button>
 								</th>
 								<th class="table-th w-[70px]">
 									<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('billsec')}>
-										Talk
+										{t('duration')}
 										{@render sortIcon('billsec')}
 									</button>
 								</th>
 								<th class="table-th hidden lg:table-cell">
 									<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('lastapp')}>
-										App
+										{t('colApp')}
 										{@render sortIcon('lastapp')}
 									</button>
 								</th>
 								<th class="table-th hidden xl:table-cell max-w-[150px] truncate">
 									<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('channel')}>
-										In Channel
+										{t('colInChannel')}
 										{@render sortIcon('channel')}
 									</button>
 								</th>
 								<th class="table-th hidden xl:table-cell max-w-[150px] truncate">
 									<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('dstchannel')}>
-										Out Channel
+										{t('colOutChannel')}
 										{@render sortIcon('dstchannel')}
 									</button>
 								</th>
 								<th class="table-th hidden xl:table-cell">
 									<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('remoteip')}>
-										IP
+										{t('remoteIp')}
 										{@render sortIcon('remoteip')}
 									</button>
 								</th>
-								<th class="table-th lg:w-[90px]">Audio</th>
+								<th class="table-th lg:w-[90px]">{t('audio')}</th>
 								{#if showTechDetails}
 									<th class="table-th w-8"></th>
 								{/if}
-								<th class="table-th w-16">Notes</th>
+								<th class="table-th w-16">{t('notes')}</th>
 								{#if allowDelete}
-									<th class="table-th w-14 text-center">Delete</th>
+									<th class="table-th w-14 text-center">{t('delete')}</th>
 								{/if}
 							</tr>
 						</thead>
 						<tbody class="divide-y divide-slate-100 dark:divide-[#374151]/50">
 							{#if calls.length === 0 && !loading}
 								<tr>
-									<td colspan="14" class="px-3 py-8 text-center text-slate-500 font-medium">No calls found matching your filters</td>
+									<td colspan="14" class="px-3 py-8 text-center text-slate-500 font-medium">{t('noCallsFound')}</td>
 								</tr>
 							{:else}
 								{#each calls as call (call.id)}
@@ -750,17 +741,17 @@
 									<!-- Status Bar -->
 									<div class="hidden lg:flex flex-col flex-1 min-w-[340px] max-w-[600px] border-r border-slate-200 dark:border-slate-700/50 pr-4 sm:pr-6">
 										<div class="h-4 flex items-center gap-5 text-[11px] font-medium text-slate-600 dark:text-slate-400 leading-none">
-											<span class="flex items-center gap-1.5" title="Answered"><span class="w-1.5 h-1.5 rounded-full bg-teal-500 mb-[1px]"></span>Ans: {callSummary.answered_count}</span>
-											<span class="flex items-center gap-1.5" title="No Answer"><span class="w-1.5 h-1.5 rounded-full bg-blue-500 mb-[1px]"></span>NoA: {callSummary.no_answer_count}</span>
-											<span class="flex items-center gap-1.5" title="Busy"><span class="w-1.5 h-1.5 rounded-full bg-orange-500 mb-[1px]"></span>Bsy: {callSummary.busy_count}</span>
-											<span class="flex items-center gap-1.5" title="Failed"><span class="w-1.5 h-1.5 rounded-full bg-red-500 mb-[1px]"></span>Fld: {callSummary.failed_count}</span>
+											<span class="flex items-center gap-1.5" title={t('answered')}><span class="w-1.5 h-1.5 rounded-full bg-teal-500 mb-[1px]"></span>{t('statAns')}: {callSummary.answered_count}</span>
+											<span class="flex items-center gap-1.5" title={t('noAnswer')}><span class="w-1.5 h-1.5 rounded-full bg-blue-500 mb-[1px]"></span>{t('statNoA')}: {callSummary.no_answer_count}</span>
+											<span class="flex items-center gap-1.5" title={t('busy')}><span class="w-1.5 h-1.5 rounded-full bg-orange-500 mb-[1px]"></span>{t('statBsy')}: {callSummary.busy_count}</span>
+											<span class="flex items-center gap-1.5" title={t('failed')}><span class="w-1.5 h-1.5 rounded-full bg-red-500 mb-[1px]"></span>{t('statFld')}: {callSummary.failed_count}</span>
 										</div>
 										<div class="h-5 flex items-end pb-[3px] mt-0.5">
 											<div class="flex h-2 w-full rounded-full overflow-hidden bg-slate-200 dark:bg-slate-700 gap-[1px]">
-												<div class="bg-teal-500 h-full transition-all" style={`width: ${(callSummary.answered_count / totalSummaryCalls) * 100}%`} title={`Answered: ${callSummary.answered_count}`}></div>
-												<div class="bg-blue-500 h-full transition-all" style={`width: ${(callSummary.no_answer_count / totalSummaryCalls) * 100}%`} title={`No Answer: ${callSummary.no_answer_count}`}></div>
-												<div class="bg-orange-500 h-full transition-all" style={`width: ${(callSummary.busy_count / totalSummaryCalls) * 100}%`} title={`Busy: ${callSummary.busy_count}`}></div>
-												<div class="bg-red-500 h-full transition-all" style={`width: ${(callSummary.failed_count / totalSummaryCalls) * 100}%`} title={`Failed: ${callSummary.failed_count}`}></div>
+												<div class="bg-teal-500 h-full transition-all" style={`width: ${(callSummary.answered_count / totalSummaryCalls) * 100}%`} title={`${t('answered')}: ${callSummary.answered_count}`}></div>
+												<div class="bg-blue-500 h-full transition-all" style={`width: ${(callSummary.no_answer_count / totalSummaryCalls) * 100}%`} title={`${t('noAnswer')}: ${callSummary.no_answer_count}`}></div>
+												<div class="bg-orange-500 h-full transition-all" style={`width: ${(callSummary.busy_count / totalSummaryCalls) * 100}%`} title={`${t('busy')}: ${callSummary.busy_count}`}></div>
+												<div class="bg-red-500 h-full transition-all" style={`width: ${(callSummary.failed_count / totalSummaryCalls) * 100}%`} title={`${t('failed')}: ${callSummary.failed_count}`}></div>
 											</div>
 										</div>
 									</div>
@@ -768,7 +759,7 @@
 									<!-- Total Calls -->
 									<div class="flex flex-col">
 										<div class="h-4 flex items-center">
-											<span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 leading-none">Total</span>
+											<span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 leading-none">{t('statTotal')}</span>
 										</div>
 										<div class="h-5 flex items-end mt-0.5">
 											<span class="text-sm font-semibold text-slate-800 dark:text-slate-200 leading-none">{totalSummaryCalls}</span>
@@ -778,7 +769,7 @@
 									<!-- ASR -->
 									<div class="flex flex-col">
 										<div class="h-4 flex items-center">
-											<span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 leading-none">ASR</span>
+											<span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 leading-none">{t('statAsr')}</span>
 										</div>
 										<div class="h-5 flex items-end mt-0.5">
 											<span class="text-sm font-semibold text-slate-800 dark:text-slate-200 leading-none">{asrPercentage}%</span>
@@ -788,11 +779,11 @@
 									<!-- Talk Time -->
 									<div class="hidden sm:flex flex-col">
 										<div class="h-4 flex items-center">
-											<span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 leading-none" title="Average / Total Talk Time">Avg / Total Time</span>
+											<span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 leading-none" title={t('avgTotalTime')}>{t('avgTotalTime')}</span>
 										</div>
 										<div class="h-5 flex items-end mt-0.5 gap-1.5">
 											<span class="text-sm font-semibold text-slate-800 dark:text-slate-200 leading-none">{formatTime(acdSeconds)}</span>
-											<span class="text-sm text-slate-400 font-medium leading-none" title="Total Talk Time">/ {formatTime(callSummary.total_talk_time)}</span>
+											<span class="text-sm text-slate-400 font-medium leading-none" title={t('totalTalkTimeTooltip')}>/ {formatTime(callSummary.total_talk_time)}</span>
 										</div>
 									</div>
 								</div>
@@ -834,7 +825,7 @@
 						</div>
 						
 						<div class="text-sm text-slate-600 dark:text-slate-400 font-medium">
-							{(page - 1) * itemsPerPage + 1}-{Math.min(page * itemsPerPage, totalCalls)} of {totalCalls}
+							{t('showing')} {(page - 1) * itemsPerPage + 1}-{Math.min(page * itemsPerPage, totalCalls)} {t('of')} {totalCalls}
 						</div>
 						
 						<div class="flex gap-1.5">
@@ -893,12 +884,12 @@
 			</div>
 
 			<div class="flex items-center sm:gap-1 absolute top-2 right-2 sm:static sm:top-auto sm:right-auto">
-				<Tooltip text="Download Audio" position="bottom">
-					<a href={`/api/audio/${encodeURIComponent(activeAudioCall.filename)}?download=true`} download class="w-8 h-8 flex items-center justify-center rounded-lg text-white hover:bg-white/20 transition-colors drop-shadow-sm">
+				<Tooltip text={t('downloadAudio')} position="bottom">
+					<a href={`/api/audio/${encodeURIComponent(activeAudioCall.filename)}?download=true`} download aria-label={t('downloadAudio')} class="w-8 h-8 flex items-center justify-center rounded-lg text-white hover:bg-white/20 transition-colors drop-shadow-sm">
 						<svg class="w-5 h-5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
 					</a>
 				</Tooltip>
-				<Tooltip text="Close Player" position="bottom">
+				<Tooltip text={t('closePlayer')} position="bottom">
 					<button class="w-8 h-8 flex items-center justify-center rounded-lg text-white hover:bg-white/20 transition-colors drop-shadow-sm" onclick={() => activeAudioCall = null} aria-label="Close Player">
 						<svg class="w-5 h-5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
 					</button>
@@ -907,7 +898,17 @@
 		</div>
 	{/if}
 
-	<Modal bind:isOpen={isDeleteModalOpen} title="Delete Call Record">
+	<SettingsModal 
+		bind:isOpen={isSettingsModalOpen} 
+		bind:dateFormat 
+		bind:convertTimezone
+		bind:showTechDetails
+		onsave={() => { page = 1; loadPresets(); loadCalls(); }} 
+		presetTemplate={newPresetTemplate}
+		startTab={settingsStartTab}
+	/>
+
+	<Modal bind:isOpen={isDeleteModalOpen} title={t('confirmDeletion')}>
 		{#if callToDelete}
 			<div class="flex items-start gap-4 mb-6">
 				<div class="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center shrink-0">
@@ -915,7 +916,7 @@
 				</div>
 				<div class="flex-1 min-w-0">
 					<p class="text-slate-600 dark:text-slate-300 font-medium mb-3 leading-relaxed">
-						Are you sure you want to permanently delete this record? This action cannot be undone.
+						{t('deleteWarning')}
 					</p>
 					
 					<div class="bg-slate-50 dark:bg-[#1f1f22] border border-slate-200 dark:border-[#27272a] rounded-lg p-3 text-sm flex flex-col gap-1.5 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)]">
@@ -942,15 +943,15 @@
 					<label class={`flex items-center gap-3 mt-5 group ${(!callToDelete.filename || callToDelete.filename === 'none') ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
 						<input type="checkbox" bind:checked={deleteFileCheckbox} disabled={!callToDelete.filename || callToDelete.filename === 'none'} class="w-5 h-5 rounded-lg border-slate-300 accent-red-600 text-red-600 focus:ring-red-500 dark:border-slate-600 dark:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed pointer-events-none">
 						<span class={`text-sm transition-colors ${(!callToDelete.filename || callToDelete.filename === 'none') ? 'text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white'}`}>
-							Also delete the associated audio file from the server
+							{t('deleteFileAlso')}
 						</span>
 					</label>
 				</div>
 			</div>
 			
 			<div class="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-[#374151]">
-				<button class="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors" onclick={() => { isDeleteModalOpen = false; callToDelete = null; }}>Cancel</button>
-				<button class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors shadow-sm" onclick={executeDelete}>Delete Record</button>
+				<button class="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors" onclick={() => { isDeleteModalOpen = false; callToDelete = null; }}>{t('cancel')}</button>
+				<button class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors shadow-sm" onclick={executeDelete}>{t('delete')}</button>
 			</div>
 		{/if}
 	</Modal>

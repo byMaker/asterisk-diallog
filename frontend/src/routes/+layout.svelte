@@ -3,10 +3,12 @@
 	import favicon from '$lib/assets/favicon.svg';
 	import Toast from '$lib/Toast.svelte';
 	import { onMount } from 'svelte';
+	import { initI18n } from '$lib/i18n.svelte.ts';
 
 	let { children } = $props();
 
 	onMount(() => {
+		initI18n();
 
 		const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 		const handleChange = (e: MediaQueryListEvent) => {
