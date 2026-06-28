@@ -11,12 +11,18 @@
 	let isOpen = $state(false);
 	let popoverRef = $state<HTMLDivElement | null>(null);
 	let tempComment = $state(comment);
+	let popUpwards = $state(false);
 
 	function toggle() {
-		isOpen = !isOpen;
-		if (isOpen) {
+		if (!isOpen) {
 			tempComment = comment;
+			if (popoverRef) {
+				const rect = popoverRef.getBoundingClientRect();
+				// If within 250px of the bottom of the viewport, pop upwards instead
+				popUpwards = rect.bottom > window.innerHeight - 250;
+			}
 		}
+		isOpen = !isOpen;
 	}
 
 	function save() {
@@ -53,7 +59,7 @@
 
 	{#if isOpen}
 		<!-- Mobile Backdrop / Desktop Container -->
-		<div class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm sm:backdrop-blur-none sm:bg-transparent sm:p-0 sm:block sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:inset-auto sm:z-[60] w-full sm:w-64 h-full sm:h-auto">
+		<div class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm sm:backdrop-blur-none sm:bg-transparent sm:p-0 sm:block sm:absolute sm:right-0 {popUpwards ? 'sm:bottom-full sm:mb-2' : 'sm:top-full sm:mt-2'} sm:inset-auto sm:z-[60] w-full sm:w-64 h-full sm:h-auto">
 			
 			<!-- Mobile Click-outside overlay (invisible) -->
 			<!-- svelte-ignore a11y_click_events_have_key_events -->

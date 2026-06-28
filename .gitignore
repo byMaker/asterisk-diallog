@@ -16,7 +16,7 @@ build/
 frontend/node_modules/
 frontend/.svelte-kit/
 
-# Встроенная статика
+# Embedded static files
 backend/static-dist/*
 !backend/static-dist/index.html
 

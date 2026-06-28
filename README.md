@@ -1,0 +1,115 @@
+# Asterisk Diallog
+
+![Dashboard Screenshot](./screenshot.png) 
+
+Asterisk Diallog is a modern, high-performance, single-binary application designed for analyzing Asterisk CDR logs and viewing call history. It leverages a fast Go backend and a highly responsive Svelte 5 frontend, bundled together into one standalone executable.
+
+## Background & Acknowledgments
+
+This project is a modern reimagining of the classic [Asterisk-CDR-Viewer-Mod](https://github.com/prog-it/Asterisk-CDR-Viewer-Mod). 
+
+**Author's Note:**
+> *"The idea for this project was born out of necessity. The original viewer hasn't received updates in a long time, yet its core functionality remains incredibly relevant and highly demanded by system administrators today. I decided to bring this essential tool into the modern web era."*
+
+Built entirely using the **vibe coding** approach, powered by the **Gemini 3.1 Pro** AI model.
+
+---
+
+## Key Features
+
+- **Modern & Responsive UI**: A beautiful, high-density dashboard built with Svelte 5 and Tailwind CSS, fully supporting Dark/Light modes.
+- **Advanced Filtering**: Quickly search and filter your call records by date ranges, source, destination, and call status (Answered, Busy, Failed, No Answer).
+- **Rich Analytics Dashboard**: Deep dive into your telephony data with visual charts for call volumes, Average Call Duration (ACD), Answer Seizure Ratio (ASR), and peak concurrent calls.
+- **Integrated Audio Player**: Listen to or download call recordings directly from the browser.
+- **Call Notes**: Easily add and save custom comments or notes to specific call records.
+- **Internationalization (i18n)**: Out-of-the-box support for both English and Russian languages.
+- **Single-Binary Deployment**: The entire application (frontend and backend) compiles into one lightweight executable for effortless deployment.
+
+---
+
+## Development
+
+The project uses a containerized development environment. This ensures a seamless developer experience without the need to install Go, Node.js, or complex toolchains on your host machine.
+
+### Running Locally
+
+To start the development server with hot-reloading enabled, run:
+
+```bash
+docker compose -f docker-compose.dev.yaml up --build
+```
+
+- **Frontend (Svelte):** Available at `http://localhost:5173`
+- **Backend API (Go):** Available at `http://localhost:8080`
+
+The development configuration automatically mounts your local source code into the containers. Any changes you make to the Svelte components or Go codebase will be immediately reflected without requiring a manual restart.
+
+---
+
+## Production Build (Bare-metal / Builder Pattern)
+
+For production environments, the application is compiled into a **Single Binary** (the Svelte frontend is completely embedded inside the Go executable). 
+
+We utilize Docker strictly as a "Builder" to compile the application in a clean, isolated environment. Once the compilation is complete, the resulting binary is extracted and run natively on the host server (Bare-metal). This eliminates Docker overhead in production and increases security.
+
+### Build Instructions
+
+Run the following commands sequentially in the root directory of the project:
+
+```bash
+# 1. Compile the monolithic binary inside the Docker builder
+docker compose -f docker-compose.builder.yaml build
+
+# 2. Create a temporary stopped container to access the built file
+docker create --name temp-container asterisk-diallog-builder
+
+# 3. Copy the compiled binary from the container to your local machine
+docker cp temp-container:/app/asterisk-diallog-app ./asterisk-diallog-app
+
+# 4. Remove the temporary container
+docker rm temp-container
+```
+
+After these steps, you will find a compiled `asterisk-diallog-app` file in your project directory. 
+
+### Deployment
+
+Deploying the application is as simple as transferring the binary to your production server:
+
+1. Upload the `asterisk-diallog-app` binary to your server (e.g., `/opt/asterisk-diallog/`).
+2. Copy the `.env.prod.example` file to your server as `.env` and fill in your production credentials and database paths.
+3. Make the binary executable: `chmod +x asterisk-diallog-app`
+4. Set up a `systemd` service to keep the application running automatically in the background.
+
+---
+
+## Environment Variables Configuration
+
+The application uses an `.env` file for configuration. Below is a detailed description of all available variables found in `.env.dev.example` and `.env.prod.example`:
+
+### Database Settings
+* `DB_HOST`: The IP address or hostname of your MySQL database (e.g., `127.0.0.1` or `mysql` in Docker).
+* `DB_PORT`: The port your database is listening on (usually `3306`).
+* `DB_USER`: The MySQL username with permissions to read/write the CDR database.
+* `DB_PASSWORD`: The password for the database user.
+* `DB_NAME`: The name of the Asterisk CDR database (e.g., `ats` or `asteriskcdrdb`).
+* `DB_ROOT_PASSWORD`: The root password for the database (used primarily for Docker initialization).
+
+### Application Settings
+* `HOST_APP_PORT`: The port on which the backend API and embedded frontend will listen (e.g., `8080`).
+* `HOST_FRONTEND_PORT`: *(Development only)* The port for the Svelte hot-reloading dev server (usually `5173`).
+* `HOST_PMA_PORT`: *(Development only)* The port for phpMyAdmin to inspect the database locally (usually `8081`).
+
+### Telephony & Audio Settings
+* `MONITOR_DIR`: The absolute path where Asterisk saves call recordings (e.g., `/var/spool/asterisk/monitor`). The application must have read access to this folder.
+* `ASTERISK_CDR_TIMEZONE`: The timezone of the Asterisk server where the CDR was generated (e.g., `UTC` or `Europe/Moscow`). This is crucial for correct time parsing and displaying in the UI.
+* `ALLOW_DELETE`: Set to `true` or `false`. Globally enables or disables the ability for users to delete call records and associated audio files from the interface.
+* `MIN_AUDIO_SIZE_BYTES`: The minimum file size (in bytes) to consider an audio recording "valid" (e.g., `1000`). Files smaller than this are treated as empty/corrupted and the audio player will be hidden.
+
+---
+
+## License
+
+This project is licensed under the **GNU Affero General Public License v3.0 (AGPLv3)** - see the [LICENSE](LICENSE) file for details.
+
+This ensures that the project remains open-source. Any derivative works or modifications to this software (even if provided as a service over a network) must also be open-sourced and distributed under the same terms, preserving the original author's attribution.

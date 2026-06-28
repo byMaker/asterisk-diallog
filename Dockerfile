@@ -25,3 +25,15 @@ COPY --from=frontend-builder /frontend/build ./frontend/build
 
 # Compile the Single Binary
 RUN CGO_ENABLED=0 GOOS=linux go build -o asterisk-diallog-app .
+
+# --- STAGE 3: Final Lightweight Image ---
+FROM alpine:latest
+RUN apk add --no-cache ca-certificates tzdata
+WORKDIR /root/
+# Copy the executable binary from the builder stage
+COPY --from=backend-builder /app/asterisk-diallog-app .
+
+# Expose the application port (assuming default 8080 or based on config)
+EXPOSE 8080
+
+CMD ["./asterisk-diallog-app"]
