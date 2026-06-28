@@ -56,10 +56,19 @@ We utilize Docker strictly as a "Builder" to compile the application in a clean,
 
 Run the following commands sequentially in the root directory of the project:
 
+**For Standard Servers (x64 / amd64):**
 ```bash
 # 1. Compile the monolithic binary inside the Docker builder
 docker compose -f docker-compose.builder.yaml build
+```
 
+**For Raspberry Pi / ARM Servers (arm64):**
+```bash
+# 1. Compile the monolithic binary for ARM64 architecture
+GOARCH=arm64 docker compose -f docker-compose.builder.yaml build
+```
+
+```bash
 # 2. Create a temporary stopped container to access the built file
 docker create --name temp-container asterisk-diallog-builder
 
@@ -76,10 +85,11 @@ After these steps, you will find a compiled `asterisk-diallog-app` file in your 
 
 Deploying the application is as simple as transferring the binary to your production server:
 
-1. Upload the `asterisk-diallog-app` binary to your server (e.g., `/opt/asterisk-diallog/`).
-2. Copy the `.env.prod.example` file to your server as `.env` and fill in your production credentials and database paths.
-3. Make the binary executable: `chmod +x asterisk-diallog-app`
-4. Set up a `systemd` service to keep the application running automatically in the background.
+1. **Setup Database**: Ensure your Asterisk MySQL database has the required `cdr` table structure. You can use the provided [database.sql](database.sql) file to create the table if it doesn't exist.
+2. Upload the `asterisk-diallog-app` binary to your server (e.g., `/opt/asterisk-diallog/`).
+3. Copy the `.env.prod.example` file to your server as `.env` and fill in your production credentials and database paths.
+4. Make the binary executable: `chmod +x asterisk-diallog-app`
+5. Set up a `systemd` service to keep the application running automatically in the background.
 
 ---
 
@@ -102,7 +112,7 @@ The application uses an `.env` file for configuration. Below is a detailed descr
 
 ### Telephony & Audio Settings
 * `MONITOR_DIR`: The absolute path where Asterisk saves call recordings (e.g., `/var/spool/asterisk/monitor`). The application must have read access to this folder.
-* `ASTERISK_CDR_TIMEZONE`: The timezone of the Asterisk server where the CDR was generated (e.g., `UTC` or `Europe/Moscow`). This is crucial for correct time parsing and displaying in the UI.
+* `ASTERISK_CDR_TIMEZONE`: The timezone of the Asterisk server where the CDR was generated (e.g., `UTC` or `Europe/Belgrade`). This is crucial for correct time parsing and displaying in the UI.
 * `ALLOW_DELETE`: Set to `true` or `false`. Globally enables or disables the ability for users to delete call records and associated audio files from the interface.
 * `MIN_AUDIO_SIZE_BYTES`: The minimum file size (in bytes) to consider an audio recording "valid" (e.g., `1000`). Files smaller than this are treated as empty/corrupted and the audio player will be hidden.
 

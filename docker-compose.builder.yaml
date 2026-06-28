@@ -4,4 +4,6 @@ services:
       context: .
       dockerfile: Dockerfile
       target: backend-builder
+      args:
+        - GOARCH=${GOARCH:-amd64}
     image: asterisk-diallog-builder

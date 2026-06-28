@@ -7,7 +7,6 @@
 backend/tmp/
 backend/.go-cache/
 *-app
-*-app.exe
 
 # Frontend (Node/Svelte)
 node_modules/

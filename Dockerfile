@@ -11,6 +11,9 @@ FROM golang:1.26-alpine AS backend-builder
 RUN apk add --no-cache ca-certificates tzdata
 WORKDIR /app
 
+# Define GOARCH with default as amd64
+ARG GOARCH=amd64
+
 # Cache Go dependencies
 COPY backend/go.mod backend/go.sum* ./
 # Suppress error if go.sum does not exist yet
@@ -23,8 +26,8 @@ COPY backend/ ./
 # Depends on where SvelteKit outputs the build (usually build/)
 COPY --from=frontend-builder /frontend/build ./frontend/build
 
-# Compile the Single Binary
-RUN CGO_ENABLED=0 GOOS=linux go build -o asterisk-diallog-app .
+# Compile the Single Binary (Cross-compilation ready)
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=${GOARCH} go build -o asterisk-diallog-app .
 
 # --- STAGE 3: Final Lightweight Image ---
 FROM alpine:latest
