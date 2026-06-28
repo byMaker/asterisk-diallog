@@ -2,9 +2,11 @@ package main
 
 import (
 	"embed"
+	"io"
 	"io/fs"
 	"log"
 	"net/http"
+	"os"
 	"strings"
 
 	"diallog-backend/database"
@@ -16,10 +18,29 @@ import (
 //go:embed all:frontend/build
 var frontendFS embed.FS
 
+const AppVersion = "1.0.1"
+
 func main() {
 	database.Connect()
 
+	// Switch to production mode if GIN_MODE is set
+	if os.Getenv("GIN_MODE") == "release" {
+		gin.SetMode(gin.ReleaseMode)
+	}
+	
 	r := gin.Default()
+	
+	// Configure trusted proxies
+	trustedProxies := os.Getenv("TRUSTED_PROXIES")
+	if trustedProxies != "" {
+		proxies := strings.Split(trustedProxies, ",")
+		for i := range proxies {
+			proxies[i] = strings.TrimSpace(proxies[i])
+		}
+		r.SetTrustedProxies(proxies)
+	} else {
+		r.SetTrustedProxies([]string{"127.0.0.1"})
+	}
 
 	routes.RegisterCallRoutes(r)
 
@@ -36,19 +57,42 @@ func main() {
 				return
 			}
 
-			// Try to serve the requested file
-			if _, err := fs.Stat(distFS, strings.TrimPrefix(path, "/")); err == nil {
+			// Clean the path for fs.Stat
+			cleanPath := strings.TrimPrefix(path, "/")
+			if cleanPath == "" {
+				cleanPath = "."
+			}
+
+			// Try to serve the requested file, but ONLY if it's not a directory.
+			// If it's a directory (like /settings), we skip and fallback to index.html
+			// to prevent http.FileServer from issuing a 301 trailing-slash redirect!
+			if info, err := fs.Stat(distFS, cleanPath); err == nil && !info.IsDir() {
 				c.FileFromFS(path, http.FS(distFS))
 				return
 			}
 
 			// Fallback to index.html for SPA routing
-			c.FileFromFS("index.html", http.FS(distFS))
+			// We MUST read and serve the file manually instead of using c.FileFromFS.
+			// Using c.FileFromFS("index.html") causes http.FileServer to issue a 301 redirect back to "/"!
+			indexFile, err := distFS.Open("index.html")
+			if err != nil {
+				c.String(http.StatusNotFound, "Frontend index not found")
+				return
+			}
+			defer indexFile.Close()
+
+			indexContent, _ := io.ReadAll(indexFile)
+			c.Data(http.StatusOK, "text/html; charset=utf-8", indexContent)
 		})
 	}
 
-	log.Println("Starting backend on :8080")
-	if err := r.Run(":8080"); err != nil {
+	port := os.Getenv("HOST_APP_PORT")
+	if port == "" {
+		port = "8080"
+	}
+
+	log.Printf("🚀 [SYSTEM] Asterisk DialLog Backend v%s started on :%s\n", AppVersion, port)
+	if err := r.Run(":" + port); err != nil {
 		log.Fatalf("Failed to run server: %v", err)
 	}
 }

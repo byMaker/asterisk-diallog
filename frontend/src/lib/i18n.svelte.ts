@@ -99,6 +99,7 @@ export const dictionaries = {
 		techRealDst: 'Real Dst',
 		techRemoteIp: 'Remote IP',
 		techDid: 'DID',
+		techFilename: 'Recording File',
 
 		// Chart Info Tooltips
 		infoVolume: 'Shows the total number of calls grouped by hour or day. Colors indicate call status: Answered (Green), No Answer (Yellow), Busy (Blue), and Failed (Red). Useful for spotting understaffing or connection issues.',
@@ -253,6 +254,7 @@ export const dictionaries = {
 		techRealDst: 'Реальн. назначение',
 		techRemoteIp: 'Удаленный IP',
 		techDid: 'DID',
+		techFilename: 'Файл записи',
 		
 		// Chart Info Tooltips
 		infoVolume: 'Показывает общее количество звонков по часам или дням. Цвета указывают на статус: Отвечен (Зеленый), Нет ответа (Желтый), Занято (Синий) и Ошибка (Красный). Полезно для выявления проблем со связью.',

@@ -103,10 +103,11 @@ The application uses an `.env` file for configuration. Below is a detailed descr
 * `DB_USER`: The MySQL username with permissions to read/write the CDR database.
 * `DB_PASSWORD`: The password for the database user.
 * `DB_NAME`: The name of the Asterisk CDR database (e.g., `ats` or `asteriskcdrdb`).
-* `DB_ROOT_PASSWORD`: The root password for the database (used primarily for Docker initialization).
 
 ### Application Settings
 * `HOST_APP_PORT`: The port on which the backend API and embedded frontend will listen (e.g., `8080`).
+* `GIN_MODE`: The execution mode for the web framework (`release` for production, `debug` for development).
+* `TRUSTED_PROXIES`: Comma-separated list of IP addresses allowed to forward requests (e.g., `127.0.0.1` when using Nginx reverse proxy).
 * `HOST_FRONTEND_PORT`: *(Development only)* The port for the Svelte hot-reloading dev server (usually `5173`).
 * `HOST_PMA_PORT`: *(Development only)* The port for phpMyAdmin to inspect the database locally (usually `8081`).
 

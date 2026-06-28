@@ -77,6 +77,7 @@
 							{#if call.realdst}<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50"><td class="py-2 px-3 font-medium text-slate-500">{t('techRealDst')}</td><td class="py-2 px-3 text-slate-900 dark:text-slate-200 font-mono">{call.realdst}</td></tr>{/if}
 							{#if call.remoteip}<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50"><td class="py-2 px-3 font-medium text-slate-500">{t('techRemoteIp')}</td><td class="py-2 px-3 text-slate-900 dark:text-slate-200 font-mono">{call.remoteip}</td></tr>{/if}
 							{#if call.did}<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50"><td class="py-2 px-3 font-medium text-slate-500">{t('techDid')}</td><td class="py-2 px-3 text-slate-900 dark:text-slate-200 font-mono">{call.did}</td></tr>{/if}
+							{#if call.filename}<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50"><td class="py-2 px-3 font-medium text-slate-500">{t('techFilename')}</td><td class="py-2 px-3 text-slate-900 dark:text-slate-200 font-mono break-all">{call.filename}</td></tr>{/if}
 							{#if call.amaflags !== undefined}<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50"><td class="py-2 px-3 font-medium text-slate-500">{t('techAmaFlags')}</td><td class="py-2 px-3 text-slate-900 dark:text-slate-200">{call.amaflags}</td></tr>{/if}
 						</tbody>
 					</table>
