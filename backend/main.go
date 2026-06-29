@@ -18,7 +18,7 @@ import (
 //go:embed all:frontend/build
 var frontendFS embed.FS
 
-const AppVersion = "1.0.1"
+const AppVersion = "1.1.0"
 
 func main() {
 	database.Connect()
@@ -86,7 +86,7 @@ func main() {
 		})
 	}
 
-	port := os.Getenv("HOST_APP_PORT")
+	port := os.Getenv("APP_PORT")
 	if port == "" {
 		port = "8080"
 	}

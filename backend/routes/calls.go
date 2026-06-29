@@ -95,11 +95,19 @@ func DeleteCall(c *gin.Context) {
 func buildFilterQuery(c *gin.Context) *gorm.DB {
 	query := database.DB.Model(&models.CDR{})
 
-	if src := c.Query("src"); src != "" {
-		query = query.Where("src LIKE ?", "%"+src+"%")
-	}
-	if dst := c.Query("dst"); dst != "" {
-		query = query.Where("dst LIKE ?", "%"+dst+"%")
+	src := c.Query("src")
+	dst := c.Query("dst")
+	srcDstOp := c.Query("src_dst_op")
+
+	if src != "" && dst != "" && srcDstOp == "or" {
+		query = query.Where("src LIKE ? OR dst LIKE ?", "%"+src+"%", "%"+dst+"%")
+	} else {
+		if src != "" {
+			query = query.Where("src LIKE ?", "%"+src+"%")
+		}
+		if dst != "" {
+			query = query.Where("dst LIKE ?", "%"+dst+"%")
+		}
 	}
 	if disposition := c.Query("disposition"); disposition != "" {
 		query = query.Where("disposition = ?", disposition)

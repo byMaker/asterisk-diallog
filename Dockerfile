@@ -27,7 +27,8 @@ COPY backend/ ./
 COPY --from=frontend-builder /frontend/build ./frontend/build
 
 # Compile the Single Binary (Cross-compilation ready)
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=${GOARCH} go build -o asterisk-diallog-app .
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=${GOARCH} go build -o asterisk-diallog-${GOARCH}-app .
+RUN cp asterisk-diallog-${GOARCH}-app asterisk-diallog-app
 
 # --- STAGE 3: Final Lightweight Image ---
 FROM alpine:latest

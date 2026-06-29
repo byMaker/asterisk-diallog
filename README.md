@@ -36,7 +36,7 @@ The project uses a containerized development environment. This ensures a seamles
 To start the development server with hot-reloading enabled, run:
 
 ```bash
-docker compose -f docker-compose.dev.yaml up --build
+docker compose -f docker-compose.dev.yaml up --build -d
 ```
 
 - **Frontend (Svelte):** Available at `http://localhost:5173`
@@ -60,26 +60,33 @@ Run the following commands sequentially in the root directory of the project:
 ```bash
 # 1. Compile the monolithic binary inside the Docker builder
 docker compose -f docker-compose.builder.yaml build
+
+# 2. Create a temporary stopped container
+docker create --name temp-container asterisk-diallog-builder
+
+# 3. Copy the compiled binary from the container
+docker cp temp-container:/app/asterisk-diallog-amd64-app ./asterisk-diallog-amd64-app
+
+# 4. Remove the temporary container
+docker rm temp-container
 ```
 
 **For Raspberry Pi / ARM Servers (arm64):**
 ```bash
 # 1. Compile the monolithic binary for ARM64 architecture
 GOARCH=arm64 docker compose -f docker-compose.builder.yaml build
-```
 
-```bash
-# 2. Create a temporary stopped container to access the built file
+# 2. Create a temporary stopped container
 docker create --name temp-container asterisk-diallog-builder
 
-# 3. Copy the compiled binary from the container to your local machine
-docker cp temp-container:/app/asterisk-diallog-app ./asterisk-diallog-app
+# 3. Copy the compiled binary from the container
+docker cp temp-container:/app/asterisk-diallog-arm64-app ./asterisk-diallog-arm64-app
 
 # 4. Remove the temporary container
 docker rm temp-container
 ```
 
-After these steps, you will find a compiled `asterisk-diallog-app` file in your project directory. 
+After these steps, you will find the compiled `asterisk-diallog-*` file in your project directory. 
 
 ### Deployment
 

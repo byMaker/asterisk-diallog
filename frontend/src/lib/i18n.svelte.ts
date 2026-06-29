@@ -23,6 +23,9 @@ export const dictionaries = {
 		disposition: 'Disposition',
 		allStatuses: 'All Statuses',
 		additionalDetails: 'Additional details...',
+		opAnd: 'AND',
+		opOr: 'OR',
+		toggleLogic: 'Toggle Search Logic (AND/OR)',
 		
 		// Dispositions
 		answered: 'Answered',
@@ -163,6 +166,10 @@ export const dictionaries = {
 		errorLoadingData: 'Error loading data: ',
 		errorDeleting: 'Error deleting: ',
 		recordDeleted: 'Record deleted successfully',
+		audioNotFound: 'Audio file not found',
+		audioNetworkError: 'Network error while checking audio',
+		noRecordsWarning: 'No records found for the given criteria',
+		audioError: 'Audio file not found or cannot be played',
 
 		// Audio Player
 		downloadAudio: 'Download Audio',
@@ -187,6 +194,9 @@ export const dictionaries = {
 		disposition: 'Статус',
 		allStatuses: 'Все статусы',
 		additionalDetails: 'Доп. детали...',
+		opAnd: 'И',
+		opOr: 'ИЛИ',
+		toggleLogic: 'Переключить логику поиска (И/ИЛИ)',
 		
 		// Dispositions
 		answered: 'Отвечен',
@@ -318,6 +328,10 @@ export const dictionaries = {
 		errorLoadingData: 'Ошибка загрузки: ',
 		errorDeleting: 'Ошибка удаления: ',
 		recordDeleted: 'Запись успешно удалена',
+		audioNotFound: 'Аудиофайл не найден',
+		audioNetworkError: 'Ошибка сети при проверке аудио',
+		noRecordsWarning: 'По заданным критериям ничего не найдено',
+		audioError: 'Аудиофайл не найден или не может быть воспроизведен',
 
 		// Audio Player
 		downloadAudio: 'Скачать аудио',

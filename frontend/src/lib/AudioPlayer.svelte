@@ -26,7 +26,7 @@
 
 	function handleError() {
 		playing = false;
-		addToast(t('audioError') || 'Audio file not found or cannot be played', 'error');
+		addToast(t('audioError'), 'error');
 	}
 
 	function onTimeUpdate() {

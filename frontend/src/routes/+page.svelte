@@ -47,7 +47,7 @@
 	let paginationDropdownRef = $state<HTMLElement | null>(null);
 	let isSettingsModalOpen = $state(false);
 
-	type SearchPreset = { id: string; name: string; src: string; dst: string; disposition: string; search: string; };
+	type SearchPreset = { id: string; name: string; src: string; dst: string; disposition: string; search: string; srcDstOp?: string };
 	let searchPresets = $state<SearchPreset[]>([]);
 	let isPresetDropdownOpen = $state(false);
 	let presetDropdownRef = $state<HTMLElement | null>(null);
@@ -64,6 +64,7 @@
 	function applyPreset(p: SearchPreset) {
 		filterSrc = p.src;
 		filterDst = p.dst;
+		filterSrcDstOp = p.srcDstOp || 'and';
 		filterStatus = p.disposition;
 		filterSearch = p.search;
 		activePresetId = p.id;
@@ -78,6 +79,7 @@
 		newPresetTemplate = {
 			src: filterSrc,
 			dst: filterDst,
+			srcDstOp: filterSrcDstOp,
 			disposition: filterStatus,
 			search: filterSearch
 		};
@@ -105,13 +107,15 @@
 		try {
 			const res = await fetch(`/api/audio/${encodeURIComponent(call.filename)}`, { method: 'HEAD' });
 			if (!res.ok) {
-				addToast('Audio file not found', 'error');
+				console.warn('Audio check returned 404');
+				addToast(t('audioNotFound'), 'error');
 				return;
 			}
 			activeAudioCall = call;
 			globalAudioPlaying = true;
-		} catch (e) {
-			addToast('Network error while checking audio file', 'error');
+		} catch (err) {
+			console.error('Audio check failed', err);
+			addToast(t('audioNetworkError'), 'error');
 		}
 	}
 
@@ -132,6 +136,7 @@
 	// Filters
 	let filterSrc = $state(browser ? (localStorage.getItem('filterSrc') || '') : '');
 	let filterDst = $state(browser ? (localStorage.getItem('filterDst') || '') : '');
+	let filterSrcDstOp = $state(browser ? (localStorage.getItem('filterSrcDstOp') || 'and') : 'and');
 	let filterSearch = $state(browser ? (localStorage.getItem('filterSearch') || '') : '');
 	let filterStatus = $state(browser ? (localStorage.getItem('filterStatus') || '') : '');
 	let filterDateFrom = $state(browser ? (localStorage.getItem('filterDateFrom') || '') : '');
@@ -142,6 +147,7 @@
 			localStorage.setItem('activeTab', activeTab);
 			localStorage.setItem('filterSrc', filterSrc);
 			localStorage.setItem('filterDst', filterDst);
+			localStorage.setItem('filterSrcDstOp', filterSrcDstOp);
 			localStorage.setItem('filterSearch', filterSearch);
 			localStorage.setItem('filterStatus', filterStatus);
 			localStorage.setItem('filterDateFrom', filterDateFrom);
@@ -153,6 +159,7 @@
 		const params = new URLSearchParams();
 		if (filterSrc) params.append('src', filterSrc);
 		if (filterDst) params.append('dst', filterDst);
+		if (filterSrcDstOp === 'or') params.append('src_dst_op', filterSrcDstOp);
 		if (filterStatus) params.append('disposition', filterStatus);
 		if (filterDateFrom) params.append('date_from', filterDateFrom);
 		if (filterDateTo) params.append('date_to', filterDateTo);
@@ -196,7 +203,8 @@
 			}
 			
 			if (calls.length === 0) {
-				addToast('No records found for the given criteria', 'warning');
+				calls = [];
+				addToast(t('noRecordsWarning'), 'warning');
 			}
 		} catch (err: any) {
 			error = err.message;
@@ -449,11 +457,16 @@
 				<div class="form-group relative">
 					<DateTimePicker class="form-input text-slate-500 w-full pl-3 pr-10" bind:value={filterDateTo} placeholder={t('toDate')} {dateFormat} />
 				</div>
-				<div class="form-group">
-					<ClearableInput class="form-input" bind:value={filterSrc} placeholder={t('source')} />
-				</div>
-				<div class="form-group">
-					<ClearableInput class="form-input" bind:value={filterDst} placeholder={t('destination')} />
+				<div class="form-group col-span-2 flex items-center gap-1.5">
+					<ClearableInput class="form-input flex-1 min-w-0" bind:value={filterSrc} placeholder={t('source')} />
+					
+					<Tooltip text={t('toggleLogic')} position="top">
+						<button type="button" class="px-2 py-1 text-[10px] sm:text-xs font-bold rounded-md bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 transition-colors w-10 sm:w-11 shrink-0 text-center" onclick={() => filterSrcDstOp = filterSrcDstOp === 'and' ? 'or' : 'and'} aria-label={t('toggleLogic')}>
+							{filterSrcDstOp === 'and' ? t('opAnd') : t('opOr')}
+						</button>
+					</Tooltip>
+
+					<ClearableInput class="form-input flex-1 min-w-0" bind:value={filterDst} placeholder={t('destination')} />
 				</div>
 				<div class="form-group relative">
 					<Select 
@@ -523,6 +536,7 @@
 							page = 1;
 							filterSrc = '';
 							filterDst = '';
+							filterSrcDstOp = 'and';
 							filterSearch = '';
 							filterStatus = '';
 							filterDateFrom = '';

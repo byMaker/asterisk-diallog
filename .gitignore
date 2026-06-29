@@ -16,8 +16,9 @@ frontend/node_modules/
 frontend/.svelte-kit/
 
 # Embedded static files
-backend/static-dist/*
-!backend/static-dist/index.html
+backend/frontend/build/*
+!backend/frontend/build/index.html
+!backend/frontend/build/.gitkeep
 
 # Environment & Logs
 .env
