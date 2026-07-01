@@ -55,6 +55,58 @@
 	let newPresetTemplate = $state<{ src: string; dst: string; disposition: string; search: string } | null>(null);
 	let settingsStartTab = $state<'general' | 'presets'>('general');
 
+	let isDatePresetDropdownOpen = $state(false);
+	let datePresetDropdownRef = $state<HTMLElement | null>(null);
+
+	function applyDatePreset(preset: string) {
+		let start = new Date();
+		let end = new Date();
+
+		start.setHours(0, 0, 0, 0);
+		end.setHours(23, 59, 59, 999);
+
+		if (preset === 'today') {
+			// already set
+		} else if (preset === 'yesterday') {
+			start.setDate(start.getDate() - 1);
+			end.setDate(end.getDate() - 1);
+		} else if (preset === '7_days') {
+			start.setDate(start.getDate() - 6);
+		} else if (preset === '10_days') {
+			start.setDate(start.getDate() - 9);
+		} else if (preset === '30_days') {
+			start.setDate(start.getDate() - 29);
+		} else if (preset === 'this_week') {
+			const day = start.getDay() || 7; 
+			start.setDate(start.getDate() - (day - 1));
+		} else if (preset === 'last_week') {
+			const day = start.getDay() || 7;
+			start.setDate(start.getDate() - (day - 1) - 7);
+			end.setDate(end.getDate() - day);
+		} else if (preset === 'this_month') {
+			start.setDate(1);
+		} else if (preset === 'last_month') {
+			start.setDate(1);
+			start.setMonth(start.getMonth() - 1);
+			end.setDate(1);
+			end.setDate(0);
+		} else if (preset === 'this_year') {
+			start.setMonth(0, 1);
+		} else if (preset === 'last_year') {
+			start.setMonth(0, 1);
+			start.setFullYear(start.getFullYear() - 1);
+			end.setMonth(0, 1);
+			end.setDate(0);
+		}
+
+		const pad = (n: number) => n.toString().padStart(2, '0');
+		const toStr = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+
+		filterDateFrom = toStr(start);
+		filterDateTo = toStr(end);
+		isDatePresetDropdownOpen = false;
+	}
+
 	function loadPresets() {
 		if (browser) {
 			searchPresets = JSON.parse(localStorage.getItem('searchPresets') || '[]');
@@ -125,6 +177,9 @@
 		}
 		if (isPresetDropdownOpen && presetDropdownRef && !presetDropdownRef.contains(e.target as Node)) {
 			isPresetDropdownOpen = false;
+		}
+		if (isDatePresetDropdownOpen && datePresetDropdownRef && !datePresetDropdownRef.contains(e.target as Node)) {
+			isDatePresetDropdownOpen = false;
 		}
 	}
 
@@ -451,11 +506,38 @@
 		<!-- Filters -->
 		<form class="flex flex-col gap-3 px-2 sm:px-0" onsubmit={(e) => { e.preventDefault(); page = 1; loadCalls(); }}>
 			<div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3 items-end overflow-visible">
-				<div class="form-group relative">
-					<DateTimePicker class="form-input text-slate-500 w-full pl-3 pr-10" bind:value={filterDateFrom} placeholder={t('fromDate')} {dateFormat} />
-				</div>
-				<div class="form-group relative">
-					<DateTimePicker class="form-input text-slate-500 w-full pl-3 pr-10" bind:value={filterDateTo} placeholder={t('toDate')} {dateFormat} />
+				<div class="form-group col-span-2 flex items-center gap-1.5">
+					<div class="relative flex-1 min-w-0">
+						<DateTimePicker class="form-input text-slate-500 w-full pl-3 pr-10" bind:value={filterDateFrom} placeholder={t('fromDate')} {dateFormat} />
+					</div>
+					
+					<div class="relative flex items-center justify-center shrink-0" bind:this={datePresetDropdownRef}>
+						<Tooltip text={t('datePresets')} position="top">
+							<button type="button" class="px-1.5 py-1 flex items-center justify-center rounded-md bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 transition-colors w-10 sm:w-11 shrink-0" onclick={() => isDatePresetDropdownOpen = !isDatePresetDropdownOpen} aria-label={t('datePresets')}>
+								<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+							</button>
+						</Tooltip>
+						{#if isDatePresetDropdownOpen}
+							<div class="absolute top-full left-1/2 -translate-x-1/2 mt-1 w-44 bg-white dark:bg-[#18181b] border border-slate-200 dark:border-[#27272a] rounded-xl shadow-lg z-[110] overflow-hidden flex flex-col py-1">
+								<button type="button" class="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-[#252f43] transition-colors text-slate-700 dark:text-slate-200" onclick={() => applyDatePreset('today')}>{t('presetToday')}</button>
+								<button type="button" class="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-[#252f43] transition-colors text-slate-700 dark:text-slate-200" onclick={() => applyDatePreset('yesterday')}>{t('presetYesterday')}</button>
+								<button type="button" class="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-[#252f43] transition-colors text-slate-700 dark:text-slate-200" onclick={() => applyDatePreset('7_days')}>{t('preset7Days')}</button>
+								<button type="button" class="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-[#252f43] transition-colors text-slate-700 dark:text-slate-200" onclick={() => applyDatePreset('10_days')}>{t('preset10Days')}</button>
+								<button type="button" class="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-[#252f43] transition-colors text-slate-700 dark:text-slate-200" onclick={() => applyDatePreset('30_days')}>{t('preset30Days')}</button>
+								<div class="my-1 border-t border-slate-100 dark:border-[#27272a]"></div>
+								<button type="button" class="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-[#252f43] transition-colors text-slate-700 dark:text-slate-200" onclick={() => applyDatePreset('this_week')}>{t('presetThisWeek')}</button>
+								<button type="button" class="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-[#252f43] transition-colors text-slate-700 dark:text-slate-200" onclick={() => applyDatePreset('last_week')}>{t('presetLastWeek')}</button>
+								<button type="button" class="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-[#252f43] transition-colors text-slate-700 dark:text-slate-200" onclick={() => applyDatePreset('this_month')}>{t('presetThisMonth')}</button>
+								<button type="button" class="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-[#252f43] transition-colors text-slate-700 dark:text-slate-200" onclick={() => applyDatePreset('last_month')}>{t('presetLastMonth')}</button>
+								<button type="button" class="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-[#252f43] transition-colors text-slate-700 dark:text-slate-200" onclick={() => applyDatePreset('this_year')}>{t('presetThisYear')}</button>
+								<button type="button" class="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-[#252f43] transition-colors text-slate-700 dark:text-slate-200" onclick={() => applyDatePreset('last_year')}>{t('presetLastYear')}</button>
+							</div>
+						{/if}
+					</div>
+
+					<div class="relative flex-1 min-w-0">
+						<DateTimePicker class="form-input text-slate-500 w-full pl-3 pr-10" bind:value={filterDateTo} placeholder={t('toDate')} {dateFormat} />
+					</div>
 				</div>
 				<div class="form-group col-span-2 flex items-center gap-1.5">
 					<ClearableInput class="form-input flex-1 min-w-0" bind:value={filterSrc} placeholder={t('source')} />

@@ -14,7 +14,7 @@
 	}>();
 
 	let show = $state(false);
-	let currentPosition = $state(position);
+	let currentPosition = $state<'top' | 'bottom' | 'left' | 'right'>('bottom');
 	let tooltipRef = $state<HTMLDivElement | null>(null);
 
 	function handleMouseEnter() {

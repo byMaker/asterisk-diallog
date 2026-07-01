@@ -26,7 +26,7 @@
 		startTab?: 'general' | 'presets';
 	}>();
 
-	let activeTab = $state(startTab); // 'general' | 'presets'
+	let activeTab = $state('general'); // 'general' | 'presets'
 
 	let localTheme = $state(browser ? (localStorage.getItem('theme') || 'system') : 'system');
 	let localLang = $state<PreferenceLocale>(getLanguagePreference());

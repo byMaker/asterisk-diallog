@@ -27,6 +27,20 @@ export const dictionaries = {
 		opOr: 'OR',
 		toggleLogic: 'Toggle Search Logic (AND/OR)',
 		
+		// Date Presets
+		datePresets: 'Date Presets',
+		presetToday: 'Today',
+		presetYesterday: 'Yesterday',
+		preset7Days: '7 days',
+		preset10Days: '10 days',
+		preset30Days: '30 days',
+		presetThisWeek: 'This week',
+		presetLastWeek: 'Last week',
+		presetThisMonth: 'This month',
+		presetLastMonth: 'Last month',
+		presetThisYear: 'This year',
+		presetLastYear: 'Last year',
+		
 		// Dispositions
 		answered: 'Answered',
 		noAnswer: 'No Answer',
@@ -197,6 +211,20 @@ export const dictionaries = {
 		opAnd: 'И',
 		opOr: 'ИЛИ',
 		toggleLogic: 'Переключить логику поиска (И/ИЛИ)',
+		
+		// Date Presets
+		datePresets: 'Шаблоны дат',
+		presetToday: 'Сегодня',
+		presetYesterday: 'Вчера',
+		preset7Days: '7 дней',
+		preset10Days: '10 дней',
+		preset30Days: '30 дней',
+		presetThisWeek: 'Текущая неделя',
+		presetLastWeek: 'Прошлая неделя',
+		presetThisMonth: 'Текущий месяц',
+		presetLastMonth: 'Прошлый месяц',
+		presetThisYear: 'Текущий год',
+		presetLastYear: 'Прошлый год',
 		
 		// Dispositions
 		answered: 'Отвечен',

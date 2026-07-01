@@ -70,7 +70,7 @@
 			<div class="relative w-full max-w-sm sm:max-w-none bg-white dark:bg-[#1f2937] border border-slate-200 dark:border-[#374151] rounded-xl shadow-xl p-4 sm:p-3 flex flex-col gap-3 sm:gap-2 mx-auto">
 				<div class="flex justify-between items-center sm:hidden mb-1">
 					<h3 class="text-base font-semibold text-slate-900 dark:text-slate-100">{t('addNote')}</h3>
-					<button onclick={() => isOpen = false} class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+					<button aria-label="Close" onclick={() => isOpen = false} class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
 						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
 					</button>
 				</div>
