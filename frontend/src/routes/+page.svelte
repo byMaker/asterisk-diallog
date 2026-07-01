@@ -28,7 +28,7 @@
 	let sortDir = $state<'asc'|'desc'>('desc');
 	
 	let page = $state(1);
-	let itemsPerPage = $state(100);
+	let itemsPerPage = $state(browser ? parseInt(localStorage.getItem('itemsPerPage') || '100', 10) : 100);
 	let refreshCounter = $state(0);
 	let totalCalls = $state(0);
 	let callSummary = $state<{
@@ -51,6 +51,8 @@
 	let searchPresets = $state<SearchPreset[]>([]);
 	let isPresetDropdownOpen = $state(false);
 	let presetDropdownRef = $state<HTMLElement | null>(null);
+	let isSearchHelpOpen = $state(false);
+	let searchHelpRef = $state<HTMLElement | null>(null);
 	let activePresetId = $state<string | null>(null);
 	let newPresetTemplate = $state<{ src: string; dst: string; disposition: string; search: string } | null>(null);
 	let settingsStartTab = $state<'general' | 'presets'>('general');
@@ -181,12 +183,15 @@
 		if (isDatePresetDropdownOpen && datePresetDropdownRef && !datePresetDropdownRef.contains(e.target as Node)) {
 			isDatePresetDropdownOpen = false;
 		}
+		if (isSearchHelpOpen && searchHelpRef && !searchHelpRef.contains(e.target as Node)) {
+			isSearchHelpOpen = false;
+		}
 	}
 
 	let activeTab = $state(browser ? (localStorage.getItem('activeTab') || 'records') : 'records');
-	let dateFormat = $state('DD.MM.YYYY');
-	let convertTimezone = $state(true);
-	let showTechDetails = $state(false);
+	let dateFormat = $state(browser ? (localStorage.getItem('dateFormat') || 'DD.MM.YYYY') : 'DD.MM.YYYY');
+	let convertTimezone = $state(browser ? (localStorage.getItem('convertTimezone') !== 'false') : true);
+	let showTechDetails = $state(browser ? (localStorage.getItem('showTechDetails') === 'true') : false);
 
 	// Filters
 	let filterSrc = $state(browser ? (localStorage.getItem('filterSrc') || '') : '');
@@ -207,6 +212,11 @@
 			localStorage.setItem('filterStatus', filterStatus);
 			localStorage.setItem('filterDateFrom', filterDateFrom);
 			localStorage.setItem('filterDateTo', filterDateTo);
+			
+			localStorage.setItem('dateFormat', dateFormat);
+			localStorage.setItem('convertTimezone', convertTimezone ? 'true' : 'false');
+			localStorage.setItem('showTechDetails', showTechDetails ? 'true' : 'false');
+			localStorage.setItem('itemsPerPage', itemsPerPage.toString());
 		}
 	});
 
@@ -320,17 +330,6 @@
 	}
 
 	onMount(async () => {
-		const savedFormat = localStorage.getItem('dateFormat');
-		if (savedFormat) dateFormat = savedFormat;
-		
-		const savedConvert = localStorage.getItem('convertTimezone');
-		if (savedConvert !== null) convertTimezone = savedConvert === 'true';
-		
-		const savedShowTech = localStorage.getItem('showTechDetails');
-		if (savedShowTech !== null) showTechDetails = savedShowTech === 'true';
-		
-		const savedLimit = localStorage.getItem('itemsPerPage');
-		if (savedLimit) itemsPerPage = parseInt(savedLimit, 10);
 		
 		try {
 			const res = await fetch('/api/config');
@@ -340,8 +339,8 @@
 			console.error("Failed to load config");
 		}
 		
-		loadPresets();
-		loadCalls();
+		await loadPresets();
+		await loadCalls();
 	});
 
 	$effect(() => {
@@ -505,7 +504,7 @@
 
 		<!-- Filters -->
 		<form class="flex flex-col gap-3 px-2 sm:px-0" onsubmit={(e) => { e.preventDefault(); page = 1; loadCalls(); }}>
-			<div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3 items-end overflow-visible">
+			<div class="grid grid-cols-2 md:grid-cols-4 2xl:grid-cols-7 gap-3 items-end overflow-visible">
 				<div class="form-group col-span-2 flex items-center gap-1.5">
 					<div class="relative flex-1 min-w-0">
 						<DateTimePicker class="form-input text-slate-500 w-full pl-3 pr-10" bind:value={filterDateFrom} placeholder={t('fromDate')} {dateFormat} />
@@ -531,6 +530,8 @@
 								<button type="button" class="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-[#252f43] transition-colors text-slate-700 dark:text-slate-200" onclick={() => applyDatePreset('last_month')}>{t('presetLastMonth')}</button>
 								<button type="button" class="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-[#252f43] transition-colors text-slate-700 dark:text-slate-200" onclick={() => applyDatePreset('this_year')}>{t('presetThisYear')}</button>
 								<button type="button" class="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-[#252f43] transition-colors text-slate-700 dark:text-slate-200" onclick={() => applyDatePreset('last_year')}>{t('presetLastYear')}</button>
+								<div class="my-1 border-t border-slate-100 dark:border-[#27272a]"></div>
+								<button type="button" class="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-red-900/20 transition-colors text-red-600 dark:text-red-400" onclick={() => { filterDateFrom = ''; filterDateTo = ''; isDatePresetDropdownOpen = false; }}>{t('clearDate')}</button>
 							</div>
 						{/if}
 					</div>
@@ -565,7 +566,44 @@
 				<div class="form-group">
 					<ClearableInput class="form-input" bind:value={filterSearch} placeholder={t('additionalDetails')} />
 				</div>
-				<div class="flex gap-2 justify-end w-full col-span-2 md:col-span-1 md:col-start-4 xl:col-start-7">
+				<div class="flex gap-2 justify-end w-full col-span-2 md:col-span-2 2xl:col-span-1 2xl:col-start-7">
+					<!-- Search Help -->
+					<div class="relative flex" bind:this={searchHelpRef}>
+						<Tooltip text={t('searchHelpTitle')} position="bottom" align="right">
+							<button type="button" class="btn-ghost w-8 h-8 !p-0 flex items-center justify-center shrink-0 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-400 transition-colors" aria-label="Search Help" onclick={() => isSearchHelpOpen = !isSearchHelpOpen}>
+								<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+							</button>
+						</Tooltip>
+						{#if isSearchHelpOpen}
+							<div class="absolute right-0 top-full mt-1 w-72 sm:w-80 bg-white dark:bg-[#18181b] border border-slate-200 dark:border-[#27272a] rounded-xl shadow-lg z-50 overflow-hidden flex flex-col text-sm text-slate-600 dark:text-slate-300">
+								<div class="px-4 py-3 bg-slate-50 dark:bg-[#1f1f22] border-b border-slate-100 dark:border-[#27272a] flex items-center justify-between">
+									<span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">{t('searchHelpTitle')}</span>
+								</div>
+								<div class="p-4 space-y-3">
+									<div>
+										<p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed mb-2">{t('searchHelpAppliesTo')}</p>
+										<div class="space-y-1.5">
+											<p class="font-mono text-[11px] text-slate-700 dark:text-slate-300">{t('searchHelpExact')}</p>
+											<p class="font-mono text-[11px] text-slate-700 dark:text-slate-300">{t('searchHelpAny')}</p>
+											<p class="font-mono text-[11px] text-slate-700 dark:text-slate-300">{t('searchHelpStarts')}</p>
+											<p class="font-mono text-[11px] text-slate-700 dark:text-slate-300">{t('searchHelpEnds')}</p>
+											<p class="font-mono text-[11px] text-slate-700 dark:text-slate-300">{t('searchHelpOne')}</p>
+											<p class="font-mono text-[11px] text-slate-700 dark:text-slate-300">{t('searchHelpTwo')}</p>
+										</div>
+									</div>
+									
+									<div class="pt-2 border-t border-slate-100 dark:border-[#27272a]">
+										<h4 class="font-semibold text-slate-800 dark:text-slate-100 mb-1.5">{t('searchHelpLogicTitle')}</h4>
+										<div class="space-y-1.5">
+											<p class="text-[11px] leading-relaxed">{t('searchHelpLogicAnd')}</p>
+											<p class="text-[11px] leading-relaxed">{t('searchHelpLogicOr')}</p>
+										</div>
+									</div>
+								</div>
+							</div>
+						{/if}
+					</div>
+
 					<!-- Presets Dropdown -->
 					<div class="relative flex" bind:this={presetDropdownRef}>
 						<Tooltip text={t('savedPresets')} position="bottom">
@@ -605,7 +643,7 @@
 									{:else}
 										<button type="button" class="w-full text-left px-3 py-2 text-sm rounded-lg text-teal-600 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-500/10 font-medium transition-colors flex items-center gap-2" onclick={openCreatePreset}>
 											<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-											{t('createPreset')}
+											{t('createAction')}
 										</button>
 									{/if}
 								</div>
@@ -639,7 +677,7 @@
 
 		{#if activeTab === 'records'}
 			<!-- Table View -->
-			<div class="card mx-2 sm:mx-0 lg:flex-1 lg:flex lg:flex-col lg:min-h-0">
+			<div class="card mx-2 sm:mx-0 lg:flex-1 lg:flex lg:flex-col lg:min-h-0" style="contain: content;">
 				<div class="table-container lg:flex-1 lg:overflow-y-auto">
 					<table class="table-base">
 						{#snippet sortIcon(column: string)}
@@ -762,14 +800,14 @@
 											</Tooltip>
 										</td>
 										<td class="table-td">
-											<div class="font-mono font-medium text-slate-900 dark:text-slate-100">{call.src}</div>
+											<div class="font-medium text-slate-800 dark:text-slate-200">{call.src}</div>
 											{#if formatCallerId(call.clid, call.src)}
 												<Tooltip text={formatCallerId(call.clid, call.src)} position="top">
 													<div class="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[120px]">{formatCallerId(call.clid, call.src)}</div>
 												</Tooltip>
 											{/if}
 										</td>
-										<td class="table-td font-mono font-medium text-slate-900 dark:text-slate-100">{call.dst}</td>
+										<td class="table-td font-medium text-slate-800 dark:text-slate-200">{call.dst}</td>
 										<td class="table-td font-medium text-slate-800 dark:text-slate-200 hidden xl:table-cell">{call.dcontext}</td>
 										
 										<td class="table-td text-slate-900 dark:text-slate-100 font-medium hidden lg:table-cell">{formatTime(Math.max(0, call.duration - call.billsec))}</td>

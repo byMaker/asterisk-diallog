@@ -1,8 +1,8 @@
-# Asterisk Diallog
+# Asterisk DialLog
 
 ![Dashboard Screenshot](./screenshot.png) 
 
-Asterisk Diallog is a modern, high-performance, single-binary application designed for analyzing Asterisk CDR logs and viewing call history. It leverages a fast Go backend and a highly responsive Svelte 5 frontend, bundled together into one standalone executable.
+Asterisk DialLog is a modern, high-performance, single-binary application designed for analyzing Asterisk CDR logs and viewing call history. It leverages a fast Go backend and a highly responsive Svelte 5 frontend, bundled together into one standalone executable.
 
 ## Background & Acknowledgments
 

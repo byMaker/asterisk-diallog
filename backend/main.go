@@ -18,7 +18,7 @@ import (
 //go:embed all:frontend/build
 var frontendFS embed.FS
 
-const AppVersion = "1.1.0"
+const AppVersion = "1.2.0"
 
 func main() {
 	database.Connect()
@@ -41,6 +41,10 @@ func main() {
 	} else {
 		r.SetTrustedProxies([]string{"127.0.0.1"})
 	}
+
+	r.GET("/api/system/version", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{"version": AppVersion})
+	})
 
 	routes.RegisterCallRoutes(r)
 

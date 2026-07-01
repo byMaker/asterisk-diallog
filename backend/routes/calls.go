@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -92,6 +93,15 @@ func DeleteCall(c *gin.Context) {
 	c.JSON(http.StatusOK, response)
 }
 
+func getPatternCondition(field string, input string) (string, interface{}) {
+	if strings.Contains(input, "*") || strings.Contains(input, "?") {
+		pattern := strings.ReplaceAll(input, "*", "%")
+		pattern = strings.ReplaceAll(pattern, "?", "_")
+		return field + " LIKE ?", pattern
+	}
+	return field + " = ?", input
+}
+
 func buildFilterQuery(c *gin.Context) *gorm.DB {
 	query := database.DB.Model(&models.CDR{})
 
@@ -100,13 +110,17 @@ func buildFilterQuery(c *gin.Context) *gorm.DB {
 	srcDstOp := c.Query("src_dst_op")
 
 	if src != "" && dst != "" && srcDstOp == "or" {
-		query = query.Where("src LIKE ? OR dst LIKE ?", "%"+src+"%", "%"+dst+"%")
+		srcSQL, srcArg := getPatternCondition("src", src)
+		dstSQL, dstArg := getPatternCondition("dst", dst)
+		query = query.Where(database.DB.Where(srcSQL, srcArg).Or(dstSQL, dstArg))
 	} else {
 		if src != "" {
-			query = query.Where("src LIKE ?", "%"+src+"%")
+			sql, arg := getPatternCondition("src", src)
+			query = query.Where(sql, arg)
 		}
 		if dst != "" {
-			query = query.Where("dst LIKE ?", "%"+dst+"%")
+			sql, arg := getPatternCondition("dst", dst)
+			query = query.Where(sql, arg)
 		}
 	}
 	if disposition := c.Query("disposition"); disposition != "" {

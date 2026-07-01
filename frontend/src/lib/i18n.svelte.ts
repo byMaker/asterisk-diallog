@@ -40,12 +40,23 @@ export const dictionaries = {
 		presetLastMonth: 'Last month',
 		presetThisYear: 'This year',
 		presetLastYear: 'Last year',
+		clearDate: 'Clear',
 		
 		// Dispositions
 		answered: 'Answered',
 		noAnswer: 'No Answer',
 		busy: 'Busy',
 		failed: 'Failed',
+		
+		// About
+		aboutApp: 'About',
+		aboutReimagining: 'This project is a modern reimagining of the classic Asterisk-CDR-Viewer-Mod.',
+		aboutIdeaText: 'The idea for this project was born out of necessity. The original viewer hasn\'t received updates in a long time, yet its core functionality remains incredibly relevant and highly demanded by system administrators today. I decided to bring this essential tool into the modern web era.',
+		githubRepo: 'GitHub Repository',
+		originalRepo: 'Original Repository',
+		viewLicense: 'View License',
+		licenseTitle: 'AGPLv3 License',
+		close: 'Close',
 
 		// Table Headers
 		date: 'Date',
@@ -166,6 +177,17 @@ export const dictionaries = {
 		cancel: 'Cancel',
 
 		// Popovers
+		searchHelpTitle: 'Search Syntax Guide',
+		searchHelpAppliesTo: 'Wildcards (* and ?) only apply to "Source" and "Destination" fields.',
+		searchHelpExact: '10 — Exact match (only "10")',
+		searchHelpAny: '*10* — Contains "10" anywhere',
+		searchHelpStarts: '10* — Starts with "10"',
+		searchHelpEnds: '*10 — Ends with "10"',
+		searchHelpOne: '10? — Exactly 1 char after (e.g. 105)',
+		searchHelpTwo: '10?? — Exactly 2 chars after (e.g. 1055)',
+		searchHelpLogicTitle: 'AND / OR Logic',
+		searchHelpLogicAnd: 'AND — Call must match BOTH Source and Destination.',
+		searchHelpLogicOr: 'OR — Call must match EITHER Source or Destination.',
 		addNote: 'Add a note...',
 		save: 'Save',
 		saved: 'Saved!',
@@ -225,12 +247,23 @@ export const dictionaries = {
 		presetLastMonth: 'Прошлый месяц',
 		presetThisYear: 'Текущий год',
 		presetLastYear: 'Прошлый год',
+		clearDate: 'Очистить',
 		
 		// Dispositions
 		answered: 'Отвечен',
 		noAnswer: 'Нет ответа',
 		busy: 'Занято',
 		failed: 'Ошибка',
+
+		// About
+		aboutApp: 'О приложении',
+		aboutReimagining: 'This project is a modern reimagining of the classic Asterisk-CDR-Viewer-Mod.',
+		aboutIdeaText: 'The idea for this project was born out of necessity. The original viewer hasn\'t received updates in a long time, yet its core functionality remains incredibly relevant and highly demanded by system administrators today. I decided to bring this essential tool into the modern web era.',
+		githubRepo: 'GitHub Repository',
+		originalRepo: 'Original Repository',
+		viewLicense: 'View License',
+		licenseTitle: 'AGPLv3 License',
+		close: 'Close',
 
 		// Table Headers
 		date: 'Дата',
@@ -342,6 +375,17 @@ export const dictionaries = {
 		cancel: 'Отмена',
 
 		// Popovers
+		searchHelpTitle: 'Справка по поиску',
+		searchHelpAppliesTo: 'Шаблоны (* и ?) работают только для полей "Откуда" и "Куда".',
+		searchHelpExact: '10 — Точное совпадение',
+		searchHelpAny: '*10* — Содержит "10" где угодно',
+		searchHelpStarts: '10* — Начинается с "10"',
+		searchHelpEnds: '*10 — Заканчивается на "10"',
+		searchHelpOne: '10? — Ровно 1 символ после (напр. 105)',
+		searchHelpTwo: '10?? — Ровно 2 символа после (напр. 1055)',
+		searchHelpLogicTitle: 'Логика И / ИЛИ',
+		searchHelpLogicAnd: 'И — Звонок должен совпадать и по Откуда, и по Куда.',
+		searchHelpLogicOr: 'ИЛИ — Звонок может совпадать или по Откуда, или по Куда.',
 		addNote: 'Добавить заметку...',
 		save: 'Сохранить',
 		saved: 'Сохранено!',

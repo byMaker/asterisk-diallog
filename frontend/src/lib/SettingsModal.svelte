@@ -15,6 +15,9 @@
 	import { addToast } from './toast.svelte.ts';
 	import ClearableInput from './ClearableInput.svelte';
 	import { t, getLanguagePreference, setLanguagePreference, type PreferenceLocale } from './i18n.svelte.ts';
+	import LicenseText from './LicenseText.svelte';
+	import logo from '$lib/assets/logo.svg';
+	import { onMount } from 'svelte';
 
 	let { isOpen = $bindable(false), dateFormat = $bindable(), convertTimezone = $bindable(true), showTechDetails = $bindable(false), onsave, presetTemplate = null, startTab = 'general' } = $props<{
 		isOpen: boolean;
@@ -23,15 +26,26 @@
 		showTechDetails: boolean;
 		onsave?: () => void;
 		presetTemplate?: { src: string; dst: string; disposition: string; search: string } | null;
-		startTab?: 'general' | 'presets';
+		startTab?: 'general' | 'presets' | 'about';
 	}>();
 
-	let activeTab = $state('general'); // 'general' | 'presets'
+	let activeTab = $state<'general' | 'presets' | 'about'>('general');
+	let isLicenseModalOpen = $state(false);
+	let appVersion = $state('');
 
 	let localTheme = $state(browser ? (localStorage.getItem('theme') || 'system') : 'system');
 	let localLang = $state<PreferenceLocale>(getLanguagePreference());
 	let localHideDuplicates = $state(browser ? (localStorage.getItem('hideDuplicates') !== 'false') : true);
 	let localPresets = $state<SearchPreset[]>(browser ? JSON.parse(localStorage.getItem('searchPresets') || '[]') : []);
+
+	onMount(() => {
+		fetch('/api/system/version')
+			.then(res => res.json())
+			.then(data => {
+				if (data.version) appVersion = `v${data.version}`;
+			})
+			.catch(err => console.error('Failed to fetch version:', err));
+	});
 
 	let editingPreset = $state<SearchPreset | null>(null);
 	let newPresetName = $state('');
@@ -234,9 +248,15 @@
 		>
 			{t('presets')}
 		</button>
+		<button 
+			class={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${activeTab === 'about' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'}`}
+			onclick={() => activeTab = 'about'}
+		>
+			{t('aboutApp')}
+		</button>
 	</div>
 
-	<div class="space-y-5 pb-12">
+	<div class="space-y-5 lg:min-h-[400px]">
 		{#if activeTab === 'general'}
 			<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 				<!-- Column 1: Language and Theme -->
@@ -351,12 +371,12 @@
 			</div>
 		</div>
 	</div>
-		{:else}
+		{:else if activeTab === 'presets'}
 			<!-- Presets Group -->
-			<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-				<div class="bg-slate-50 dark:bg-[#1f1f22] border border-slate-200 dark:border-[#27272a] rounded-xl p-4 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)]">
-					<h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">{editingPreset ? t('editPreset') : t('createPreset')}</h4>
-					<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+			<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+				<div class="bg-slate-50 dark:bg-[#1f1f22] border border-slate-200 dark:border-[#27272a] rounded-xl p-4 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] relative">
+					<h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3 shrink-0">{editingPreset ? t('editPreset') : t('createPreset')}</h4>
+					<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 shrink-0">
 						<div class="col-span-1 sm:col-span-2">
 							<ClearableInput placeholder={t('presetName')} bind:value={newPresetName} class="form-input w-full" />
 						</div>
@@ -374,7 +394,7 @@
 						/>
 						<ClearableInput placeholder={t('additionalDetails')} bind:value={newPresetSearch} class="form-input w-full" />
 					</div>
-					<div class="flex items-center justify-between mt-1">
+					<div class="flex items-center justify-between mt-1 shrink-0">
 						<div class="text-xs">
 							{#if presetError}
 								<span class="text-red-500 font-medium">{presetError}</span>
@@ -394,19 +414,20 @@
 							<button class="btn-secondary py-1.5 px-3 text-xs disabled:opacity-50 disabled:cursor-not-allowed" 
 								onclick={addPreset} 
 								disabled={!!presetError || !newPresetName.trim()}>
-								{editingPreset ? t('updatePreset') : t('addPreset')}
+								{editingPreset ? t('updatePreset') : t('createAction')}
 							</button>
 						</div>
 					</div>
 				</div>
 
-				<div class="bg-slate-50 dark:bg-[#1f1f22] border border-slate-200 dark:border-[#27272a] rounded-xl p-4 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] max-h-[300px] overflow-y-auto">
-					<h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">{t('savedPresets')}</h4>
-					{#if localPresets.length === 0}
-						<p class="text-sm text-slate-500 italic text-center py-4">{t('noPresetsSaved')}</p>
-					{:else}
-						<div class="space-y-2">
-							{#each localPresets as preset (preset.id)}
+				<div class="bg-slate-50 dark:bg-[#1f1f22] border border-slate-200 dark:border-[#27272a] rounded-xl p-4 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] max-h-[360px] flex flex-col">
+					<h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3 shrink-0">{t('savedPresetsFull')}</h4>
+					<div class="flex-1 overflow-y-auto pr-1">
+						{#if localPresets.length === 0}
+							<p class="text-sm text-slate-500 italic text-center py-4">{t('noPresetsSaved')}</p>
+						{:else}
+							<div class="space-y-2">
+								{#each localPresets as preset (preset.id)}
 								<div class="flex items-center justify-between p-3 bg-white dark:bg-[#18181b] border border-slate-200 dark:border-[#374151] rounded-lg shadow-sm">
 									<div class="min-w-0 pr-3">
 										<div class="font-semibold text-sm text-slate-800 dark:text-slate-200 truncate">{preset.name}</div>
@@ -431,6 +452,59 @@
 					{/if}
 				</div>
 			</div>
+		</div>
+		{:else if activeTab === 'about'}
+			<div class="max-w-2xl mx-auto space-y-6">
+				<div class="flex flex-col items-center justify-center text-center space-y-2">
+					<img src={logo} alt="Asterisk DialLog Logo" class="h-12 sm:h-14 w-auto drop-shadow-sm" />
+					<div>
+						<p class="text-sm text-slate-500 dark:text-slate-400 mt-2 font-medium">Modern Asterisk CDR Viewer</p>
+						<p class="text-xs text-slate-400 dark:text-slate-500 font-mono mt-1">{appVersion}</p>
+					</div>
+				</div>
+
+				<p class="text-sm text-slate-600 dark:text-slate-400 text-center px-4 leading-relaxed">
+					{t('aboutReimagining')}
+				</p>
+
+				<div class="bg-slate-50 dark:bg-[#1f1f22] border border-slate-200 dark:border-[#27272a] rounded-xl p-5 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] text-sm text-slate-600 dark:text-slate-300 leading-relaxed italic border-l-4 border-l-teal-500">
+					"{t('aboutIdeaText')}"
+				</div>
+
+				<div class="flex flex-col sm:flex-row flex-wrap items-center gap-3 justify-center pt-2">
+					<a href="https://github.com/byMaker/asterisk-diallog" target="_blank" rel="noopener noreferrer" class="btn-primary py-2 px-4 flex items-center gap-2 w-full sm:w-auto justify-center">
+						<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd" /></svg>
+						{t('githubRepo')}
+					</a>
+					<a href="https://github.com/prog-it/Asterisk-CDR-Viewer-Mod" target="_blank" rel="noopener noreferrer" class="btn-secondary py-2 px-4 flex items-center gap-2 w-full sm:w-auto justify-center">
+						<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd" /></svg>
+						{t('originalRepo')}
+					</a>
+					<button type="button" class="btn-ghost py-2 px-4 flex items-center gap-2 w-full sm:w-auto justify-center" onclick={() => isLicenseModalOpen = true}>
+						<svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+						{t('viewLicense')}
+					</button>
+				</div>
+			</div>
 		{/if}
 	</div>
 </Modal>
+
+{#if isLicenseModalOpen}
+	<!-- svelte-ignore a11y_click_events_have_key_events -->
+	<!-- svelte-ignore a11y_no_static_element_interactions -->
+	<div class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+		<div class="absolute inset-0" onclick={() => isLicenseModalOpen = false}></div>
+		<div class="relative w-full max-w-3xl bg-white dark:bg-[#1f2937] border border-slate-200 dark:border-[#374151] rounded-xl shadow-2xl flex flex-col max-h-[85vh]">
+			<div class="flex justify-between items-center p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-[#18202f] rounded-t-xl shrink-0">
+				<h3 class="text-base font-semibold text-slate-900 dark:text-slate-100">{t('licenseTitle')}</h3>
+				<button type="button" onclick={() => isLicenseModalOpen = false} class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg transition-colors hover:bg-slate-200 dark:hover:bg-slate-700">
+					<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+				</button>
+			</div>
+			<div class="p-4 overflow-y-auto bg-white dark:bg-[#1f2937] rounded-b-xl">
+				<LicenseText />
+			</div>
+		</div>
+	</div>
+{/if}
