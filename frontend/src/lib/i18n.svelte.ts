@@ -96,7 +96,11 @@ export const dictionaries = {
 		statFld: 'Fld',
 		statTotal: 'TOTAL',
 		statAsr: 'ASR',
+		timeYear: 'y',
 		timeDay: 'd',
+		timeHour: 'h',
+		timeMin: 'm',
+		timeSec: 's',
 		
 		// Table Columns
 		colDate: 'Date',
@@ -109,6 +113,7 @@ export const dictionaries = {
 		colApp: 'App',
 		colInChannel: 'In Channel',
 		colOutChannel: 'Out Channel',
+		colDetails: 'Info',
 		colIp: 'IP',
 		colAudio: 'Audio',
 		colNotes: 'Notes',
@@ -175,6 +180,16 @@ export const dictionaries = {
 		deleteWarning: 'Are you sure you want to delete this call record?',
 		deleteFileAlso: 'Also delete the associated audio file',
 		cancel: 'Cancel',
+		
+		// DB Stats
+		dbStats: 'Database',
+		totalRecords: 'Total Records',
+		firstCallDate: 'First Call',
+		lastCallDate: 'Last Call',
+		audioRecords: 'Audio Recordings',
+		totalTalkTimeStats: 'Total Talk Time',
+		globalDateLimitTitle: 'History Limit',
+		globalDateLimitDesc: 'Limit all data in the application starting from the specified date (older calls will be hidden)',
 
 		// Popovers
 		searchHelpTitle: 'Search Syntax Guide',
@@ -303,7 +318,11 @@ export const dictionaries = {
 		statFld: 'Ошб',
 		statTotal: 'ВСЕГО',
 		statAsr: 'ASR',
+		timeYear: 'г',
 		timeDay: 'д',
+		timeHour: 'ч',
+		timeMin: 'м',
+		timeSec: 'с',
 
 		// Table Columns
 		colContext: 'Контекст',
@@ -311,6 +330,7 @@ export const dictionaries = {
 		colApp: 'Приложение',
 		colInChannel: 'Вх. Канал',
 		colOutChannel: 'Исх. Канал',
+		colDetails: 'Детали',
 
 		// Technical Details
 		techStart: 'Начало',
@@ -373,6 +393,16 @@ export const dictionaries = {
 		deleteWarning: 'Вы уверены, что хотите удалить эту запись звонка?',
 		deleteFileAlso: 'Также удалить связанный аудиофайл',
 		cancel: 'Отмена',
+		
+		// DB Stats
+		dbStats: 'База данных',
+		totalRecords: 'Всего звонков',
+		firstCallDate: 'Первый звонок',
+		lastCallDate: 'Последний звонок',
+		audioRecords: 'Аудиозаписей',
+		totalTalkTimeStats: 'Суммарное время разговоров',
+		globalDateLimitTitle: 'Ограничение истории',
+		globalDateLimitDesc: 'Ограничить все данные в приложении начиная с указанной даты (старые звонки будут скрыты)',
 
 		// Popovers
 		searchHelpTitle: 'Справка по поиску',

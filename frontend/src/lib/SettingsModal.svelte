@@ -17,7 +17,8 @@
 	import { t, getLanguagePreference, setLanguagePreference, type PreferenceLocale } from './i18n.svelte.ts';
 	import LicenseText from './LicenseText.svelte';
 	import logo from '$lib/assets/logo.svg';
-	import { onMount } from 'svelte';
+	import DateTimePicker from './DateTimePicker.svelte';
+	import { onMount, untrack } from 'svelte';
 
 	let { isOpen = $bindable(false), dateFormat = $bindable(), convertTimezone = $bindable(true), showTechDetails = $bindable(false), onsave, presetTemplate = null, startTab = 'general' } = $props<{
 		isOpen: boolean;
@@ -26,10 +27,10 @@
 		showTechDetails: boolean;
 		onsave?: () => void;
 		presetTemplate?: { src: string; dst: string; disposition: string; search: string } | null;
-		startTab?: 'general' | 'presets' | 'about';
+		startTab?: 'general' | 'presets' | 'dbStats' | 'about';
 	}>();
 
-	let activeTab = $state<'general' | 'presets' | 'about'>('general');
+	let activeTab = $state<'general' | 'presets' | 'dbStats' | 'about'>('general');
 	let isLicenseModalOpen = $state(false);
 	let appVersion = $state('');
 
@@ -37,6 +38,10 @@
 	let localLang = $state<PreferenceLocale>(getLanguagePreference());
 	let localHideDuplicates = $state(browser ? (localStorage.getItem('hideDuplicates') !== 'false') : true);
 	let localPresets = $state<SearchPreset[]>(browser ? JSON.parse(localStorage.getItem('searchPresets') || '[]') : []);
+	let globalDateLimitEnabled = $state(browser ? (localStorage.getItem('globalDateLimitEnabled') === 'true') : false);
+	let globalDateLimitDate = $state(browser ? (localStorage.getItem('globalDateLimitDate') || '') : '');
+	let dbStatsData = $state<any>(null);
+	let dbStatsLoading = $state(false);
 
 	onMount(() => {
 		fetch('/api/system/version')
@@ -83,6 +88,9 @@
 				newPresetSearch = presetTemplate.search;
 			} else {
 				activeTab = startTab;
+				if (startTab === 'dbStats') {
+					loadDBStats();
+				}
 			}
 		} else {
 			// reset forms when closed
@@ -157,9 +165,68 @@
 			localStorage.setItem('showTechDetails', showTechDetails ? 'true' : 'false');
 			localStorage.setItem('hideDuplicates', localHideDuplicates ? 'true' : 'false');
 			localStorage.setItem('searchPresets', JSON.stringify(localPresets));
+			localStorage.setItem('globalDateLimitEnabled', globalDateLimitEnabled ? 'true' : 'false');
+			localStorage.setItem('globalDateLimitDate', globalDateLimitDate);
 			if (onsave) onsave();
 		}
 	});
+
+	async function loadDBStats(force = false) {
+		if (dbStatsData && !force) return;
+		dbStatsLoading = true;
+		try {
+			let url = '/api/system/db-stats';
+			if (globalDateLimitEnabled && globalDateLimitDate) {
+				url += `?global_date_from=${encodeURIComponent(globalDateLimitDate)}`;
+			}
+			const res = await fetch(url);
+			if (res.ok) {
+				dbStatsData = await res.json();
+			}
+		} catch (e) {
+			console.error("Failed to load db stats", e);
+		} finally {
+			dbStatsLoading = false;
+		}
+	}
+	
+	$effect(() => {
+		if (activeTab === 'dbStats') {
+			globalDateLimitEnabled;
+			globalDateLimitDate;
+			untrack(() => loadDBStats(true));
+		}
+	});
+	
+	function formatDuration(seconds: number) {
+		if (!seconds) return '0';
+		const years = Math.floor(seconds / (86400 * 365));
+		const days = Math.floor((seconds % (86400 * 365)) / 86400);
+		const hours = Math.floor((seconds % 86400) / 3600);
+		
+		let parts = [];
+		if (years > 0) parts.push(`${years}${t('timeYear')}`);
+		if (days > 0) parts.push(`${days}${t('timeDay')}`);
+		if (hours > 0) parts.push(`${hours}${t('timeHour')}`);
+		if (parts.length === 0) {
+			const mins = Math.floor(seconds / 60);
+			return mins > 0 ? `${mins}${t('timeMin')}` : `${seconds}${t('timeSec')}`;
+		}
+		return parts.join(' ');
+	}
+	
+	function formatSimpleDate(d: string) {
+		if (!d) return 'N/A';
+		const date = new Date(d);
+		if (isNaN(date.getTime())) return 'N/A';
+		const day = date.getDate().toString().padStart(2, '0');
+		const month = (date.getMonth() + 1).toString().padStart(2, '0');
+		const year = date.getFullYear();
+		if (dateFormat === 'DD.MM.YYYY') {
+			return `${day}.${month}.${year}`;
+		}
+		return `${year}-${month}-${day}`;
+	}
 
 	function applyLanguage(lang: PreferenceLocale) {
 		localLang = lang;
@@ -247,6 +314,12 @@
 			onclick={() => activeTab = 'presets'}
 		>
 			{t('presets')}
+		</button>
+		<button 
+			class={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${activeTab === 'dbStats' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'}`}
+			onclick={() => { activeTab = 'dbStats'; loadDBStats(); }}
+		>
+			{t('dbStats')}
 		</button>
 		<button 
 			class={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${activeTab === 'about' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'}`}
@@ -414,14 +487,14 @@
 							<button class="btn-secondary py-1.5 px-3 text-xs disabled:opacity-50 disabled:cursor-not-allowed" 
 								onclick={addPreset} 
 								disabled={!!presetError || !newPresetName.trim()}>
-								{editingPreset ? t('updatePreset') : t('createAction')}
+								{editingPreset ? t('updatePreset') : t('createPreset')}
 							</button>
 						</div>
 					</div>
 				</div>
 
 				<div class="bg-slate-50 dark:bg-[#1f1f22] border border-slate-200 dark:border-[#27272a] rounded-xl p-4 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] max-h-[360px] flex flex-col">
-					<h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3 shrink-0">{t('savedPresetsFull')}</h4>
+					<h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3 shrink-0">{t('savedPresets')}</h4>
 					<div class="flex-1 overflow-y-auto pr-1">
 						{#if localPresets.length === 0}
 							<p class="text-sm text-slate-500 italic text-center py-4">{t('noPresetsSaved')}</p>
@@ -453,6 +526,79 @@
 				</div>
 			</div>
 		</div>
+		{:else if activeTab === 'dbStats'}
+			<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+				<div class="space-y-5">
+					<div class="bg-slate-50 dark:bg-[#1f1f22] border border-slate-200 dark:border-[#27272a] rounded-xl p-4 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)]">
+						<h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-4 flex items-center gap-2">
+							{t('dbStats')}
+						</h4>
+						
+						{#if dbStatsLoading}
+							<div class="flex items-center justify-center h-24">
+								<div class="animate-spin rounded-full h-6 w-6 border-b-2 border-teal-500"></div>
+							</div>
+						{:else if dbStatsData}
+							<div class="space-y-3">
+								<div class="flex justify-between items-center text-sm py-1 border-b border-slate-100 dark:border-[#374151]/50">
+									<span class="text-slate-500 dark:text-slate-400">{t('totalRecords')}:</span>
+									<span class="font-semibold text-slate-800 dark:text-slate-200">{new Intl.NumberFormat().format(dbStatsData.total_records || 0)}</span>
+								</div>
+								<div class="flex justify-between items-center text-sm py-1 border-b border-slate-100 dark:border-[#374151]/50">
+									<span class="text-slate-500 dark:text-slate-400">{t('audioRecords')}:</span>
+									<span class="font-semibold text-slate-800 dark:text-slate-200">{new Intl.NumberFormat().format(dbStatsData.audio_records || 0)}</span>
+								</div>
+								<div class="flex justify-between items-center text-sm py-1 border-b border-slate-100 dark:border-[#374151]/50">
+									<span class="text-slate-500 dark:text-slate-400">{t('totalTalkTimeStats')}:</span>
+									<span class="font-semibold text-slate-800 dark:text-slate-200">{formatDuration(dbStatsData.total_talk_time)}</span>
+								</div>
+								<div class="flex justify-between items-center text-sm py-1 border-b border-slate-100 dark:border-[#374151]/50">
+									<span class="text-slate-500 dark:text-slate-400">{t('firstCallDate')}:</span>
+									<span class="font-semibold text-slate-800 dark:text-slate-200">{formatSimpleDate(dbStatsData.first_record)}</span>
+								</div>
+								<div class="flex justify-between items-center text-sm py-1">
+									<span class="text-slate-500 dark:text-slate-400">{t('lastCallDate')}:</span>
+									<span class="font-semibold text-slate-800 dark:text-slate-200">{formatSimpleDate(dbStatsData.last_record)}</span>
+								</div>
+							</div>
+						{:else}
+							<div class="text-sm text-slate-500 text-center py-4">Failed to load statistics.</div>
+						{/if}
+					</div>
+				</div>
+				
+				<div class="space-y-5">
+					<div class="bg-slate-50 dark:bg-[#1f1f22] border border-slate-200 dark:border-[#27272a] rounded-xl p-4 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)]">
+						<h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-4 flex items-center gap-2">
+							{t('globalDateLimitTitle')}
+						</h4>
+						
+						<div class="space-y-4">
+							<div class="flex items-center justify-between pt-1 border-b border-slate-100 dark:border-slate-800 pb-3">
+								<div class="pr-3">
+									<label for="global-limit" class="text-xs font-semibold text-slate-800 dark:text-slate-200">{t('globalDateLimitTitle')}</label>
+									<p class="text-[10px] text-slate-500 mt-0.5">{t('globalDateLimitDesc')}</p>
+								</div>
+								<label class="relative inline-flex items-center cursor-pointer ml-3 shrink-0">
+									<input type="checkbox" id="global-limit" class="sr-only peer" bind:checked={globalDateLimitEnabled}>
+									<div class="w-9 h-5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-teal-500 dark:peer-focus:ring-teal-800 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-slate-600 peer-checked:bg-teal-500"></div>
+								</label>
+							</div>
+							
+							<div class="pt-1">
+								<label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">{t('fromDate')}</label>
+								<DateTimePicker class="form-input text-slate-500 w-full pl-3 pr-10" bind:value={globalDateLimitDate} placeholder={t('fromDate')} {dateFormat} disabled={!globalDateLimitEnabled} />
+								
+								{#if globalDateLimitEnabled && globalDateLimitDate && dbStatsData?.filtered_records !== undefined}
+									<p class="text-xs text-slate-500 mt-2.5">
+										Будет отображаться записей: <span class="font-semibold text-slate-700 dark:text-slate-300">{new Intl.NumberFormat().format(dbStatsData.filtered_records)}</span>
+									</p>
+								{/if}
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
 		{:else if activeTab === 'about'}
 			<div class="max-w-2xl mx-auto space-y-6">
 				<div class="flex flex-col items-center justify-center text-center space-y-2">

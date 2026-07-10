@@ -6,11 +6,12 @@
 	import type { Instance } from 'flatpickr/dist/types/instance';
 	import { getLanguagePreference } from '$lib/i18n.svelte.ts';
 
-	let { value = $bindable(''), placeholder = '', class: className = '', dateFormat = 'YYYY-MM-DD' } = $props<{
+	let { value = $bindable(''), placeholder = '', class: className = '', dateFormat = 'YYYY-MM-DD', disabled = false } = $props<{
 		value?: string;
 		placeholder?: string;
 		class?: string;
 		dateFormat?: string;
+		disabled?: boolean;
 	}>();
 
 	let inputElement: HTMLInputElement;
@@ -55,6 +56,17 @@
 		}
 	});
 
+	$effect(() => {
+		if (fp && fp.altInput) {
+			fp.altInput.disabled = disabled;
+			if (disabled) {
+				fp.altInput.classList.add('opacity-50', 'cursor-not-allowed');
+			} else {
+				fp.altInput.classList.remove('opacity-50', 'cursor-not-allowed');
+			}
+		}
+	});
+
 	onDestroy(() => {
 		if (fp) fp.destroy();
 	});
@@ -64,8 +76,9 @@
 	<input
 		bind:this={inputElement}
 		type="text"
-		class="{className} pr-8"
+		class="{className} pr-8 disabled:opacity-50 disabled:cursor-not-allowed"
 		{placeholder}
+		{disabled}
 	/>
 	{#if value}
 		<button type="button" tabindex="-1" aria-label="Clear date" class="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 transition-opacity p-1 bg-white dark:bg-[#18181b] z-10" onclick={(e) => { e.preventDefault(); e.stopPropagation(); value = ''; if(fp) fp.clear(); }}>

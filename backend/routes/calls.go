@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -26,6 +27,8 @@ func RegisterCallRoutes(r *gin.Engine) {
 	
 	api.GET("/reports/stats", GetStats)
 	api.GET("/reports/csv", ExportCSV)
+	
+	api.GET("/system/db-stats", GetDBStats)
 }
 
 func GetConfig(c *gin.Context) {
@@ -142,7 +145,35 @@ func buildFilterQuery(c *gin.Context) *gorm.DB {
 		query = query.Where("NOT (disposition = 'NO ANSWER' AND EXISTS (SELECT 1 FROM cdr c2 WHERE c2.uniqueid = cdr.uniqueid AND c2.id != cdr.id AND c2.disposition IN ('ANSWERED', 'NORMAL_CLEARING', 'NORMAL_UNSPECIFIED')))")
 	}
 	
+	if globalDateFrom := c.Query("global_date_from"); globalDateFrom != "" {
+		query = query.Where("calldate >= ?", globalDateFrom)
+	}
+	
 	return query
+}
+
+func GetDBStats(c *gin.Context) {
+	var stats struct {
+		TotalRecords    int64      `json:"total_records"`
+		FilteredRecords *int64     `json:"filtered_records,omitempty"`
+		FirstRecord     *time.Time `json:"first_record"`
+		LastRecord      *time.Time `json:"last_record"`
+		AudioRecords    int64      `json:"audio_records"`
+		TotalTalkTime   int64      `json:"total_talk_time"`
+	}
+
+	if err := database.DB.Model(&models.CDR{}).Select("COUNT(id) as total_records, MIN(calldate) as first_record, MAX(calldate) as last_record, SUM(CASE WHEN filename != '' AND filename != 'none' THEN 1 ELSE 0 END) as audio_records, SUM(billsec) as total_talk_time").Scan(&stats).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	
+	if globalDateFrom := c.Query("global_date_from"); globalDateFrom != "" {
+		var filteredCount int64
+		database.DB.Model(&models.CDR{}).Where("calldate >= ?", globalDateFrom).Count(&filteredCount)
+		stats.FilteredRecords = &filteredCount
+	}
+
+	c.JSON(http.StatusOK, stats)
 }
 
 func GetCalls(c *gin.Context) {

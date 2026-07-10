@@ -233,6 +233,12 @@
 		const hideDuplicates = browser ? (localStorage.getItem('hideDuplicates') !== 'false') : true;
 		if (hideDuplicates) params.append('hide_duplicates', 'true');
 		
+		const globalDateEnabled = browser ? (localStorage.getItem('globalDateLimitEnabled') === 'true') : false;
+		const globalDateLimit = browser ? (localStorage.getItem('globalDateLimitDate') || '') : '';
+		if (globalDateEnabled && globalDateLimit) {
+			params.append('global_date_from', globalDateLimit);
+		}
+		
 		params.append('limit', itemsPerPage.toString());
 		params.append('page', page.toString());
 		params.append('sort_by', sortBy);
@@ -569,7 +575,7 @@
 				<div class="flex gap-2 justify-end w-full col-span-2 md:col-span-2 2xl:col-span-1 2xl:col-start-7">
 					<!-- Search Help -->
 					<div class="relative flex" bind:this={searchHelpRef}>
-						<Tooltip text={t('searchHelpTitle')} position="bottom" align="right">
+						<Tooltip text={t('searchHelpTitle')} position="bottom">
 							<button type="button" class="btn-ghost w-8 h-8 !p-0 flex items-center justify-center shrink-0 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-400 transition-colors" aria-label="Search Help" onclick={() => isSearchHelpOpen = !isSearchHelpOpen}>
 								<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
 							</button>
@@ -697,8 +703,8 @@
 										{@render sortIcon('calldate')}
 									</button>
 								</th>
-								<th class="table-th hidden sm:table-cell w-20">
-									<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('disposition')}>
+								<th class="table-th hidden sm:table-cell w-20 text-center">
+									<button class="flex items-center justify-center w-full gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('disposition')}>
 										{t('dispos')}
 										{@render sortIcon('disposition')}
 									</button>
@@ -759,7 +765,7 @@
 								</th>
 								<th class="table-th lg:w-[90px]">{t('audio')}</th>
 								{#if showTechDetails}
-									<th class="table-th w-8"></th>
+									<th class="table-th w-14 text-center">{t('colDetails')}</th>
 								{/if}
 								<th class="table-th w-16">{t('notes')}</th>
 								{#if allowDelete}
@@ -784,7 +790,7 @@
 											<div class="font-bold text-slate-900 dark:text-white">{dt.date}</div>
 											<div class="text-slate-500 dark:text-slate-400 text-[11px] font-medium">{dt.time}</div>
 										</td>
-										<td class="table-td hidden sm:table-cell w-12">
+										<td class="table-td hidden sm:table-cell w-20 text-center">
 											<Tooltip text={call.disposition} position="top">
 												<div class="flex justify-center items-center w-full">
 													{#if call.disposition === 'ANSWERED'}

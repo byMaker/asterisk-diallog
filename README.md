@@ -38,6 +38,9 @@ To start the development server with hot-reloading enabled, run:
 ```bash
 docker compose -f docker-compose.dev.yaml up --build -d
 ```
+```bash
+docker compose -f docker-compose.dev.yaml down
+```
 
 - **Frontend (Svelte):** Available at `http://localhost:5173`
 - **Backend API (Go):** Available at `http://localhost:8080`

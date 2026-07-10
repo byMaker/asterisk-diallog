@@ -17,7 +17,10 @@
 	let currentPosition = $state<'top' | 'bottom' | 'left' | 'right'>('bottom');
 	let tooltipRef = $state<HTMLDivElement | null>(null);
 
+	let hideTimeout: ReturnType<typeof setTimeout> | null = null;
+
 	function handleMouseEnter() {
+		if (hideTimeout) clearTimeout(hideTimeout);
 		if (tooltipRef) {
 			const rect = tooltipRef.getBoundingClientRect();
 			if (position === 'bottom' && rect.bottom > window.innerHeight - 100) {
@@ -31,6 +34,14 @@
 			currentPosition = position;
 		}
 		show = true;
+		hideTimeout = setTimeout(() => {
+			show = false;
+		}, 1000); // 1 second as requested
+	}
+
+	function handleMouseLeave() {
+		if (hideTimeout) clearTimeout(hideTimeout);
+		show = false;
 	}
 </script>
 
@@ -39,7 +50,7 @@
 	class="relative inline-flex" 
 	bind:this={tooltipRef}
 	onmouseenter={handleMouseEnter} 
-	onmouseleave={() => show = false}
+	onmouseleave={handleMouseLeave}
 >
 	{@render children()}
 	
