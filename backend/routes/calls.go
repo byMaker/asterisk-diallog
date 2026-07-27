@@ -19,8 +19,8 @@ func RegisterCallRoutes(r *gin.Engine) {
 	
 	api.GET("/calls", GetCalls)
 	api.PUT("/calls/:id/comment", UpdateComment)
-	api.GET("/audio/:filename", ServeAudio)
-	api.HEAD("/audio/:filename", ServeAudio)
+	api.GET("/audio/*filepath", ServeAudio)
+	api.HEAD("/audio/*filepath", ServeAudio)
 	
 	api.DELETE("/calls/:id", DeleteCall)
 	api.GET("/config", GetConfig)
@@ -58,10 +58,14 @@ func DeleteCall(c *gin.Context) {
 		if monitorDir == "" {
 			monitorDir = "/var/spool/asterisk/monitor"
 		}
-		filePath := filepath.Join(monitorDir, call.Filename)
 		
-		forceDeleteTiny := false
-		if info, err := os.Stat(filePath); err == nil {
+		baseFilename := strings.TrimSuffix(call.Filename, filepath.Ext(call.Filename))
+		relPath, info, err := FindAudioFile(monitorDir, baseFilename, call.Calldate)
+
+		if err == nil {
+			filePath := filepath.Join(monitorDir, relPath)
+			forceDeleteTiny := false
+			
 			minSizeStr := os.Getenv("MIN_AUDIO_SIZE_BYTES")
 			if minSizeStr != "" {
 				if minSize, err := strconv.ParseInt(minSizeStr, 10, 64); err == nil {
@@ -70,10 +74,10 @@ func DeleteCall(c *gin.Context) {
 					}
 				}
 			}
-		}
 
-		if deleteFile || forceDeleteTiny {
-			fileDeleteErr = os.Remove(filePath)
+			if deleteFile || forceDeleteTiny {
+				fileDeleteErr = os.Remove(filePath)
+			}
 		}
 	}
 
@@ -137,8 +141,8 @@ func buildFilterQuery(c *gin.Context) *gorm.DB {
 	}
 	if search := c.Query("search"); search != "" {
 		searchTerm := "%" + search + "%"
-		query = query.Where("dcontext LIKE ? OR lastapp LIKE ? OR channel LIKE ? OR dstchannel LIKE ? OR remoteip LIKE ?", 
-			searchTerm, searchTerm, searchTerm, searchTerm, searchTerm)
+		query = query.Where("dcontext LIKE ? OR lastapp LIKE ? OR channel LIKE ? OR dstchannel LIKE ? OR remoteip LIKE ? OR comment LIKE ?", 
+			searchTerm, searchTerm, searchTerm, searchTerm, searchTerm, searchTerm)
 	}
 	
 	if hideDuplicates := c.Query("hide_duplicates"); hideDuplicates == "true" {
@@ -260,29 +264,19 @@ func GetCalls(c *gin.Context) {
 
 	for i := range calls {
 		if calls[i].Filename != "" && calls[i].Filename != "none" {
-			// Strip any existing audio extension from the filename just in case it mismatches
-			baseFilename := strings.TrimSuffix(calls[i].Filename, ".wav")
-			baseFilename = strings.TrimSuffix(baseFilename, ".mp3")
+			baseFilename := strings.TrimSuffix(calls[i].Filename, filepath.Ext(calls[i].Filename))
 			
-			filePath := filepath.Join(monitorDir, calls[i].Filename)
-			info, err := os.Stat(filePath)
-			
-			// If not found with exact db name, try guessing the correct extension
-			if os.IsNotExist(err) {
-				basePath := filepath.Join(monitorDir, baseFilename)
-				if infoWav, errWav := os.Stat(basePath + ".wav"); errWav == nil {
-					calls[i].Filename = baseFilename + ".wav"
-					info = infoWav
-					err = nil
-				} else if infoMp3, errMp3 := os.Stat(basePath + ".mp3"); errMp3 == nil {
-					calls[i].Filename = baseFilename + ".mp3"
-					info = infoMp3
-					err = nil
-				}
-			}
+			// recursiveSearch = false, так как сканировать весь диск для 100 звонков - убьет IO
+			relPath, info, err := FindAudioFile(monitorDir, baseFilename, calls[i].Calldate)
 
-			if os.IsNotExist(err) || (err == nil && info.Size() < minSize) {
-				calls[i].Filename = ""
+			if err == nil {
+				if info.Size() >= minSize {
+					calls[i].Filename = relPath
+				} else {
+					calls[i].Filename = "" // too small
+				}
+			} else {
+				calls[i].Filename = "" // not found
 			}
 		}
 	}
@@ -313,60 +307,4 @@ func UpdateComment(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"message": "Comment updated"})
-}
-
-func ServeAudio(c *gin.Context) {
-	filename := c.Param("filename")
-	if filename == "none" || filename == "" {
-		c.JSON(http.StatusNotFound, gin.H{"error": "No audio file for this call"})
-		return
-	}
-
-	monitorDir := os.Getenv("MONITOR_DIR")
-	if monitorDir == "" {
-		monitorDir = "/var/spool/asterisk/monitor"
-	}
-
-	// Strip any existing extension to handle mismatches
-	baseFilename := strings.TrimSuffix(filename, ".wav")
-	baseFilename = strings.TrimSuffix(baseFilename, ".mp3")
-	
-	filePath := filepath.Join(monitorDir, filename)
-
-	info, err := os.Stat(filePath)
-	if os.IsNotExist(err) {
-		basePath := filepath.Join(monitorDir, baseFilename)
-		if infoWav, errWav := os.Stat(basePath + ".wav"); errWav == nil {
-			filePath = basePath + ".wav"
-			filename = baseFilename + ".wav"
-			info = infoWav
-			err = nil
-		} else if infoMp3, errMp3 := os.Stat(basePath + ".mp3"); errMp3 == nil {
-			filePath = basePath + ".mp3"
-			filename = baseFilename + ".mp3"
-			info = infoMp3
-			err = nil
-		}
-	}
-
-	if os.IsNotExist(err) {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Audio file not found on server"})
-		return
-	}
-
-	minSizeStr := os.Getenv("MIN_AUDIO_SIZE_BYTES")
-	if minSizeStr != "" {
-		if minSize, err := strconv.ParseInt(minSizeStr, 10, 64); err == nil {
-			if info.Size() < minSize {
-				c.JSON(http.StatusNotFound, gin.H{"error": "Audio file too small"})
-				return
-			}
-		}
-	}
-
-	if c.Query("download") == "true" {
-		c.Writer.Header().Set("Content-Disposition", `attachment; filename="`+filename+`"`)
-	}
-
-	c.File(filePath)
 }

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Tooltip from './Tooltip.svelte';
-	import { t } from '$lib/i18n.svelte.ts';
+	import { t } from '$lib/stores/i18n.svelte';
 
 	let { comment = $bindable(''), onsave } = $props<{
 		comment: string;

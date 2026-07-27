@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Tooltip from './Tooltip.svelte';
-	import { t } from '$lib/i18n.svelte.ts';
+	import { t } from '$lib/stores/i18n.svelte';
 
 	let { call } = $props<{
 		call: any;
@@ -69,6 +69,8 @@
 							{#if call.start}<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50"><td class="py-2 px-3 font-medium text-slate-500 w-1/3">{t('techStart')}</td><td class="py-2 px-3 text-slate-900 dark:text-slate-200 font-mono">{fmtDate(call.start)}</td></tr>{/if}
 							{#if call.answer}<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50"><td class="py-2 px-3 font-medium text-slate-500 w-1/3">{t('techAnswer')}</td><td class="py-2 px-3 text-slate-900 dark:text-slate-200 font-mono">{fmtDate(call.answer)}</td></tr>{/if}
 							{#if call.end}<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50"><td class="py-2 px-3 font-medium text-slate-500 w-1/3">{t('techEnd')}</td><td class="py-2 px-3 text-slate-900 dark:text-slate-200 font-mono">{fmtDate(call.end)}</td></tr>{/if}
+							{#if call.channel}<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50"><td class="py-2 px-3 font-medium text-slate-500">{t('techChannel')}</td><td class="py-2 px-3 text-slate-900 dark:text-slate-200 font-mono break-all">{call.channel}</td></tr>{/if}
+							{#if call.dstchannel}<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50"><td class="py-2 px-3 font-medium text-slate-500">{t('techDstChannel')}</td><td class="py-2 px-3 text-slate-900 dark:text-slate-200 font-mono break-all">{call.dstchannel}</td></tr>{/if}
 							{#if call.uniqueid}<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50"><td class="py-2 px-3 font-medium text-slate-500">{t('techUniqueId')}</td><td class="py-2 px-3 text-slate-900 dark:text-slate-200 font-mono">{call.uniqueid}</td></tr>{/if}
 							{#if call.linkedid}<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50"><td class="py-2 px-3 font-medium text-slate-500">{t('techLinkedId')}</td><td class="py-2 px-3 text-slate-900 dark:text-slate-200 font-mono">{call.linkedid}</td></tr>{/if}
 							{#if call.accountcode}<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50"><td class="py-2 px-3 font-medium text-slate-500">{t('techAccountCode')}</td><td class="py-2 px-3 text-slate-900 dark:text-slate-200">{call.accountcode}</td></tr>{/if}
@@ -77,7 +79,7 @@
 							{#if call.realdst}<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50"><td class="py-2 px-3 font-medium text-slate-500">{t('techRealDst')}</td><td class="py-2 px-3 text-slate-900 dark:text-slate-200 font-mono">{call.realdst}</td></tr>{/if}
 							{#if call.remoteip}<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50"><td class="py-2 px-3 font-medium text-slate-500">{t('techRemoteIp')}</td><td class="py-2 px-3 text-slate-900 dark:text-slate-200 font-mono">{call.remoteip}</td></tr>{/if}
 							{#if call.did}<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50"><td class="py-2 px-3 font-medium text-slate-500">{t('techDid')}</td><td class="py-2 px-3 text-slate-900 dark:text-slate-200 font-mono">{call.did}</td></tr>{/if}
-							{#if call.filename}<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50"><td class="py-2 px-3 font-medium text-slate-500">{t('techFilename')}</td><td class="py-2 px-3 text-slate-900 dark:text-slate-200 font-mono break-all">{call.filename}</td></tr>{/if}
+							{#if call.filename && call.filename !== 'none'}<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50"><td class="py-2 px-3 font-medium text-slate-500">{t('techFilename')}</td><td class="py-2 px-3 text-slate-900 dark:text-slate-200 font-mono break-all">{call.filename}</td></tr>{/if}
 							{#if call.amaflags !== undefined}<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50"><td class="py-2 px-3 font-medium text-slate-500">{t('techAmaFlags')}</td><td class="py-2 px-3 text-slate-900 dark:text-slate-200">{call.amaflags}</td></tr>{/if}
 						</tbody>
 					</table>

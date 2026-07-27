@@ -14,7 +14,7 @@
 	let isOpen = $state(false);
 	let containerRef = $state<HTMLDivElement | null>(null);
 
-	let selectedOption = $derived(options.find(o => o.value === value));
+	let selectedOption = $derived(options.find((o: any) => o.value === value));
 
 	function toggle() {
 		isOpen = !isOpen;
@@ -45,7 +45,7 @@
 		aria-haspopup="listbox"
 		aria-expanded={isOpen}
 	>
-		<div class="flex items-center min-w-0 truncate {value === '' && !options.find(o => o.value === '') ? 'text-slate-400 dark:text-slate-500' : ''}">
+		<div class="flex items-center min-w-0 truncate {value === '' && !options.find((o: any) => o.value === '') ? 'text-slate-400 dark:text-slate-500' : ''}">
 			{#if selectedOption?.icon}
 				<span class="mr-2 flex items-center shrink-0">
 					{@html selectedOption.icon}

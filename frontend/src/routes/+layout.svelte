@@ -1,9 +1,9 @@
 <script lang="ts">
 	import "../app.css";
 	import favicon from "$lib/assets/favicon.svg";
-	import Toast from "$lib/Toast.svelte";
+	import Toast from '$lib/components/Toast.svelte';
 	import { onMount } from "svelte";
-	import { initI18n } from "$lib/i18n.svelte.ts";
+	import { initI18n } from '$lib/stores/i18n.svelte';
 
 	let { children } = $props();
 

@@ -4,6 +4,7 @@
 		name: string;
 		src: string;
 		dst: string;
+		srcDstOp?: 'and' | 'or';
 		disposition: string;
 		search: string;
 	};
@@ -12,21 +13,22 @@
 	import Modal from './Modal.svelte';
 	import Select from './Select.svelte';
 	import { browser } from '$app/environment';
-	import { addToast } from './toast.svelte.ts';
+	import { addToast } from '../stores/toast.svelte.ts';
 	import ClearableInput from './ClearableInput.svelte';
-	import { t, getLanguagePreference, setLanguagePreference, type PreferenceLocale } from './i18n.svelte.ts';
+	import { t, getLanguagePreference, setLanguagePreference, type PreferenceLocale } from '../stores/i18n.svelte.ts';
 	import LicenseText from './LicenseText.svelte';
 	import logo from '$lib/assets/logo.svg';
 	import DateTimePicker from './DateTimePicker.svelte';
 	import { onMount, untrack } from 'svelte';
 
-	let { isOpen = $bindable(false), dateFormat = $bindable(), convertTimezone = $bindable(true), showTechDetails = $bindable(false), onsave, presetTemplate = null, startTab = 'general' } = $props<{
+	let { isOpen = $bindable(false), dateFormat = $bindable(), convertTimezone = $bindable(true), showTechDetails = $bindable(false), onsave, onclose, presetTemplate = null, startTab = 'general' } = $props<{
 		isOpen: boolean;
 		dateFormat: string;
 		convertTimezone: boolean;
 		showTechDetails: boolean;
-		onsave?: () => void;
-		presetTemplate?: { src: string; dst: string; disposition: string; search: string } | null;
+		onsave: () => void;
+		onclose?: () => void;
+		presetTemplate?: Partial<SearchPreset> | null;
 		startTab?: 'general' | 'presets' | 'dbStats' | 'about';
 	}>();
 
@@ -158,6 +160,7 @@
 		});
 	}
 
+	let wasOpen = false;
 	$effect(() => {
 		if (browser) {
 			localStorage.setItem('dateFormat', dateFormat);
@@ -168,6 +171,11 @@
 			localStorage.setItem('globalDateLimitEnabled', globalDateLimitEnabled ? 'true' : 'false');
 			localStorage.setItem('globalDateLimitDate', globalDateLimitDate);
 		}
+		
+		if (wasOpen && !isOpen) {
+			onsave();
+		}
+		wasOpen = isOpen;
 	});
 
 	async function loadDBStats(force = false) {
@@ -531,9 +539,15 @@
 					<div class="bg-slate-50 dark:bg-[#1f1f22] border border-slate-200 dark:border-[#27272a] rounded-xl p-4 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)]">
 						<h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-4 flex items-center gap-2">
 							{t('dbStats')}
+							{#if dbStatsLoading}
+								<svg class="animate-spin h-3.5 w-3.5 text-teal-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+									<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+									<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+								</svg>
+							{/if}
 						</h4>
 						
-						{#if dbStatsLoading}
+						{#if !dbStatsData && dbStatsLoading}
 							<div class="flex items-center justify-center h-24">
 								<div class="animate-spin rounded-full h-6 w-6 border-b-2 border-teal-500"></div>
 							</div>
@@ -561,7 +575,7 @@
 								</div>
 							</div>
 						{:else}
-							<div class="text-sm text-slate-500 text-center py-4">Failed to load statistics.</div>
+							<div class="text-sm text-slate-500 text-center py-4">{t('failedToLoadStats')}</div>
 						{/if}
 					</div>
 				</div>
@@ -591,7 +605,7 @@
 								
 								{#if globalDateLimitEnabled && globalDateLimitDate && dbStatsData?.filtered_records !== undefined}
 									<p class="text-xs text-slate-500 mt-2.5">
-										Будет отображаться записей: <span class="font-semibold text-slate-700 dark:text-slate-300">{new Intl.NumberFormat().format(dbStatsData.filtered_records)}</span>
+										{t('filteredRecordsWillShow')} <span class="font-semibold text-slate-700 dark:text-slate-300">{new Intl.NumberFormat().format(dbStatsData.filtered_records)}</span>
 									</p>
 								{/if}
 							</div>

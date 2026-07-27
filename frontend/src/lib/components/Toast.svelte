@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getToasts, removeToast } from './toast.svelte.js';
+	import { getToasts, removeToast } from '../stores/toast.svelte.js';
 	import { flip } from 'svelte/animate';
 	import { fade, fly } from 'svelte/transition';
 

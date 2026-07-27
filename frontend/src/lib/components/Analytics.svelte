@@ -1,11 +1,13 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
+	import { browser } from '$app/environment';
+	import { fade } from 'svelte/transition';
 	import Chart from 'chart.js/auto';
 	import zoomPlugin from 'chartjs-plugin-zoom';
-	import Select from '$lib/Select.svelte';
-	import ChartInfo from '$lib/ChartInfo.svelte';
-	import Tooltip from '$lib/Tooltip.svelte';
-	import { t } from '$lib/i18n.svelte.ts';
+	import Select from '$lib/components/Select.svelte';
+	import ChartInfo from '$lib/components/ChartInfo.svelte';
+	import Tooltip from '$lib/components/Tooltip.svelte';
+	import { t } from '$lib/stores/i18n.svelte';
 
 	Chart.register(zoomPlugin);
 
@@ -20,8 +22,25 @@
 	let topDestinations = $derived(statsResponse.top_destinations || []);
 	let disposition = $derived(statsResponse.disposition || {answered: 0, no_answer: 0, busy: 0, failed: 0});
 
+	let isZoomed = $state(false);
 	let grouping = $state('day');
-	let layoutMode = $state<'grid' | 'column'>('grid');
+	let layoutMode = $state<'grid' | 'column'>(browser ? (localStorage.getItem('analytics_layoutMode') as 'grid'|'column' || 'grid') : 'grid');
+
+	onMount(() => {
+		const savedGrouping = localStorage.getItem('analytics_grouping');
+		if (savedGrouping) grouping = savedGrouping;
+
+		const savedLayoutMode = localStorage.getItem('analytics_layoutMode');
+		if (savedLayoutMode === 'grid' || savedLayoutMode === 'column') layoutMode = savedLayoutMode;
+	});
+
+	$effect(() => {
+		localStorage.setItem('analytics_grouping', grouping);
+	});
+
+	$effect(() => {
+		localStorage.setItem('analytics_layoutMode', layoutMode);
+	});
 
 	let volumeChartCanvas: HTMLCanvasElement | undefined = $state();
 	let acdChartCanvas: HTMLCanvasElement | undefined = $state();
@@ -56,6 +75,7 @@
 		concurrentChart?.resetZoom();
 		sourcesChart?.resetZoom();
 		destinationsChart?.resetZoom();
+		isZoomed = false;
 	}
 
 	function updateCharts() {
@@ -70,8 +90,8 @@
 			maintainAspectRatio: false,
 			color: textColor,
 			scales: {
-				x: { grid: { color: gridColor }, ticks: { color: textColor, maxRotation: 90, autoSkip: true } },
-				y: { grid: { color: gridColor }, ticks: { color: textColor } }
+				x: { grid: { color: gridColor }, ticks: { color: textColor, maxRotation: 90, autoSkip: true }, offset: true },
+				y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor } }
 			},
 			plugins: {
 				legend: { 
@@ -86,11 +106,13 @@
 					zoom: {
 						wheel: { enabled: true },
 						pinch: { enabled: true },
-						mode: 'x'
+						mode: 'x' as const,
+						onZoomComplete: () => { isZoomed = true; }
 					},
 					pan: {
 						enabled: true,
-						mode: 'x'
+						mode: 'x' as const,
+						onPanComplete: () => { isZoomed = true; }
 					}
 				}
 			}
@@ -104,10 +126,10 @@
 				data: {
 					labels: stats.map((s: any) => s.group_label),
 					datasets: [
-						{ label: t('answered'), data: stats.map((s: any) => s.answered_calls), backgroundColor: '#10b981', stack: 'Stack 0' },
-						{ label: t('noAnswer'), data: stats.map((s: any) => s.no_answer_calls), backgroundColor: '#f59e0b', stack: 'Stack 0' },
-						{ label: t('busy'), data: stats.map((s: any) => s.busy_calls), backgroundColor: '#3b82f6', stack: 'Stack 0' },
-						{ label: t('failed'), data: stats.map((s: any) => s.failed_calls), backgroundColor: '#ef4444', stack: 'Stack 0' }
+						{ label: t('answered'), data: stats.map((s: any) => s.answered_calls), backgroundColor: '#10b981', stack: 'Stack 0', borderRadius: 4 },
+						{ label: t('noAnswer'), data: stats.map((s: any) => s.no_answer_calls), backgroundColor: '#f59e0b', stack: 'Stack 0', borderRadius: 4 },
+						{ label: t('busy'), data: stats.map((s: any) => s.busy_calls), backgroundColor: '#3b82f6', stack: 'Stack 0', borderRadius: 4 },
+						{ label: t('failed'), data: stats.map((s: any) => s.failed_calls), backgroundColor: '#ef4444', stack: 'Stack 0', borderRadius: 4 }
 					]
 				},
 				options: { ...commonOptions, plugins: { ...commonOptions.plugins, tooltip: { mode: 'index', intersect: false } } }
@@ -177,7 +199,8 @@
 						label: t('totalCalls'),
 						data: topSources.map((s: any) => s.count),
 						backgroundColor: '#0ea5e9',
-						borderRadius: 4
+						borderRadius: 4,
+						maxBarThickness: 40
 					}]
 				},
 				options: { ...commonOptions, plugins: { ...commonOptions.plugins, zoom: { zoom: { wheel: { enabled: false }, pinch: { enabled: false } }, pan: { enabled: false } } } }
@@ -195,7 +218,8 @@
 						label: t('totalCalls'),
 						data: topDestinations.map((s: any) => s.count),
 						backgroundColor: '#ec4899',
-						borderRadius: 4
+						borderRadius: 4,
+						maxBarThickness: 40
 					}]
 				},
 				options: { ...commonOptions, plugins: { ...commonOptions.plugins, zoom: { zoom: { wheel: { enabled: false }, pinch: { enabled: false } }, pan: { enabled: false } } } }
@@ -239,24 +263,29 @@
 	});
 </script>
 
-<div class="pb-4">
-	<div class="card p-5 overflow-visible mx-2 sm:mx-0">
-	<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-0 mb-6">
-		<div class="flex items-center gap-2">
-			<span class="text-xs text-slate-400 hidden sm:inline-block">{t('zoomHint')}</span>
-			<Tooltip text={t('resetZoomTooltip')} position="bottom">
-				<button class="btn-ghost flex items-center gap-1.5 px-3 py-1.5 text-xs hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors font-medium" onclick={resetAllZooms}>
-					<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
-					{t('resetZoomBtn')}
-				</button>
-			</Tooltip>
+<div class="card mx-2 sm:mx-0 mb-4 sm:mb-6 lg:mb-0 lg:flex-1 lg:flex lg:flex-col lg:min-h-0 relative" style="contain: content;">
+	<!-- Top Controls Header -->
+	<div class="p-4 sm:p-5 border-b border-slate-200 dark:border-[#27272a] shrink-0 bg-white/50 dark:bg-[#18181b]/50 backdrop-blur-sm z-10">
+		<div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 w-full">
+		<div class="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full lg:w-auto">
+			<span class="text-xs text-slate-400 leading-snug">{t('zoomHint')}</span>
+			{#if isZoomed}
+				<div transition:fade={{duration: 200}}>
+					<Tooltip text={t('resetZoomTooltip')} position="bottom">
+						<button class="btn-ghost flex items-center gap-1.5 px-3 py-1.5 text-xs hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors font-medium shrink-0" onclick={resetAllZooms}>
+							<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+							{t('resetZoomBtn')}
+						</button>
+					</Tooltip>
+				</div>
+			{/if}
 		</div>
 		
 		<!-- Right side: Controls -->
-		<div class="flex items-center gap-3">
-			<div class="flex items-center gap-2">
+		<div class="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full lg:w-auto">
+			<div class="flex items-center gap-2 max-w-full shrink-0 min-w-0">
 				<span class="text-xs font-medium text-slate-500 dark:text-slate-400 hidden sm:inline-block">{t('groupingLabel')}</span>
-				<div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 overflow-x-auto">
+				<div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 overflow-x-auto shrink-0 max-w-full">
 					{#each ['hour', 'day', 'week', 'month', 'year'] as opt}
 						<button 
 							class={`px-3 py-1.5 text-xs rounded-lg transition-colors font-medium whitespace-nowrap ${grouping === opt ? 'bg-white dark:bg-slate-600 shadow-sm text-teal-600 dark:text-teal-400' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
@@ -267,7 +296,7 @@
 					{/each}
 				</div>
 			</div>
-			<div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+			<div class="hidden lg:flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 shrink-0">
 				<button 
 					class={`p-1.5 rounded-lg transition-colors ${layoutMode === 'grid' ? 'bg-white dark:bg-slate-600 shadow-sm text-teal-600 dark:text-teal-400' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
 					onclick={() => layoutMode = 'grid'}
@@ -284,11 +313,31 @@
 				</button>
 			</div>
 		</div>
+		</div>
 	</div>
 
-	{#if error}
+	<!-- Scrollable Content Area -->
+	<div class="flex-1 overflow-y-auto table-container bg-slate-50/30 dark:bg-transparent">
+		<div class="p-4 sm:p-6">
+			{#if error}
 		<div class="text-red-600 dark:text-red-400 text-sm p-4 bg-red-50 dark:bg-[#2e1919] rounded-lg border border-red-200 dark:border-red-800/50">{error}</div>
-	{:else if stats.length === 0 && !loading}
+	{:else if loading}
+		<div class="flex flex-col gap-8">
+			<!-- Top row Skeleton -->
+			<div class={`grid grid-cols-1 ${layoutMode === 'grid' ? 'lg:grid-cols-3' : ''} gap-6`}>
+				<div class={`${layoutMode === 'grid' ? 'h-80 lg:col-span-2' : 'h-[500px]'} border border-slate-200 dark:border-[#27272a] rounded-lg bg-slate-100 dark:bg-[#18181b] shadow-sm animate-pulse`}></div>
+				<div class={`${layoutMode === 'grid' ? 'h-80' : 'h-[400px]'} border border-slate-200 dark:border-[#27272a] rounded-lg bg-slate-100 dark:bg-[#18181b] shadow-sm animate-pulse`}></div>
+			</div>
+			
+			<!-- Bottom rows Skeleton -->
+			<div class={`grid grid-cols-1 ${layoutMode === 'grid' ? 'lg:grid-cols-2' : ''} gap-6`}>
+				<div class={`${layoutMode === 'grid' ? 'h-80' : 'h-[500px]'} border border-slate-200 dark:border-[#27272a] rounded-lg bg-slate-100 dark:bg-[#18181b] shadow-sm animate-pulse`}></div>
+				<div class={`${layoutMode === 'grid' ? 'h-80' : 'h-[500px]'} border border-slate-200 dark:border-[#27272a] rounded-lg bg-slate-100 dark:bg-[#18181b] shadow-sm animate-pulse`}></div>
+				<div class={`${layoutMode === 'grid' ? 'h-80' : 'h-[500px]'} border border-slate-200 dark:border-[#27272a] rounded-lg bg-slate-100 dark:bg-[#18181b] shadow-sm animate-pulse`}></div>
+				<div class={`${layoutMode === 'grid' ? 'h-80' : 'h-[500px]'} border border-slate-200 dark:border-[#27272a] rounded-lg bg-slate-100 dark:bg-[#18181b] shadow-sm animate-pulse`}></div>
+			</div>
+		</div>
+	{:else if stats.length === 0}
 		<div class="text-slate-500 dark:text-slate-400 text-center py-12">{t('noDataAvailable')}</div>
 	{:else if stats.length > 0}
 		<div class="flex flex-col gap-8">
@@ -346,15 +395,7 @@
 				</div>
 			</div>
 		</div>
-	{/if}
-	</div>
-
-	<!-- Global Loading Overlay for Analytics -->
-	{#if loading}
-		<div class="fixed inset-0 z-[200] flex items-center justify-center bg-slate-50/50 dark:bg-[#09090b]/50 backdrop-blur-[2px]">
-			<div class="bg-white dark:bg-[#18181b] p-4 rounded-2xl shadow-xl border border-slate-200 dark:border-[#27272a] flex items-center justify-center">
-				<div class="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600 dark:border-teal-500"></div>
-			</div>
+		{/if}
 		</div>
-	{/if}
+	</div>
 </div>

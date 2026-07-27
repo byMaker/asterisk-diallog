@@ -4,7 +4,7 @@
 	import 'flatpickr/dist/flatpickr.min.css';
 	import { Russian } from 'flatpickr/dist/l10n/ru.js';
 	import type { Instance } from 'flatpickr/dist/types/instance';
-	import { getLanguagePreference } from '$lib/i18n.svelte.ts';
+	import { getLanguagePreference } from '$lib/stores/i18n.svelte';
 
 	let { value = $bindable(''), placeholder = '', class: className = '', dateFormat = 'YYYY-MM-DD', disabled = false } = $props<{
 		value?: string;

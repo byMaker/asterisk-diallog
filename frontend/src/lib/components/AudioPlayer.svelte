@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { addToast } from '$lib/toast.svelte.js';
-	import { t } from '$lib/i18n.svelte.ts';
+	import { addToast } from '$lib/stores/toast.svelte.js';
+	import { t } from '$lib/stores/i18n.svelte';
 
 	let { src = '', autoPlay = false, playing = $bindable(false) } = $props<{ src: string, autoPlay?: boolean, playing?: boolean }>();
 
