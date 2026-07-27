@@ -1,9 +1,13 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import Chart from 'chart.js/auto';
+	import zoomPlugin from 'chartjs-plugin-zoom';
 	import Select from '$lib/Select.svelte';
 	import ChartInfo from '$lib/ChartInfo.svelte';
+	import Tooltip from '$lib/Tooltip.svelte';
 	import { t } from '$lib/i18n.svelte.ts';
+
+	Chart.register(zoomPlugin);
 
 	let { params, refreshCounter = 0 } = $props<{ params: string, refreshCounter?: number }>();
 
@@ -37,13 +41,21 @@
 		try {
 			loading = true;
 			const res = await fetch(`/api/reports/stats?${params}&grouping=${grouping}`);
-			if (!res.ok) throw new Error('Failed to load stats');
+			if (!res.ok) throw new Error(t('errorLoadingData') + res.statusText);
 			statsResponse = await res.json();
 		} catch (err: any) {
 			error = err.message;
 		} finally {
 			loading = false;
 		}
+	}
+
+	function resetAllZooms() {
+		volumeChart?.resetZoom();
+		acdChart?.resetZoom();
+		concurrentChart?.resetZoom();
+		sourcesChart?.resetZoom();
+		destinationsChart?.resetZoom();
 	}
 
 	function updateCharts() {
@@ -69,6 +81,17 @@
 						borderRadius: 4,
 						boxWidth: 16
 					} 
+				},
+				zoom: {
+					zoom: {
+						wheel: { enabled: true },
+						pinch: { enabled: true },
+						mode: 'x'
+					},
+					pan: {
+						enabled: true,
+						mode: 'x'
+					}
 				}
 			}
 		};
@@ -157,7 +180,7 @@
 						borderRadius: 4
 					}]
 				},
-				options: commonOptions
+				options: { ...commonOptions, plugins: { ...commonOptions.plugins, zoom: { zoom: { wheel: { enabled: false }, pinch: { enabled: false } }, pan: { enabled: false } } } }
 			});
 		}
 
@@ -175,7 +198,7 @@
 						borderRadius: 4
 					}]
 				},
-				options: commonOptions
+				options: { ...commonOptions, plugins: { ...commonOptions.plugins, zoom: { zoom: { wheel: { enabled: false }, pinch: { enabled: false } }, pan: { enabled: false } } } }
 			});
 		}
 
@@ -218,8 +241,32 @@
 
 <div class="pb-4">
 	<div class="card p-5 overflow-visible mx-2 sm:mx-0">
-	<div class="flex flex-col sm:flex-row justify-end items-start sm:items-center gap-4 sm:gap-0 mb-6">
+	<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-0 mb-6">
+		<div class="flex items-center gap-2">
+			<span class="text-xs text-slate-400 hidden sm:inline-block">{t('zoomHint')}</span>
+			<Tooltip text={t('resetZoomTooltip')} position="bottom">
+				<button class="btn-ghost flex items-center gap-1.5 px-3 py-1.5 text-xs hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors font-medium" onclick={resetAllZooms}>
+					<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+					{t('resetZoomBtn')}
+				</button>
+			</Tooltip>
+		</div>
+		
+		<!-- Right side: Controls -->
 		<div class="flex items-center gap-3">
+			<div class="flex items-center gap-2">
+				<span class="text-xs font-medium text-slate-500 dark:text-slate-400 hidden sm:inline-block">{t('groupingLabel')}</span>
+				<div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 overflow-x-auto">
+					{#each ['hour', 'day', 'week', 'month', 'year'] as opt}
+						<button 
+							class={`px-3 py-1.5 text-xs rounded-lg transition-colors font-medium whitespace-nowrap ${grouping === opt ? 'bg-white dark:bg-slate-600 shadow-sm text-teal-600 dark:text-teal-400' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+							onclick={() => grouping = opt}
+						>
+							{opt === 'hour' ? t('groupByHour') : opt === 'day' ? t('groupByDay') : opt === 'week' ? t('groupByWeek') : opt === 'month' ? t('groupByMonth') : t('groupByYear')}
+						</button>
+					{/each}
+				</div>
+			</div>
 			<div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
 				<button 
 					class={`p-1.5 rounded-lg transition-colors ${layoutMode === 'grid' ? 'bg-white dark:bg-slate-600 shadow-sm text-teal-600 dark:text-teal-400' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
@@ -235,15 +282,6 @@
 				>
 					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
 				</button>
-			</div>
-			<div class="form-group mb-0 w-[200px] relative">
-				<Select 
-					bind:value={grouping}
-					options={[
-						{ value: 'day', label: t('groupByDay') },
-						{ value: 'hour', label: t('groupByHour') }
-					]}
-				/>
 			</div>
 		</div>
 	</div>
@@ -261,7 +299,7 @@
 						<h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">{t('callVolumeAndSuccess')}</h3>
 						<ChartInfo title={t('callVolumeAndSuccess')} description={t('infoVolume')} />
 					</div>
-					<div class="h-[calc(100%-2rem)]"><canvas bind:this={volumeChartCanvas}></canvas></div>
+					<div class="h-[calc(100%-2rem)]"><canvas class="cursor-grab active:cursor-grabbing" bind:this={volumeChartCanvas}></canvas></div>
 				</div>
 				<div class={`${layoutMode === 'grid' ? 'h-80' : 'h-[500px]'} border border-slate-200 dark:border-[#374151] rounded-lg p-4 bg-white dark:bg-[#18181b] shadow-sm`}>
 					<div class="flex items-center gap-2 mb-2">
@@ -279,14 +317,14 @@
 						<h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">{t('averageCallDuration')}</h3>
 						<ChartInfo title={t('averageCallDuration')} description={t('infoAcd')} />
 					</div>
-					<div class="h-[calc(100%-2rem)]"><canvas bind:this={acdChartCanvas}></canvas></div>
+					<div class="h-[calc(100%-2rem)]"><canvas class="cursor-grab active:cursor-grabbing" bind:this={acdChartCanvas}></canvas></div>
 				</div>
 				<div class={`${layoutMode === 'grid' ? 'h-72' : 'h-[400px]'} border border-slate-200 dark:border-[#374151] rounded-lg p-4 bg-white dark:bg-[#18181b] shadow-sm`}>
 					<div class="flex items-center gap-2 mb-2">
 						<h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">{t('peakConcurrentCalls')}</h3>
 						<ChartInfo title={t('peakConcurrentCalls')} description={t('infoConcurrent')} />
 					</div>
-					<div class="h-[calc(100%-2rem)]"><canvas bind:this={concurrentChartCanvas}></canvas></div>
+					<div class="h-[calc(100%-2rem)]"><canvas class="cursor-grab active:cursor-grabbing" bind:this={concurrentChartCanvas}></canvas></div>
 				</div>
 			</div>
 
@@ -301,8 +339,8 @@
 				</div>
 				<div class={`${layoutMode === 'grid' ? 'h-[400px]' : 'h-[500px]'} border border-slate-200 dark:border-[#374151] rounded-lg p-4 bg-white dark:bg-[#18181b] shadow-sm`}>
 					<div class="flex items-center gap-2 mb-2">
-						<h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Top 10 Most Dialed (Destinations)</h3>
-						<ChartInfo title="Top Most Dialed" description="Identifies the most frequently dialed destinations. This could be popular external numbers or highly active inbound queues." />
+						<h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">{t('topMostDialed')}</h3>
+						<ChartInfo title={t('topMostDialed')} description={t('infoDest')} />
 					</div>
 					<div class="h-[calc(100%-2rem)]"><canvas bind:this={destinationsChartCanvas}></canvas></div>
 				</div>

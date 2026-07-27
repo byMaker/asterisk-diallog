@@ -75,8 +75,15 @@ export const dictionaries = {
 
 		// Analytics
 		analyticsDashboard: 'Analytics Dashboard',
-		groupByDay: 'Group by Day',
-		groupByHour: 'Group by Hour',
+		zoomHint: '💡 Use mouse to zoom and pan charts',
+		resetZoomBtn: 'Reset Zoom',
+		resetZoomTooltip: 'Reset charts to original scale',
+		groupingLabel: 'Group by:',
+		groupByDay: 'Day',
+		groupByHour: 'Hour',
+		groupByWeek: 'Week',
+		groupByMonth: 'Month',
+		groupByYear: 'Year',
 		callVolumeAndSuccess: 'Call Volume & Success',
 		overallDispositions: 'Overall Dispositions',
 		averageCallDuration: 'Average Call Duration (ACD)',
@@ -297,8 +304,15 @@ export const dictionaries = {
 		
 		// Analytics
 		analyticsDashboard: 'Дашборд Аналитики',
-		groupByDay: 'Группировка по дням',
-		groupByHour: 'Группировка по часам',
+		zoomHint: '💡 Используйте мышь для зума и скролла графиков',
+		resetZoomBtn: 'Сбросить масштаб',
+		resetZoomTooltip: 'Вернуть графики к исходному размеру',
+		groupingLabel: 'Группировка:',
+		groupByDay: 'По дням',
+		groupByHour: 'По часам',
+		groupByWeek: 'По неделям',
+		groupByMonth: 'По месяцам',
+		groupByYear: 'По годам',
 		callVolumeAndSuccess: 'Объем звонков и успешность',
 		overallDispositions: 'Общая статистика статусов',
 		averageCallDuration: 'Средняя длительность (ACD)',
@@ -325,12 +339,21 @@ export const dictionaries = {
 		timeSec: 'с',
 
 		// Table Columns
+		colDate: 'Дата',
+		colStatus: 'Статус',
+		colSource: 'Источник',
+		colDest: 'Назначение',
 		colContext: 'Контекст',
 		colWait: 'Ожидание',
+		colDuration: 'Длительность',
 		colApp: 'Приложение',
 		colInChannel: 'Вх. Канал',
 		colOutChannel: 'Исх. Канал',
 		colDetails: 'Детали',
+		colIp: 'IP',
+		colAudio: 'Аудио',
+		colNotes: 'Заметки',
+		colDelete: 'Удалить',
 
 		// Technical Details
 		techStart: 'Начало',

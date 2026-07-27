@@ -260,8 +260,27 @@ func GetCalls(c *gin.Context) {
 
 	for i := range calls {
 		if calls[i].Filename != "" && calls[i].Filename != "none" {
+			// Strip any existing audio extension from the filename just in case it mismatches
+			baseFilename := strings.TrimSuffix(calls[i].Filename, ".wav")
+			baseFilename = strings.TrimSuffix(baseFilename, ".mp3")
+			
 			filePath := filepath.Join(monitorDir, calls[i].Filename)
 			info, err := os.Stat(filePath)
+			
+			// If not found with exact db name, try guessing the correct extension
+			if os.IsNotExist(err) {
+				basePath := filepath.Join(monitorDir, baseFilename)
+				if infoWav, errWav := os.Stat(basePath + ".wav"); errWav == nil {
+					calls[i].Filename = baseFilename + ".wav"
+					info = infoWav
+					err = nil
+				} else if infoMp3, errMp3 := os.Stat(basePath + ".mp3"); errMp3 == nil {
+					calls[i].Filename = baseFilename + ".mp3"
+					info = infoMp3
+					err = nil
+				}
+			}
+
 			if os.IsNotExist(err) || (err == nil && info.Size() < minSize) {
 				calls[i].Filename = ""
 			}
@@ -308,9 +327,28 @@ func ServeAudio(c *gin.Context) {
 		monitorDir = "/var/spool/asterisk/monitor"
 	}
 
+	// Strip any existing extension to handle mismatches
+	baseFilename := strings.TrimSuffix(filename, ".wav")
+	baseFilename = strings.TrimSuffix(baseFilename, ".mp3")
+	
 	filePath := filepath.Join(monitorDir, filename)
 
 	info, err := os.Stat(filePath)
+	if os.IsNotExist(err) {
+		basePath := filepath.Join(monitorDir, baseFilename)
+		if infoWav, errWav := os.Stat(basePath + ".wav"); errWav == nil {
+			filePath = basePath + ".wav"
+			filename = baseFilename + ".wav"
+			info = infoWav
+			err = nil
+		} else if infoMp3, errMp3 := os.Stat(basePath + ".mp3"); errMp3 == nil {
+			filePath = basePath + ".mp3"
+			filename = baseFilename + ".mp3"
+			info = infoMp3
+			err = nil
+		}
+	}
+
 	if os.IsNotExist(err) {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Audio file not found on server"})
 		return

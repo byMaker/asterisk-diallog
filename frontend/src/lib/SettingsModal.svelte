@@ -167,7 +167,6 @@
 			localStorage.setItem('searchPresets', JSON.stringify(localPresets));
 			localStorage.setItem('globalDateLimitEnabled', globalDateLimitEnabled ? 'true' : 'false');
 			localStorage.setItem('globalDateLimitDate', globalDateLimitDate);
-			if (onsave) onsave();
 		}
 	});
 
@@ -586,6 +585,7 @@
 							</div>
 							
 							<div class="pt-1">
+								<!-- svelte-ignore a11y_label_has_associated_control -->
 								<label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">{t('fromDate')}</label>
 								<DateTimePicker class="form-input text-slate-500 w-full pl-3 pr-10" bind:value={globalDateLimitDate} placeholder={t('fromDate')} {dateFormat} disabled={!globalDateLimitEnabled} />
 								
@@ -644,7 +644,7 @@
 		<div class="relative w-full max-w-3xl bg-white dark:bg-[#1f2937] border border-slate-200 dark:border-[#374151] rounded-xl shadow-2xl flex flex-col max-h-[85vh]">
 			<div class="flex justify-between items-center p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-[#18202f] rounded-t-xl shrink-0">
 				<h3 class="text-base font-semibold text-slate-900 dark:text-slate-100">{t('licenseTitle')}</h3>
-				<button type="button" onclick={() => isLicenseModalOpen = false} class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg transition-colors hover:bg-slate-200 dark:hover:bg-slate-700">
+				<button type="button" aria-label="Close" onclick={() => isLicenseModalOpen = false} class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg transition-colors hover:bg-slate-200 dark:hover:bg-slate-700">
 					<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
 				</button>
 			</div>

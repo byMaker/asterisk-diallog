@@ -1,31 +1,34 @@
 <script lang="ts">
-	import '../app.css';
-	import favicon from '$lib/assets/favicon.svg';
-	import Toast from '$lib/Toast.svelte';
-	import { onMount } from 'svelte';
-	import { initI18n } from '$lib/i18n.svelte.ts';
+	import "../app.css";
+	import favicon from "$lib/assets/favicon.svg";
+	import Toast from "$lib/Toast.svelte";
+	import { onMount } from "svelte";
+	import { initI18n } from "$lib/i18n.svelte.ts";
 
 	let { children } = $props();
 
 	onMount(() => {
 		initI18n();
 
-		const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+		const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
 		const handleChange = (e: MediaQueryListEvent) => {
-			if (!('theme' in localStorage)) {
+			if (!("theme" in localStorage)) {
 				if (e.matches) {
-					document.documentElement.classList.add('dark');
+					document.documentElement.classList.add("dark");
 				} else {
-					document.documentElement.classList.remove('dark');
+					document.documentElement.classList.remove("dark");
 				}
 			}
 		};
-		mediaQuery.addEventListener('change', handleChange);
-		return () => mediaQuery.removeEventListener('change', handleChange);
+		mediaQuery.addEventListener("change", handleChange);
+		return () => mediaQuery.removeEventListener("change", handleChange);
 	});
 </script>
 
-<svelte:head><link rel="icon" href={favicon} /></svelte:head>
+<svelte:head>
+	<title>Asterisk DialLog</title>
+	<link rel="icon" href={favicon} />
+</svelte:head>
 <div class="page-wrapper">
 	{@render children()}
 </div>

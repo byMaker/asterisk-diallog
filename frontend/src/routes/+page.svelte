@@ -27,8 +27,23 @@
 	let sortBy = $state('calldate');
 	let sortDir = $state<'asc'|'desc'>('desc');
 	
-	let page = $state(1);
+	let currentPage = $state(browser ? parseInt(localStorage.getItem('currentPage') || '1', 10) : 1);
 	let itemsPerPage = $state(browser ? parseInt(localStorage.getItem('itemsPerPage') || '100', 10) : 100);
+	
+	function prevPage() {
+		if (currentPage > 1) {
+			currentPage -= 1;
+			loadCalls();
+		}
+	}
+
+	function nextPage() {
+		if (currentPage * itemsPerPage < totalCalls) {
+			currentPage += 1;
+			loadCalls();
+		}
+	}
+
 	let refreshCounter = $state(0);
 	let totalCalls = $state(0);
 	let callSummary = $state<{
@@ -123,7 +138,8 @@
 		filterSearch = p.search;
 		activePresetId = p.id;
 		isPresetDropdownOpen = false;
-		page = 1;
+		
+		currentPage = 1;
 		loadCalls();
 	}
 
@@ -217,6 +233,7 @@
 			localStorage.setItem('convertTimezone', convertTimezone ? 'true' : 'false');
 			localStorage.setItem('showTechDetails', showTechDetails ? 'true' : 'false');
 			localStorage.setItem('itemsPerPage', itemsPerPage.toString());
+			localStorage.setItem('currentPage', currentPage.toString());
 		}
 	});
 
@@ -240,7 +257,7 @@
 		}
 		
 		params.append('limit', itemsPerPage.toString());
-		params.append('page', page.toString());
+		params.append('page', currentPage.toString());
 		params.append('sort_by', sortBy);
 		params.append('sort_dir', sortDir);
 		return params.toString();
@@ -253,7 +270,8 @@
 			sortBy = column;
 			sortDir = 'desc';
 		}
-		page = 1;
+		
+		currentPage = 1;
 		loadCalls();
 	}
 
@@ -469,8 +487,8 @@
 		<header class="flex flex-row flex-wrap items-center justify-between gap-2 sm:gap-4 relative px-2 sm:px-0 z-[100] w-full">
 			<div class="flex flex-row flex-wrap items-center gap-2 sm:gap-4">
 				<button class="shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded-lg transition-transform active:scale-95" onclick={toggleTheme} aria-label="Toggle dark mode" type="button">
-					<img src={logo} alt="Asterisk Diallog" class="hidden sm:block h-7 w-auto cursor-pointer" />
-					<img src={favicon} alt="Asterisk Diallog" class="sm:hidden h-7 w-auto cursor-pointer" />
+					<img src={logo} alt="Asterisk DialLog" class="hidden sm:block h-7 w-auto cursor-pointer" />
+					<img src={favicon} alt="Asterisk DialLog" class="sm:hidden h-7 w-auto cursor-pointer" />
 				</button>
 				
 				<!-- Tabs Navigation -->
@@ -491,7 +509,7 @@
 				</Tooltip>
 				
 				<Tooltip text={t('refreshData')} position="bottom">
-					<button class="btn-ghost w-8 sm:w-9 h-8 sm:h-9 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors p-0" onclick={() => { page = 1; loadCalls(); refreshCounter++; }} aria-label="Refresh Data">
+					<button class="btn-ghost w-8 sm:w-9 h-8 sm:h-9 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors p-0" onclick={() => {  currentPage = 1; loadCalls(); refreshCounter++; }} aria-label="Refresh Data">
 						<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
 					</button>
 				</Tooltip>
@@ -509,7 +527,7 @@
 		{/if}
 
 		<!-- Filters -->
-		<form class="flex flex-col gap-3 px-2 sm:px-0" onsubmit={(e) => { e.preventDefault(); page = 1; loadCalls(); }}>
+		<form class="flex flex-col gap-3 px-2 sm:px-0" onsubmit={(e) => { e.preventDefault();  currentPage = 1; loadCalls(); }}>
 			<div class="grid grid-cols-2 md:grid-cols-4 2xl:grid-cols-7 gap-3 items-end overflow-visible">
 				<div class="form-group col-span-2 flex items-center gap-1.5">
 					<div class="relative flex-1 min-w-0">
@@ -649,7 +667,7 @@
 									{:else}
 										<button type="button" class="w-full text-left px-3 py-2 text-sm rounded-lg text-teal-600 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-500/10 font-medium transition-colors flex items-center gap-2" onclick={openCreatePreset}>
 											<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-											{t('createAction')}
+											{t('createPreset')}
 										</button>
 									{/if}
 								</div>
@@ -659,15 +677,16 @@
 
 					<Tooltip text={t('reset')} position="bottom">
 						<button type="button" class="btn-ghost w-8 h-8 !p-0 flex items-center justify-center shrink-0 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors" aria-label="Clear Filters" onclick={() => {
-							page = 1;
+							currentPage = 1;
 							filterSrc = '';
 							filterDst = '';
 							filterSrcDstOp = 'and';
-							filterSearch = '';
 							filterStatus = '';
 							filterDateFrom = '';
 							filterDateTo = '';
+							filterSearch = '';
 							activePresetId = null;
+							currentPage = 1;
 							loadCalls();
 						}}>
 							<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -683,8 +702,8 @@
 
 		{#if activeTab === 'records'}
 			<!-- Table View -->
-			<div class="card mx-2 sm:mx-0 lg:flex-1 lg:flex lg:flex-col lg:min-h-0" style="contain: content;">
-				<div class="table-container lg:flex-1 lg:overflow-y-auto">
+			<div class="card mx-2 sm:mx-0 lg:flex-1 lg:grid lg:grid-rows-[1fr_auto] lg:min-h-0" style="contain: content;">
+				<div class="table-container lg:min-h-0 lg:overflow-y-auto">
 					<table class="table-base">
 						{#snippet sortIcon(column: string)}
 							{#if sortBy !== column}
@@ -923,7 +942,7 @@
 										</div>
 										<div class="h-5 flex items-end mt-0.5 gap-1.5">
 											<span class="text-sm font-semibold text-slate-800 dark:text-slate-200 leading-none">{formatTime(acdSeconds)}</span>
-											<span class="text-sm text-slate-400 font-medium leading-none" title={t('totalTalkTimeTooltip')}>/ {formatTime(callSummary.total_talk_time)}</span>
+											<span class="text-sm font-semibold text-slate-800 dark:text-slate-200 leading-none" title={t('totalTalkTimeTooltip')}>/ {formatTime(callSummary.total_talk_time)}</span>
 										</div>
 									</div>
 								</div>
@@ -950,7 +969,8 @@
 													onclick={() => { 
 														itemsPerPage = size; 
 														isPaginationDropdownOpen = false;
-														page = 1; 
+														
+														currentPage = 1; 
 														localStorage.setItem('itemsPerPage', itemsPerPage.toString()); 
 														loadCalls(); 
 													}}
@@ -965,21 +985,23 @@
 						</div>
 						
 						<div class="text-sm text-slate-600 dark:text-slate-400 font-medium">
-							{t('showing')} {(page - 1) * itemsPerPage + 1}-{Math.min(page * itemsPerPage, totalCalls)} {t('of')} {totalCalls}
+							{t('showing')} {(currentPage - 1) * itemsPerPage + 1}-{Math.min(currentPage * itemsPerPage, totalCalls)} {t('of')} {totalCalls}
 						</div>
 						
 						<div class="flex gap-1.5">
 							<button 
+								type="button"
 								class="btn-secondary w-8 h-8 !p-0 flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed bg-white dark:bg-[#18181b] border-slate-200 dark:border-[#27272a] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50" 
-								disabled={page === 1}
-								onclick={() => { if (page > 1) { page--; loadCalls(); } }}
+								disabled={currentPage === 1}
+								onclick={prevPage}
 								aria-label="Previous Page">
 								<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
 							</button>
 							<button 
+								type="button"
 								class="btn-secondary w-8 h-8 !p-0 flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed bg-white dark:bg-[#18181b] border-slate-200 dark:border-[#27272a] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50" 
-								disabled={page * itemsPerPage >= totalCalls}
-								onclick={() => { if (page * itemsPerPage < totalCalls) { page++; loadCalls(); } }}
+								disabled={currentPage * itemsPerPage >= totalCalls}
+								onclick={nextPage}
 								aria-label="Next Page">
 								<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
 							</button>
@@ -1043,7 +1065,8 @@
 		bind:dateFormat 
 		bind:convertTimezone
 		bind:showTechDetails
-		onsave={() => { page = 1; loadPresets(); loadCalls(); }} 
+		onclose={() => isSettingsModalOpen = false} 
+		onsave={() => {  currentPage = 1; loadPresets(); loadCalls(); }} 
 		presetTemplate={newPresetTemplate}
 		startTab={settingsStartTab}
 	/>

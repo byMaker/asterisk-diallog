@@ -70,6 +70,13 @@ func GetStats(c *gin.Context) {
 		var groupKey string
 		if grouping == "hour" {
 			groupKey = call.Calldate.Format("2006-01-02 15:00")
+		} else if grouping == "week" {
+			year, week := call.Calldate.ISOWeek()
+			groupKey = fmt.Sprintf("%04d-W%02d", year, week)
+		} else if grouping == "month" {
+			groupKey = call.Calldate.Format("2006-01")
+		} else if grouping == "year" {
+			groupKey = call.Calldate.Format("2006")
 		} else {
 			groupKey = call.Calldate.Format("2006-01-02")
 		}
@@ -110,6 +117,13 @@ func GetStats(c *gin.Context) {
 		var groupKey string
 		if grouping == "hour" {
 			groupKey = call.Calldate.Format("2006-01-02 15:00")
+		} else if grouping == "week" {
+			year, week := call.Calldate.ISOWeek()
+			groupKey = fmt.Sprintf("%04d-W%02d", year, week)
+		} else if grouping == "month" {
+			groupKey = call.Calldate.Format("2006-01")
+		} else if grouping == "year" {
+			groupKey = call.Calldate.Format("2006")
 		} else {
 			groupKey = call.Calldate.Format("2006-01-02")
 		}
