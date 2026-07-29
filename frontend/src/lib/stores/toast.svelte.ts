@@ -12,7 +12,7 @@ export function addToast(message: string, type: 'success' | 'error' | 'info' = '
 	toasts.push({ id, type, message });
 	setTimeout(() => {
 		toasts = toasts.filter(t => t.id !== id);
-	}, 3000);
+	}, 5000);
 }
 
 export function getToasts() {

@@ -30,9 +30,11 @@ type CDR struct {
 	Userfield   string    `json:"userfield" gorm:"column:userfield;type:varchar(255)"`
 	Did         string    `json:"did" gorm:"column:did;type:varchar(50)"`
 	Linkedid    string    `json:"linkedid" gorm:"column:linkedid;type:varchar(32)"`
-	Sequence    int       `json:"sequence" gorm:"column:sequence;type:int(11)"`
-	Filename    string    `json:"filename" gorm:"column:filename;type:varchar(255)"`
-	Comment     string    `json:"comment" gorm:"column:comment;type:text"`
+	Sequence       int       `json:"sequence" gorm:"column:sequence;type:int(11)"`
+	Filename       string    `json:"filename" gorm:"column:filename;type:varchar(255)"`
+	Comment        string    `json:"comment" gorm:"column:comment;type:text"`
+	HiddenFilename string    `json:"hidden_filename,omitempty" gorm:"-"`
+	MinSizeLimit   int64     `json:"min_size_limit,omitempty" gorm:"-"`
 }
 
 func (CDR) TableName() string {

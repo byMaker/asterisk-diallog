@@ -2,6 +2,7 @@ package routes
 
 import (
 	"diallog-backend/models"
+	"diallog-backend/services"
 	"encoding/csv"
 	"fmt"
 	"net/http"
@@ -48,7 +49,18 @@ type Event struct {
 }
 
 func GetStats(c *gin.Context) {
-	query := buildFilterQuery(c)
+	params := services.CallFilterParams{
+		Src:            c.Query("src"),
+		Dst:            c.Query("dst"),
+		SrcDstOp:       c.Query("src_dst_op"),
+		Disposition:    c.Query("disposition"),
+		Search:         c.Query("search"),
+		DateFrom:       c.Query("date_from"),
+		DateTo:         c.Query("date_to"),
+		HideDuplicates: c.Query("hide_duplicates") == "true",
+		GlobalDateFrom: c.Query("global_date_from"),
+	}
+	query := services.BuildFilterQuery(params)
 	grouping := c.Query("grouping")
 	if grouping == "" {
 		grouping = "day"
@@ -192,7 +204,18 @@ func GetStats(c *gin.Context) {
 }
 
 func ExportCSV(c *gin.Context) {
-	query := buildFilterQuery(c)
+	params := services.CallFilterParams{
+		Src:            c.Query("src"),
+		Dst:            c.Query("dst"),
+		SrcDstOp:       c.Query("src_dst_op"),
+		Disposition:    c.Query("disposition"),
+		Search:         c.Query("search"),
+		DateFrom:       c.Query("date_from"),
+		DateTo:         c.Query("date_to"),
+		HideDuplicates: c.Query("hide_duplicates") == "true",
+		GlobalDateFrom: c.Query("global_date_from"),
+	}
+	query := services.BuildFilterQuery(params)
 
 	var calls []models.CDR
 

@@ -11,6 +11,7 @@ services:
       - "${DB_PORT:-3306}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+      - ./mock/data_mocked.sql:/docker-entrypoint-initdb.d/init.sql:ro
     networks:
       - diallog-net
 
@@ -21,12 +22,12 @@ services:
     env_file: .env
     volumes:
       - ./backend:/app
-      - ${MONITOR_DIR:-/tmp/monitor}:${MONITOR_DIR:-/tmp/monitor}:ro
+      - ./mock:${MONITOR_DIR:-/var/spool/asterisk/monitor}:ro
     environment:
       - CGO_ENABLED=0
     command: sh -c "go install github.com/air-verse/air@latest && air -c .air.toml"
     ports:
-      - "${HOST_APP_PORT:-8080}:8080"
+      - "${HOST_APP_PORT:-8080}:${HOST_APP_PORT:-8080}"
     depends_on:
       - mysql
     networks:

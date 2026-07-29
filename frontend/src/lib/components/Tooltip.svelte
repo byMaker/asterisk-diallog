@@ -5,12 +5,16 @@
 		text, 
 		children, 
 		position = 'bottom',
-		align = 'center'
+		align = 'center',
+		wrapperClass = '',
+		wrapperStyle = ''
 	} = $props<{
 		text: string;
 		children: any;
 		position?: 'top' | 'bottom' | 'left' | 'right';
 		align?: 'left' | 'center' | 'right';
+		wrapperClass?: string;
+		wrapperStyle?: string;
 	}>();
 
 	let show = $state(false);
@@ -47,7 +51,8 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div 
-	class="relative inline-flex" 
+	class={`relative inline-flex ${wrapperClass || ''}`} 
+	style={wrapperStyle}
 	bind:this={tooltipRef}
 	onmouseenter={handleMouseEnter} 
 	onmouseleave={handleMouseLeave}

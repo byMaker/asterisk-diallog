@@ -12,6 +12,7 @@
 <script lang="ts">
 	import Modal from './Modal.svelte';
 	import Select from './Select.svelte';
+	import Tooltip from './Tooltip.svelte';
 	import { browser } from '$app/environment';
 	import { addToast } from '../stores/toast.svelte.ts';
 	import ClearableInput from './ClearableInput.svelte';
@@ -60,6 +61,7 @@
 	let newPresetDst = $state('');
 	let newPresetDisp = $state('');
 	let newPresetSearch = $state('');
+	let newPresetSrcDstOp = $state<'and'|'or'>('and');
 
 	let presetError = $derived.by(() => {
 		if (!editingPreset && localPresets.length >= 10) {
@@ -88,6 +90,7 @@
 				newPresetDst = presetTemplate.dst;
 				newPresetDisp = presetTemplate.disposition;
 				newPresetSearch = presetTemplate.search;
+				newPresetSrcDstOp = presetTemplate.srcDstOp || 'and';
 			} else {
 				activeTab = startTab;
 				if (startTab === 'dbStats') {
@@ -102,6 +105,7 @@
 			newPresetDst = '';
 			newPresetDisp = '';
 			newPresetSearch = '';
+			newPresetSrcDstOp = 'and';
 		}
 	});
 
@@ -256,7 +260,8 @@
 					src: newPresetSrc,
 					dst: newPresetDst,
 					disposition: newPresetDisp,
-					search: newPresetSearch
+					search: newPresetSearch,
+					srcDstOp: newPresetSrcDstOp
 				};
 			}
 			editingPreset = null;
@@ -268,7 +273,8 @@
 				src: newPresetSrc,
 				dst: newPresetDst,
 				disposition: newPresetDisp,
-				search: newPresetSearch
+				search: newPresetSearch,
+				srcDstOp: newPresetSrcDstOp
 			}];
 			addToast(t('presetCreated'), 'success');
 		}
@@ -286,6 +292,7 @@
 		newPresetDst = p.dst;
 		newPresetDisp = p.disposition;
 		newPresetSearch = p.search;
+		newPresetSrcDstOp = p.srcDstOp || 'and';
 	}
 
 	function removePreset(id: string) {
@@ -309,27 +316,30 @@
 	</div>
 
 	<!-- Tabs -->
-	<div class="flex border-b border-slate-200 dark:border-slate-700 mb-5">
+	<div class="flex overflow-x-auto whitespace-nowrap border-b border-slate-200 dark:border-slate-700 mb-5" style="scrollbar-width: none; -ms-overflow-style: none;">
+		<style>
+			.flex::-webkit-scrollbar { display: none; }
+		</style>
 		<button 
-			class={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${activeTab === 'general' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'}`}
+			class={`px-4 py-2 text-sm font-medium border-b-2 transition-colors shrink-0 ${activeTab === 'general' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'}`}
 			onclick={() => activeTab = 'general'}
 		>
 			{t('general')}
 		</button>
 		<button 
-			class={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${activeTab === 'presets' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'}`}
+			class={`px-4 py-2 text-sm font-medium border-b-2 transition-colors shrink-0 ${activeTab === 'presets' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'}`}
 			onclick={() => activeTab = 'presets'}
 		>
 			{t('presets')}
 		</button>
 		<button 
-			class={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${activeTab === 'dbStats' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'}`}
+			class={`px-4 py-2 text-sm font-medium border-b-2 transition-colors shrink-0 ${activeTab === 'dbStats' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'}`}
 			onclick={() => { activeTab = 'dbStats'; loadDBStats(); }}
 		>
 			{t('dbStats')}
 		</button>
 		<button 
-			class={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${activeTab === 'about' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'}`}
+			class={`px-4 py-2 text-sm font-medium border-b-2 transition-colors shrink-0 ${activeTab === 'about' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'}`}
 			onclick={() => activeTab = 'about'}
 		>
 			{t('aboutApp')}
@@ -460,8 +470,15 @@
 						<div class="col-span-1 sm:col-span-2">
 							<ClearableInput placeholder={t('presetName')} bind:value={newPresetName} class="form-input w-full" />
 						</div>
-						<ClearableInput placeholder={t('source')} bind:value={newPresetSrc} class="form-input w-full" />
-						<ClearableInput placeholder={t('destination')} bind:value={newPresetDst} class="form-input w-full" />
+						<div class="col-span-1 sm:col-span-2 flex items-center gap-1.5">
+							<ClearableInput class="form-input flex-1 min-w-0" bind:value={newPresetSrc} placeholder={t('source')} />
+							<Tooltip text={t('toggleLogic')}>
+								<button type="button" class="px-2 py-1 text-[10px] sm:text-xs font-bold rounded-md bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 transition-colors w-10 sm:w-11 shrink-0 text-center" onclick={() => newPresetSrcDstOp = newPresetSrcDstOp === 'and' ? 'or' : 'and'} aria-label={t('toggleLogic')}>
+									{newPresetSrcDstOp === 'and' ? t('opAnd') : t('opOr')}
+								</button>
+							</Tooltip>
+							<ClearableInput class="form-input flex-1 min-w-0" bind:value={newPresetDst} placeholder={t('destination')} />
+						</div>
 						<Select 
 							bind:value={newPresetDisp} 
 							options={[
@@ -506,7 +523,7 @@
 						{#if localPresets.length === 0}
 							<p class="text-sm text-slate-500 italic text-center py-4">{t('noPresetsSaved')}</p>
 						{:else}
-							<div class="space-y-2">
+							<div class="space-y-2 pb-8">
 								{#each localPresets as preset (preset.id)}
 								<div class="flex items-center justify-between p-3 bg-white dark:bg-[#18181b] border border-slate-200 dark:border-[#374151] rounded-lg shadow-sm">
 									<div class="min-w-0 pr-3">
@@ -519,12 +536,16 @@
 										</div>
 									</div>
 									<div class="flex shrink-0 gap-1">
-										<button class="p-1.5 text-slate-400 hover:text-teal-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition-colors" onclick={() => editPreset(preset)} title="Edit">
-											<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-										</button>
-										<button class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded transition-colors" onclick={() => removePreset(preset.id)} title="Delete">
-											<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-										</button>
+										<Tooltip text={t('edit')}>
+											<button class="p-1.5 text-slate-400 hover:text-teal-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition-colors" onclick={() => editPreset(preset)} aria-label={t('edit')}>
+												<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+											</button>
+										</Tooltip>
+										<Tooltip text={t('delete')}>
+											<button class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded transition-colors" onclick={() => removePreset(preset.id)} aria-label={t('delete')}>
+												<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+											</button>
+										</Tooltip>
 									</div>
 								</div>
 							{/each}
@@ -593,7 +614,11 @@
 									<p class="text-[10px] text-slate-500 mt-0.5">{t('globalDateLimitDesc')}</p>
 								</div>
 								<label class="relative inline-flex items-center cursor-pointer ml-3 shrink-0">
-									<input type="checkbox" id="global-limit" class="sr-only peer" bind:checked={globalDateLimitEnabled}>
+									<input type="checkbox" id="global-limit" class="sr-only peer" bind:checked={globalDateLimitEnabled} onchange={(e) => {
+										if (e.currentTarget.checked && !globalDateLimitDate) {
+											globalDateLimitDate = `${new Date().getFullYear()}-01-01`;
+										}
+									}}>
 									<div class="w-9 h-5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-teal-500 dark:peer-focus:ring-teal-800 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-slate-600 peer-checked:bg-teal-500"></div>
 								</label>
 							</div>
@@ -603,6 +628,13 @@
 								<label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">{t('fromDate')}</label>
 								<DateTimePicker class="form-input text-slate-500 w-full pl-3 pr-10" bind:value={globalDateLimitDate} placeholder={t('fromDate')} {dateFormat} disabled={!globalDateLimitEnabled} />
 								
+								{#if globalDateLimitEnabled && !globalDateLimitDate}
+									<p class="text-xs text-amber-500 mt-1.5 flex items-center gap-1">
+										<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+										{t('errSelectDate')}
+									</p>
+								{/if}
+
 								{#if globalDateLimitEnabled && globalDateLimitDate && dbStatsData?.filtered_records !== undefined}
 									<p class="text-xs text-slate-500 mt-2.5">
 										{t('filteredRecordsWillShow')} <span class="font-semibold text-slate-700 dark:text-slate-300">{new Intl.NumberFormat().format(dbStatsData.filtered_records)}</span>
@@ -658,7 +690,7 @@
 		<div class="relative w-full max-w-3xl bg-white dark:bg-[#1f2937] border border-slate-200 dark:border-[#374151] rounded-xl shadow-2xl flex flex-col max-h-[85vh]">
 			<div class="flex justify-between items-center p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-[#18202f] rounded-t-xl shrink-0">
 				<h3 class="text-base font-semibold text-slate-900 dark:text-slate-100">{t('licenseTitle')}</h3>
-				<button type="button" aria-label="Close" onclick={() => isLicenseModalOpen = false} class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg transition-colors hover:bg-slate-200 dark:hover:bg-slate-700">
+				<button type="button" aria-label={t('close')} onclick={() => isLicenseModalOpen = false} class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg transition-colors hover:bg-slate-200 dark:hover:bg-slate-700">
 					<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
 				</button>
 			</div>

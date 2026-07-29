@@ -2,14 +2,15 @@
 	import { onMount, tick } from 'svelte';
 	import { browser } from '$app/environment';
 	import { fade } from 'svelte/transition';
-	import Chart from 'chart.js/auto';
+	import { Chart, registerables } from 'chart.js';
 	import zoomPlugin from 'chartjs-plugin-zoom';
+	import type { CallRecord } from '$lib/types';
 	import Select from '$lib/components/Select.svelte';
 	import ChartInfo from '$lib/components/ChartInfo.svelte';
 	import Tooltip from '$lib/components/Tooltip.svelte';
 	import { t } from '$lib/stores/i18n.svelte';
 
-	Chart.register(zoomPlugin);
+	Chart.register(...registerables, zoomPlugin);
 
 	let { params, refreshCounter = 0 } = $props<{ params: string, refreshCounter?: number }>();
 
@@ -126,10 +127,10 @@
 				data: {
 					labels: stats.map((s: any) => s.group_label),
 					datasets: [
-						{ label: t('answered'), data: stats.map((s: any) => s.answered_calls), backgroundColor: '#10b981', stack: 'Stack 0', borderRadius: 4 },
-						{ label: t('noAnswer'), data: stats.map((s: any) => s.no_answer_calls), backgroundColor: '#f59e0b', stack: 'Stack 0', borderRadius: 4 },
-						{ label: t('busy'), data: stats.map((s: any) => s.busy_calls), backgroundColor: '#3b82f6', stack: 'Stack 0', borderRadius: 4 },
-						{ label: t('failed'), data: stats.map((s: any) => s.failed_calls), backgroundColor: '#ef4444', stack: 'Stack 0', borderRadius: 4 }
+						{ label: t('answered'), data: stats.map((s: any) => s.answered_calls), backgroundColor: '#10b981', stack: 'Stack 0' },
+						{ label: t('noAnswer'), data: stats.map((s: any) => s.no_answer_calls), backgroundColor: '#f59e0b', stack: 'Stack 0' },
+						{ label: t('busy'), data: stats.map((s: any) => s.busy_calls), backgroundColor: '#3b82f6', stack: 'Stack 0' },
+						{ label: t('failed'), data: stats.map((s: any) => s.failed_calls), backgroundColor: '#ef4444', stack: 'Stack 0' }
 					]
 				},
 				options: { ...commonOptions, plugins: { ...commonOptions.plugins, tooltip: { mode: 'index', intersect: false } } }
@@ -263,7 +264,7 @@
 	});
 </script>
 
-<div class="card mx-2 sm:mx-0 mb-4 sm:mb-6 lg:mb-0 lg:flex-1 lg:flex lg:flex-col lg:min-h-0 relative" style="contain: content;">
+<div class="card mb-4 sm:mb-6 lg:mb-0 lg:flex-1 lg:flex lg:flex-col lg:min-h-0 relative" style="contain: content;">
 	<!-- Top Controls Header -->
 	<div class="p-4 sm:p-5 border-b border-slate-200 dark:border-[#27272a] shrink-0 bg-white/50 dark:bg-[#18181b]/50 backdrop-blur-sm z-10">
 		<div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 w-full">
@@ -296,21 +297,25 @@
 					{/each}
 				</div>
 			</div>
-			<div class="hidden lg:flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 shrink-0">
-				<button 
-					class={`p-1.5 rounded-lg transition-colors ${layoutMode === 'grid' ? 'bg-white dark:bg-slate-600 shadow-sm text-teal-600 dark:text-teal-400' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
-					onclick={() => layoutMode = 'grid'}
-					title="Grid Layout"
-				>
-					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
-				</button>
-				<button 
-					class={`p-1.5 rounded-lg transition-colors ${layoutMode === 'column' ? 'bg-white dark:bg-slate-600 shadow-sm text-teal-600 dark:text-teal-400' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
-					onclick={() => layoutMode = 'column'}
-					title="Single Column Layout"
-				>
-					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-				</button>
+			<div class="flex bg-slate-100 dark:bg-[#1f1f22] p-1 rounded-lg">
+				<Tooltip text={t('gridLayout')}>
+					<button 
+						class={`p-1.5 rounded-md transition-colors ${layoutMode === 'grid' ? 'bg-white dark:bg-[#27272a] shadow-sm text-teal-600 dark:text-teal-400' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}`}
+						onclick={() => layoutMode = 'grid'}
+						aria-label={t('gridLayout')}
+					>
+						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+					</button>
+				</Tooltip>
+				<Tooltip text={t('singleColumnLayout')} align="right">
+					<button 
+						class={`p-1.5 rounded-md transition-colors ${layoutMode === 'column' ? 'bg-white dark:bg-[#27272a] shadow-sm text-teal-600 dark:text-teal-400' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}`}
+						onclick={() => layoutMode = 'column'}
+						aria-label={t('singleColumnLayout')}
+					>
+						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+					</button>
+				</Tooltip>
 			</div>
 		</div>
 		</div>

@@ -4,6 +4,7 @@
 	import TableSkeleton from './TableSkeleton.svelte';
 	import InfoPopover from '$lib/components/InfoPopover.svelte';
 	import CommentPopover from '$lib/components/CommentPopover.svelte';
+	import type { CallRecord } from '$lib/types';
 
 	let {
 		calls = [],
@@ -13,6 +14,7 @@
 		showTechDetails = false,
 		allowDelete = false,
 		activeAudioCall = null,
+		globalAudioPlaying = false,
 		handleSort,
 		formatDateTime,
 		formatCallerId,
@@ -22,21 +24,22 @@
 		playAudio,
 		addComment
 	} = $props<{
-		calls: any[];
+		calls: CallRecord[];
 		loading: boolean;
 		sortBy: string;
 		sortDir: 'asc' | 'desc';
 		showTechDetails: boolean;
 		allowDelete: boolean;
 		activeAudioCall: any;
+		globalAudioPlaying: boolean;
 		handleSort: (column: string) => void;
 		formatDateTime: (ds: string) => { date: string, time: string };
 		formatCallerId: (clid: string, src: string) => string;
 		formatTime: (seconds: number) => string;
 		formatChannel: (channel: string) => string;
-		deleteCall: (call: any) => void;
-		playAudio: (call: any) => void;
-		addComment: (call: any) => void;
+		deleteCall: (call: CallRecord) => void;
+		playAudio: (call: CallRecord) => void;
+		addComment: (call: CallRecord) => void;
 	}>();
 </script>
 
@@ -134,7 +137,11 @@
 				<TableSkeleton rows={10} {showTechDetails} {allowDelete} />
 			{:else if calls.length === 0}
 				<tr>
-					<td colspan="14" class="px-3 py-8 text-center text-slate-500 font-medium">{t('noCallsFound')}</td>
+					<td colspan="14" class="h-32 sm:h-[70vh] sm:min-h-[400px]">
+						<div class="flex items-center justify-center w-full h-full text-slate-500 text-sm font-medium">
+							{t('noCallsFound')}
+						</div>
+					</td>
 				</tr>
 			{:else}
 				{#each calls as call (call.id)}
@@ -187,11 +194,12 @@
 								<div class="flex items-center justify-center">
 										<button 
 											class={`cursor-pointer flex items-center justify-center w-8 h-8 rounded-lg shrink-0 transition-all shadow-sm ${activeAudioCall?.id === call.id ? 'bg-teal-500 text-white border-0' : 'bg-transparent border border-blue-400/60 dark:border-blue-700 text-blue-500 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:border-blue-500 dark:hover:border-blue-500'}`} 
-											aria-label="Play Audio"
-											title={t('colAudio')}
+											aria-label={t('playAudio')}
 											onclick={(e) => { e.stopPropagation(); playAudio(call); }}
 										>
-											{#if activeAudioCall?.id === call.id}
+											{#if activeAudioCall?.id === call.id && globalAudioPlaying}
+												<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-sm"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+											{:else if activeAudioCall?.id === call.id}
 												<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="translate-x-[0.5px] drop-shadow-sm"><polygon points="5 3 19 12 5 21 5 3"/></svg>
 											{:else}
 												<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="translate-x-[0.5px]"><polygon points="5 3 19 12 5 21 5 3"/></svg>
@@ -219,9 +227,9 @@
 						</td>
 						{#if allowDelete}
 							<td class="table-td w-14 p-2 text-center">
-								<button class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors" onclick={(e) => { e.stopPropagation(); deleteCall(call); }} aria-label="Delete">
-									<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-								</button>
+									<button class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors" onclick={(e) => { e.stopPropagation(); deleteCall(call); }} aria-label={t('delete')}>
+										<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+									</button>
 							</td>
 						{/if}
 					</tr>

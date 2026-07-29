@@ -18,10 +18,11 @@ Built entirely using the **vibe coding** approach, powered by the **Gemini 3.1 P
 ## Key Features
 
 - **Modern & Responsive UI**: A beautiful, high-density dashboard built with Svelte 5 and Tailwind CSS, fully supporting Dark/Light modes.
-- **Advanced Filtering**: Quickly search and filter your call records by date ranges, source, destination, and call status (Answered, Busy, Failed, No Answer).
+- **Advanced Filtering & Search**: Filter call records by date ranges, source, destination, call status, and perform global text searches across call notes, channels, and filenames.
 - **Rich Analytics Dashboard**: Deep dive into your telephony data with visual charts for call volumes, Average Call Duration (ACD), Answer Seizure Ratio (ASR), and peak concurrent calls.
 - **Integrated Audio Player**: Listen to or download call recordings directly from the browser.
 - **Call Notes**: Easily add and save custom comments or notes to specific call records.
+- **Technical Details**: Instantly view underlying SIP channel data, original audio filenames, and precise timestamps.
 - **Internationalization (i18n)**: Out-of-the-box support for both English and Russian languages.
 - **Single-Binary Deployment**: The entire application (frontend and backend) compiles into one lightweight executable for effortless deployment.
 
@@ -33,14 +34,24 @@ The project uses a containerized development environment. This ensures a seamles
 
 ### Running Locally
 
+First, create your local environment variables file by copying the provided example:
+```bash
+cp .env.dev.example .env
+```
+
 To start the development server with hot-reloading enabled, run:
 
 ```bash
 docker compose -f docker-compose.dev.yaml up --build -d
 ```
+
+To stop the development environment, run:
 ```bash
 docker compose -f docker-compose.dev.yaml down
 ```
+
+**Testing with Mock Data:**
+For quick testing and UI evaluation, the development environment is configured to **automatically load mock data** upon its first launch. The `mock/data_mocked.sql` file initializes the database with realistic sample call records and analytics data, so you can start interacting with the dashboard immediately without needing a real PBX server.
 
 - **Frontend (Svelte):** Available at `http://localhost:5173`
 - **Backend API (Go):** Available at `http://localhost:8080`
@@ -116,6 +127,7 @@ The application uses an `.env` file for configuration. Below is a detailed descr
 
 ### Application Settings
 * `HOST_APP_PORT`: The port on which the backend API and embedded frontend will listen (e.g., `8080`).
+* `LISTEN_ON`: The interface IP to bind to. Use `127.0.0.1` for local only, `192.168.1.100` for specific IP, or `*` (or leave empty) to bind to all available interfaces.
 * `GIN_MODE`: The execution mode for the web framework (`release` for production, `debug` for development).
 * `TRUSTED_PROXIES`: Comma-separated list of IP addresses allowed to forward requests (e.g., `127.0.0.1` when using Nginx reverse proxy).
 * `HOST_FRONTEND_PORT`: *(Development only)* The port for the Svelte hot-reloading dev server (usually `5173`).

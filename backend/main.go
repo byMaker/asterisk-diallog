@@ -18,7 +18,7 @@ import (
 //go:embed all:frontend/build
 var frontendFS embed.FS
 
-const AppVersion = "1.4.0"
+const AppVersion = "1.5.0"
 
 func main() {
 	database.Connect()
@@ -90,13 +90,20 @@ func main() {
 		})
 	}
 
-	port := os.Getenv("APP_PORT")
+	port := os.Getenv("HOST_APP_PORT")
 	if port == "" {
 		port = "8080"
 	}
 
-	log.Printf("🚀 [SYSTEM] Asterisk DialLog Backend v%s started on :%s\n", AppVersion, port)
-	if err := r.Run(":" + port); err != nil {
+	host := os.Getenv("LISTEN_ON")
+	if host == "*" {
+		host = ""
+	}
+
+	addr := host + ":" + port
+
+	log.Printf("🚀 [SYSTEM] Asterisk DialLog Backend v%s started on %s\n", AppVersion, addr)
+	if err := r.Run(addr); err != nil {
 		log.Fatalf("Failed to run server: %v", err)
 	}
 }

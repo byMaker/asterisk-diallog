@@ -1,0 +1,42 @@
+export interface CallRecord {
+	id: string;
+	calldate: string;
+	clid: string;
+	src: string;
+	dst: string;
+	dcontext: string;
+	channel: string;
+	dstchannel: string;
+	lastapp: string;
+	lastdata: string;
+	duration: number;
+	billsec: number;
+	disposition: string;
+	amaflags: number;
+	accountcode: string;
+	uniqueid: string;
+	userfield: string;
+	filename: string;
+	remoteip: string;
+	comment: string;
+	hidden_filename?: string;
+	min_size_limit?: number;
+}
+
+export interface CallSummary {
+	answered_count: number;
+	no_answer_count: number;
+	busy_count: number;
+	failed_count: number;
+	total_talk_time: number;
+}
+
+export interface SearchPreset {
+	id: string;
+	name: string;
+	src: string;
+	dst: string;
+	disposition: string;
+	search: string;
+	srcDstOp?: 'and' | 'or';
+}

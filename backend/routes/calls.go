@@ -3,6 +3,7 @@ package routes
 import (
 	"diallog-backend/database"
 	"diallog-backend/models"
+	"diallog-backend/services"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -11,7 +12,6 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"gorm.io/gorm"
 )
 
 func RegisterCallRoutes(r *gin.Engine) {
@@ -89,72 +89,18 @@ func DeleteCall(c *gin.Context) {
 	response := gin.H{"message": "Record deleted"}
 	if fileDeleteErr != nil {
 		if os.IsNotExist(fileDeleteErr) {
-			response["warning"] = "file not found, but record deleted"
+			response["warning_code"] = "err_file_not_found"
 		} else if os.IsPermission(fileDeleteErr) {
-			response["warning"] = "no permission to delete audio file, but record deleted"
+			response["warning_code"] = "err_no_permission"
 		} else {
-			response["warning"] = "failed to delete audio file, but record deleted"
+			response["warning_code"] = "err_delete_failed"
 		}
 	}
 
 	c.JSON(http.StatusOK, response)
 }
 
-func getPatternCondition(field string, input string) (string, interface{}) {
-	if strings.Contains(input, "*") || strings.Contains(input, "?") {
-		pattern := strings.ReplaceAll(input, "*", "%")
-		pattern = strings.ReplaceAll(pattern, "?", "_")
-		return field + " LIKE ?", pattern
-	}
-	return field + " = ?", input
-}
-
-func buildFilterQuery(c *gin.Context) *gorm.DB {
-	query := database.DB.Model(&models.CDR{})
-
-	src := c.Query("src")
-	dst := c.Query("dst")
-	srcDstOp := c.Query("src_dst_op")
-
-	if src != "" && dst != "" && srcDstOp == "or" {
-		srcSQL, srcArg := getPatternCondition("src", src)
-		dstSQL, dstArg := getPatternCondition("dst", dst)
-		query = query.Where(database.DB.Where(srcSQL, srcArg).Or(dstSQL, dstArg))
-	} else {
-		if src != "" {
-			sql, arg := getPatternCondition("src", src)
-			query = query.Where(sql, arg)
-		}
-		if dst != "" {
-			sql, arg := getPatternCondition("dst", dst)
-			query = query.Where(sql, arg)
-		}
-	}
-	if disposition := c.Query("disposition"); disposition != "" {
-		query = query.Where("disposition = ?", disposition)
-	}
-	if dateFrom := c.Query("date_from"); dateFrom != "" {
-		query = query.Where("calldate >= ?", dateFrom)
-	}
-	if dateTo := c.Query("date_to"); dateTo != "" {
-		query = query.Where("calldate <= ?", dateTo)
-	}
-	if search := c.Query("search"); search != "" {
-		searchTerm := "%" + search + "%"
-		query = query.Where("dcontext LIKE ? OR lastapp LIKE ? OR channel LIKE ? OR dstchannel LIKE ? OR remoteip LIKE ? OR comment LIKE ?", 
-			searchTerm, searchTerm, searchTerm, searchTerm, searchTerm, searchTerm)
-	}
-	
-	if hideDuplicates := c.Query("hide_duplicates"); hideDuplicates == "true" {
-		query = query.Where("NOT (disposition = 'NO ANSWER' AND EXISTS (SELECT 1 FROM cdr c2 WHERE c2.uniqueid = cdr.uniqueid AND c2.id != cdr.id AND c2.disposition IN ('ANSWERED', 'NORMAL_CLEARING', 'NORMAL_UNSPECIFIED')))")
-	}
-	
-	if globalDateFrom := c.Query("global_date_from"); globalDateFrom != "" {
-		query = query.Where("calldate >= ?", globalDateFrom)
-	}
-	
-	return query
-}
+// Removed local buildFilterQuery and getPatternCondition
 
 func GetDBStats(c *gin.Context) {
 	var stats struct {
@@ -182,7 +128,20 @@ func GetDBStats(c *gin.Context) {
 
 func GetCalls(c *gin.Context) {
 	var calls []models.CDR
-	query := buildFilterQuery(c)
+	
+	params := services.CallFilterParams{
+		Src:            c.Query("src"),
+		Dst:            c.Query("dst"),
+		SrcDstOp:       c.Query("src_dst_op"),
+		Disposition:    c.Query("disposition"),
+		Search:         c.Query("search"),
+		DateFrom:       c.Query("date_from"),
+		DateTo:         c.Query("date_to"),
+		HideDuplicates: c.Query("hide_duplicates") == "true",
+		GlobalDateFrom: c.Query("global_date_from"),
+	}
+	
+	query := services.BuildFilterQuery(params)
 
 	limitStr := c.Query("limit")
 	pageStr := c.Query("page")
@@ -210,7 +169,7 @@ func GetCalls(c *gin.Context) {
 		TotalTalkTime int64 `json:"total_talk_time"`
 	}
 
-	if err := buildFilterQuery(c).Select(`
+	if err := services.BuildFilterQuery(params).Select(`
 		COALESCE(SUM(CASE WHEN disposition = 'ANSWERED' THEN 1 ELSE 0 END), 0) as answered_count,
 		COALESCE(SUM(CASE WHEN disposition = 'NO ANSWER' THEN 1 ELSE 0 END), 0) as no_answer_count,
 		COALESCE(SUM(CASE WHEN disposition = 'BUSY' THEN 1 ELSE 0 END), 0) as busy_count,
@@ -273,6 +232,8 @@ func GetCalls(c *gin.Context) {
 				if info.Size() >= minSize {
 					calls[i].Filename = relPath
 				} else {
+					calls[i].HiddenFilename = relPath
+					calls[i].MinSizeLimit = minSize
 					calls[i].Filename = "" // too small
 				}
 			} else {

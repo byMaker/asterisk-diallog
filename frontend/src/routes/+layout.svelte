@@ -1,5 +1,9 @@
 <script lang="ts">
 	import "../app.css";
+	import "@fontsource/poppins/400.css";
+	import "@fontsource/poppins/500.css";
+	import "@fontsource/poppins/600.css";
+	import "@fontsource/poppins/700.css";
 	import favicon from "$lib/assets/favicon.svg";
 	import Toast from '$lib/components/Toast.svelte';
 	import { onMount } from "svelte";
