@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { parseDateTime, formatChannel, formatCallerId } from './formatters.js';
+import { parseDateTime } from './formatters.js';
+import { formatChannel } from './channel.js';
+import { formatCallerId } from './callerId.js';
 
 describe('Formatters', () => {
 	describe('parseDateTime', () => {

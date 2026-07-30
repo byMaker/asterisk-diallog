@@ -10,6 +10,7 @@
 	import Tooltip from '$lib/components/Tooltip.svelte';
 	import { t } from '$lib/stores/i18n.svelte';
 	import { settings } from '$lib/stores/settings.svelte';
+	import { api } from '$lib/api';
 
 	Chart.register(...registerables, zoomPlugin);
 
@@ -47,9 +48,7 @@
 	async function loadStats() {
 		try {
 			loading = true;
-			const res = await fetch(`/api/reports/stats?${params}&grouping=${settings.analyticsGrouping}`);
-			if (!res.ok) throw new Error(t('errorLoadingData') + res.statusText);
-			statsResponse = await res.json();
+			statsResponse = await api.getReportStats(params, settings.analyticsGrouping);
 		} catch (err: any) {
 			error = err.message;
 		} finally {

@@ -3,6 +3,7 @@ import { addToast } from './toast.svelte.js';
 import { t } from './i18n.svelte.js';
 import { settings } from './settings.svelte.ts';
 import type { CallRecord, CallSummary, SearchPreset } from '$lib/types';
+import { api } from '$lib/api';
 
 export class CallsStore {
 	calls = $state<CallRecord[]>([]);
@@ -141,12 +142,10 @@ export class CallsStore {
 					this.activePresetId = null;
 				}
 			}
-			const res = await fetch(`/api/calls?${paramsStr}`);
 			
-			if (!res.ok) throw new Error('Failed to load calls');
-			const data = await res.json();
+			const data = await api.getCalls(paramsStr);
 			
-			this.calls = data.data || [];
+			this.calls = data.calls || [];
 			this.totalCalls = data.total || 0;
 			this.callSummary = data.summary || null;
 			

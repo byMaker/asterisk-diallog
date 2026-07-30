@@ -22,6 +22,7 @@
 	import DateTimePicker from './DateTimePicker.svelte';
 	import { onMount, untrack } from 'svelte';
 	import { settings } from '../stores/settings.svelte.ts';
+	import { api } from '$lib/api';
 
 	let { isOpen = $bindable(false), dateFormat = $bindable(), convertTimezone = $bindable(true), showTechDetails = $bindable(false), onsave, onclose, presetTemplate = null, startTab = 'general' } = $props<{
 		isOpen: boolean;
@@ -42,8 +43,7 @@
 	let dbStatsLoading = $state(false);
 
 	onMount(() => {
-		fetch('/api/system/version')
-			.then(res => res.json())
+		api.getSystemVersion()
 			.then(data => {
 				if (data.version) appVersion = `v${data.version}`;
 			})
@@ -166,14 +166,9 @@
 		if (dbStatsData && !force) return;
 		dbStatsLoading = true;
 		try {
-			let url = '/api/system/db-stats';
-			if (settings.globalDateLimitEnabled && settings.globalDateLimitDate) {
-				url += `?global_date_from=${encodeURIComponent(settings.globalDateLimitDate)}`;
-			}
-			const res = await fetch(url);
-			if (res.ok) {
-				dbStatsData = await res.json();
-			}
+			const globalLimit = (settings.globalDateLimitEnabled && settings.globalDateLimitDate) 
+				? settings.globalDateLimitDate : '';
+			dbStatsData = await api.getDbStats(globalLimit);
 		} catch (e) {
 			console.error("Failed to load db stats", e);
 		} finally {

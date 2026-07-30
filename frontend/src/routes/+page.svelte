@@ -23,7 +23,8 @@
 	import Topbar from '$lib/components/Topbar.svelte';
 	import { store } from '$lib/stores/calls.svelte';
 	import { settings } from '$lib/stores/settings.svelte';
-	import type { SearchPreset } from '$lib/types';
+	import { api } from '$lib/api';
+	import type { SearchPreset, CallRecord } from '$lib/types';
 
 	let isPaginationDropdownOpen = $state(false);
 	let paginationDropdownRef = $state<HTMLElement | null>(null);
@@ -153,11 +154,8 @@
 
 	async function fetchConfig() {
 		try {
-			const res = await fetch('/api/config');
-			if (res.ok) {
-				const config = await res.json();
-				allowDelete = config.allow_delete;
-			}
+			const config = await api.getSystemConfig();
+			allowDelete = config.allow_delete;
 		} catch (err) {
 			console.error('Failed to fetch config', err);
 		}
@@ -166,13 +164,8 @@
 	async function deleteCall() {
 		if (!callToDelete) return;
 		try {
-			const res = await fetch(`/api/calls/${callToDelete.id}?delete_file=${deleteFileCheckbox}`, { method: 'DELETE' });
-			if (!res.ok) {
-				const errData = await res.json();
-				throw new Error(errData.error || 'Failed to delete call');
-			}
+			const data = await api.deleteCall(callToDelete.id, deleteFileCheckbox);
 			
-			const data = await res.json();
 			if (data.warning_code) {
 				const translatedWarning = (t as any)(data.warning_code) || data.warning_code;
 				addToast(`${t('recordDeleted')} (${translatedWarning})` as any, 'info' as any);
@@ -201,12 +194,7 @@
 
 	async function saveComment(call: any) {
 		try {
-			const res = await fetch(`/api/calls/${call.id}/comment`, {
-				method: 'PUT',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ comment: call.comment })
-			});
-			if (!res.ok) throw new Error('Failed to save comment');
+			await api.saveComment(call.id, call.comment);
 			
 			addToast((t as any)('commentSaved'), 'success' as any);
 			
@@ -219,7 +207,9 @@
 		}
 	}
 
-	import { parseDateTime, formatTime, formatChannel, formatCallerId } from '$lib/utils/formatters';
+	import { parseDateTime, formatTime } from '$lib/utils/formatters';
+	import { formatChannel } from '$lib/utils/channel';
+	import { formatCallerId } from '$lib/utils/callerId';
 	
 	const formatDateTime = (ds: string) => parseDateTime(ds, settings.dateFormat, settings.convertTimezone);
 </script>
