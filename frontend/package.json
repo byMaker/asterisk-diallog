@@ -1,7 +1,7 @@
 {
 	"name": "frontend",
 	"private": true,
-	"version": "1.5.1",
+	"version": "1.5.3",
 	"type": "module",
 	"scripts": {
 		"dev": "vite dev",
@@ -12,7 +12,9 @@
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"test": "vitest run",
 		"ci": "npm run check && npm run test",
-		"coverage": "vitest run --coverage"
+		"coverage": "vitest run --coverage",
+		"coverage:badge": "../scripts/update-coverage.sh",
+		"postversion": "node ../scripts/sync-version.js"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-auto": "^7.0.1",

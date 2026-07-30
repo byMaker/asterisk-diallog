@@ -145,7 +145,7 @@ export class CallsStore {
 			
 			const data = await api.getCalls(paramsStr);
 			
-			this.calls = data.calls || [];
+			this.calls = data.data || [];
 			this.totalCalls = data.total || 0;
 			this.callSummary = data.summary || null;
 			

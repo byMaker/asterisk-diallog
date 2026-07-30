@@ -1,5 +1,5 @@
 # Asterisk DialLog
-![Coverage](https://img.shields.io/badge/Coverage-32%25-yellow.svg)
+![Coverage](https://img.shields.io/badge/Coverage-51%25-yellow.svg)
 
 ![Dashboard Screenshot](./screenshot.png) 
 
