@@ -1,6 +1,7 @@
 import { browser } from '$app/environment';
 import { addToast } from './toast.svelte.js';
 import { t } from './i18n.svelte.js';
+import { settings } from './settings.svelte.ts';
 import type { CallRecord, CallSummary, SearchPreset } from '$lib/types';
 
 export class CallsStore {
@@ -16,7 +17,6 @@ export class CallsStore {
 	sortDir = $state<'asc'|'desc'>(browser ? (localStorage.getItem('sortDir') as 'asc'|'desc') || 'desc' : 'desc');
 	
 	currentPage = $state(browser ? parseInt(localStorage.getItem('currentPage') || '1', 10) : 1);
-	itemsPerPage = $state(browser ? parseInt(localStorage.getItem('itemsPerPage') || '100', 10) : 100);
 	totalCalls = $state(0);
 	
 	callSummary = $state<CallSummary | null>(null);
@@ -40,7 +40,6 @@ export class CallsStore {
 	});
 
 	// Presets
-	searchPresets = $state<SearchPreset[]>([]);
 	activePresetId = $state<string | null>(null);
 
 	// Snapshot of params used in the last loadCalls()
@@ -67,15 +66,10 @@ export class CallsStore {
 	}
 	
 	constructor() {
-		if (browser) {
-			this.loadPresets();
-		}
 	}
 
 	loadPresets() {
-		if (browser) {
-			this.searchPresets = JSON.parse(localStorage.getItem('searchPresets') || '[]');
-		}
+		// Presets are now loaded inside settings store automatically
 	}
 
 	buildParams(): string {
@@ -88,16 +82,13 @@ export class CallsStore {
 		if (this.filterDateTo) params.append('date_to', this.filterDateTo);
 		if (this.filterSearch) params.append('search', this.filterSearch);
 		
-		const hideDuplicates = browser ? (localStorage.getItem('hideDuplicates') !== 'false') : true;
-		if (hideDuplicates) params.append('hide_duplicates', 'true');
+		if (settings.hideDuplicates) params.append('hide_duplicates', 'true');
 		
-		const globalDateEnabled = browser ? (localStorage.getItem('globalDateLimitEnabled') === 'true') : false;
-		const globalDateLimit = browser ? (localStorage.getItem('globalDateLimitDate') || '') : '';
-		if (globalDateEnabled && globalDateLimit) {
-			params.append('global_date_from', globalDateLimit);
+		if (settings.globalDateLimitEnabled && settings.globalDateLimitDate) {
+			params.append('global_date_from', settings.globalDateLimitDate);
 		}
 		
-		params.append('limit', this.itemsPerPage.toString());
+		params.append('limit', settings.itemsPerPage.toString());
 		params.append('page', this.currentPage.toString());
 		params.append('sort_by', this.sortBy);
 		params.append('sort_dir', this.sortDir);
@@ -117,7 +108,6 @@ export class CallsStore {
 				localStorage.setItem('filterDateTo', this.filterDateTo);
 				localStorage.setItem('filterSearch', this.filterSearch);
 				localStorage.setItem('currentPage', this.currentPage.toString());
-				localStorage.setItem('itemsPerPage', this.itemsPerPage.toString());
 			}
 
 			const paramsStr = this.buildParams();
@@ -135,7 +125,7 @@ export class CallsStore {
 
 			// Check if active preset still matches current filters
 			if (this.activePresetId) {
-				const activePreset = this.searchPresets.find(p => p.id === this.activePresetId);
+				const activePreset = settings.searchPresets.find((p: SearchPreset) => p.id === this.activePresetId);
 				if (activePreset) {
 					const matches = (
 						this.filterSrc === activePreset.src &&
@@ -218,11 +208,11 @@ export class CallsStore {
 	}
 
 	nextPage = () => {
-		if (this.currentPage * this.itemsPerPage < this.totalCalls) {
+		if (this.currentPage * settings.itemsPerPage < this.totalCalls) {
 			this.currentPage += 1;
 			this.loadCalls();
 		}
-	}
+	};
 }
 
 export const store = new CallsStore();

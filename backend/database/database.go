@@ -20,6 +20,10 @@ func Connect() {
 	port := os.Getenv("DB_PORT")
 	dbName := os.Getenv("DB_NAME")
 
+	if user == "" || dbName == "" {
+		log.Println("WARNING: DB_USER or DB_NAME environment variables are missing! Database connection will likely fail.")
+	}
+
 	if host == "" {
 		host = "mysql" // Default compose service name
 	}

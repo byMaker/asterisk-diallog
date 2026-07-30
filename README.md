@@ -58,6 +58,13 @@ For quick testing and UI evaluation, the development environment is configured t
 
 The development configuration automatically mounts your local source code into the containers. Any changes you make to the Svelte components or Go codebase will be immediately reflected without requiring a manual restart.
 
+### Running Tests
+
+Basic tests have been set up for both the frontend (using Vitest) and the backend (using Go's built-in testing). You can run them manually when needed:
+
+- **Frontend Tests**: `docker compose -f docker-compose.dev.yaml exec frontend npm run test`
+- **Backend Tests**: `docker compose -f docker-compose.dev.yaml exec backend go test -v ./...`
+
 ---
 
 ## Production Build (Bare-metal / Builder Pattern)

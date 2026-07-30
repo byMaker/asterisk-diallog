@@ -262,6 +262,7 @@ export const dictionaries = {
 		audioNetworkError: 'Network error while checking audio',
 		noRecordsWarning: 'No records found for the given criteria',
 		audioError: 'Audio file not found or cannot be played',
+		selectOption: 'Select option',
 
 		// Audio Player
 		downloadAudio: 'Download Audio',
@@ -525,6 +526,7 @@ export const dictionaries = {
 		audioNetworkError: 'Ошибка сети при проверке аудио',
 		noRecordsWarning: 'По заданным критериям ничего не найдено',
 		audioError: 'Аудиофайл не найден или не может быть воспроизведен',
+		selectOption: 'Выберите опцию',
 
 		// Audio Player
 		downloadAudio: 'Скачать аудио',
@@ -537,10 +539,12 @@ export type TranslationKey = keyof typeof dictionaries.en;
 // Global state
 let currentLocale = $state<Locale>('en');
 
+import { settings } from './settings.svelte.ts';
+
 export function initI18n() {
 	if (!browser) return;
 	
-	const savedPref = localStorage.getItem('languagePref') as PreferenceLocale | null;
+	const savedPref = settings.languagePref;
 	if (savedPref && savedPref !== 'system') {
 		currentLocale = savedPref as Locale;
 	} else {
@@ -552,7 +556,7 @@ export function initI18n() {
 export function setLanguagePreference(pref: PreferenceLocale) {
 	if (!browser) return;
 	
-	localStorage.setItem('languagePref', pref);
+	settings.languagePref = pref;
 	if (pref === 'system') {
 		currentLocale = navigator.language.startsWith('ru') ? 'ru' : 'en';
 	} else {
@@ -562,7 +566,7 @@ export function setLanguagePreference(pref: PreferenceLocale) {
 
 export function getLanguagePreference(): PreferenceLocale {
 	if (!browser) return 'system';
-	return (localStorage.getItem('languagePref') as PreferenceLocale) || 'system';
+	return settings.languagePref;
 }
 
 export function t(key: TranslationKey): string {

@@ -18,7 +18,7 @@ import (
 //go:embed all:frontend/build
 var frontendFS embed.FS
 
-const AppVersion = "1.5.0"
+const AppVersion = "1.5.1"
 
 func main() {
 	database.Connect()
@@ -44,6 +44,10 @@ func main() {
 
 	r.GET("/api/system/version", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"version": AppVersion})
+	})
+
+	r.GET("/api/health", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{"status": "ok"})
 	})
 
 	routes.RegisterCallRoutes(r)

@@ -22,6 +22,7 @@
 	import AudioOverlay from '$lib/components/AudioOverlay.svelte';
 	import Topbar from '$lib/components/Topbar.svelte';
 	import { store } from '$lib/stores/calls.svelte';
+	import { settings } from '$lib/stores/settings.svelte';
 	import type { SearchPreset } from '$lib/types';
 
 	let isPaginationDropdownOpen = $state(false);
@@ -136,26 +137,14 @@
 	function toggleTheme() {
 		if (document.documentElement.classList.contains('dark')) {
 			document.documentElement.classList.remove('dark');
-			localStorage.setItem('theme', 'light');
+			settings.theme = 'light';
 		} else {
 			document.documentElement.classList.add('dark');
-			localStorage.setItem('theme', 'dark');
+			settings.theme = 'dark';
 		}
 	}
 
-	let activeTab = $state(browser ? (localStorage.getItem('activeTab') || 'records') : 'records');
-	let dateFormat = $state(browser ? (localStorage.getItem('dateFormat') || 'DD.MM.YYYY') : 'DD.MM.YYYY');
-	let convertTimezone = $state(browser ? (localStorage.getItem('convertTimezone') !== 'false') : true);
-	let showTechDetails = $state(browser ? (localStorage.getItem('showTechDetails') === 'true') : false);
 
-	$effect(() => {
-		if (browser) {
-			localStorage.setItem('activeTab', activeTab);
-			localStorage.setItem('dateFormat', dateFormat);
-			localStorage.setItem('convertTimezone', convertTimezone ? 'true' : 'false');
-			localStorage.setItem('showTechDetails', showTechDetails ? 'true' : 'false');
-		}
-	});
 
 	onMount(async () => {
 		await fetchConfig();
@@ -230,77 +219,9 @@
 		}
 	}
 
-	function parseDateTime(dateString: string) {
-		let ds = dateString;
-		if (!ds) return { date: '', time: '' };
-		if (!convertTimezone) {
-			const plusIdx = ds.indexOf('+');
-			const zIdx = ds.indexOf('Z');
-			if (plusIdx !== -1) {
-				ds = ds.substring(0, plusIdx);
-			} else if (zIdx !== -1) {
-				ds = ds.substring(0, zIdx);
-			}
-		}
-		
-		const d = new Date(ds);
-		if (isNaN(d.getTime())) return { date: '', time: '' };
-
-		const day = d.getDate().toString().padStart(2, '0');
-		const month = (d.getMonth() + 1).toString().padStart(2, '0');
-		const year = d.getFullYear();
-		const yy = year.toString().slice(2);
-		
-		const hours = d.getHours().toString().padStart(2, '0');
-		const minutes = d.getMinutes().toString().padStart(2, '0');
-		const seconds = d.getSeconds().toString().padStart(2, '0');
-		
-		let datePart = '';
-		if (dateFormat === 'DD.MM.YYYY') {
-			datePart = `${day}.${month}.${year}`;
-		} else if (dateFormat === 'DD.MM.YY') {
-			datePart = `${day}.${month}.${yy}`;
-		} else if (dateFormat === 'MM/DD/YYYY') {
-			datePart = `${month}/${day}/${year}`;
-		} else {
-			datePart = `${year}-${month}-${day}`;
-		}
-		
-		return { date: datePart, time: `${hours}:${minutes}:${seconds}` };
-	}
+	import { parseDateTime, formatTime, formatChannel, formatCallerId } from '$lib/utils/formatters';
 	
-	function formatDateTime(ds: string) {
-		return parseDateTime(ds);
-	}
-
-	function formatTime(seconds: number) {
-		if (seconds == null || isNaN(seconds)) return '-';
-		if (seconds === 0) return `0${t('timeSec')}`;
-		const h = Math.floor(seconds / 3600);
-		const m = Math.floor((seconds % 3600) / 60);
-		const s = seconds % 60;
-		
-		let res = [];
-		if (h > 0) res.push(`${h}${t('timeHour')}`);
-		if (m > 0 || h > 0) res.push(`${m}${t('timeMin')}`);
-		res.push(`${s}${t('timeSec')}`);
-		return res.join(' ');
-	}
-
-	function formatChannel(channel: string) {
-		if (!channel) return '-';
-		const parts = channel.split('-');
-		return parts[0];
-	}
-
-	function formatCallerId(clid: string, src: string) {
-		if (!clid) return '';
-		let match = clid.match(/^"(.*?)"/);
-		if (match && match[1] && match[1] !== src) {
-			return match[1];
-		}
-		return '';
-	}
+	const formatDateTime = (ds: string) => parseDateTime(ds, settings.dateFormat, settings.convertTimezone);
 </script>
 
 
@@ -309,7 +230,7 @@
 	<div class="w-full space-y-4 lg:h-[calc(100vh-32px)] lg:flex lg:flex-col">
 		<Topbar 
 			bind:this={topbarRef}
-			bind:activeTab 
+			bind:activeTab={settings.activeTab} 
 			bind:refreshCounter 
 			{toggleTheme} 
 			openSettings={() => { settingsStartTab = 'general'; newPresetTemplate = null; isSettingsModalOpen = true; }} 
@@ -323,7 +244,7 @@
 		<CallFilters
 			bind:filterDateFrom={store.filterDateFrom}
 			bind:filterDateTo={store.filterDateTo}
-			{dateFormat}
+			dateFormat={settings.dateFormat}
 			bind:filterSrc={store.filterSrc}
 			bind:filterDst={store.filterDst}
 			bind:filterSrcDstOp={store.filterSrcDstOp}
@@ -332,7 +253,7 @@
 			bind:currentPage={store.currentPage}
 			bind:activePresetId={store.activePresetId}
 			appliedFilters={store.appliedFilters}
-			searchPresets={store.searchPresets}
+			searchPresets={settings.searchPresets}
 			loadCalls={store.loadCalls}
 			applyPreset={store.applyPreset}
 			{applyDatePreset}
@@ -340,7 +261,7 @@
 			{openManagePresets}
 		/>
 
-		{#if activeTab === 'records'}
+		{#if settings.activeTab === 'records'}
 			<!-- Table View -->
 			<div class="card lg:flex-1 lg:grid lg:grid-rows-[1fr_auto] lg:min-h-0" style="contain: content;">
 				<CallsTable 
@@ -348,7 +269,7 @@
 					loading={store.loading} 
 					sortBy={store.sortBy} 
 					sortDir={store.sortDir} 
-					{showTechDetails} 
+					showTechDetails={settings.showTechDetails} 
 					{allowDelete} 
 					activeAudioCall={store.activeAudioCall} 
 					globalAudioPlaying={store.globalAudioPlaying}
@@ -362,7 +283,7 @@
 					addComment={saveComment} 
 				/>
 			
-				{#if activeTab === 'records' && store.calls.length > 0}
+				{#if settings.activeTab === 'records' && store.calls.length > 0}
 					<div class="px-4 py-3 border-t border-slate-200 dark:border-[#27272a] flex flex-wrap items-center justify-center xl:justify-between gap-4 sm:gap-6 bg-white dark:bg-[#18181b]">
 						
 						<!-- Summary Left Side -->
@@ -432,7 +353,7 @@
 						<!-- Pagination Right Side -->
 						<div class="w-full xl:w-auto flex justify-center xl:justify-end">
 							<PaginationFooter 
-								bind:itemsPerPage={store.itemsPerPage}
+								bind:itemsPerPage={settings.itemsPerPage}
 								bind:currentPage={store.currentPage}
 								totalCalls={store.totalCalls}
 								loadCalls={store.loadCalls}
@@ -441,7 +362,7 @@
 					</div>
 				{/if}
 			</div>
-		{:else if activeTab === 'analytics'}
+		{:else if settings.activeTab === 'analytics'}
 			<!-- Analytics View -->
 			<Analytics params={store.appliedParamsStr} refreshCounter={refreshCounter} />
 		{/if}
@@ -458,9 +379,9 @@
 
 	<SettingsModal 
 		bind:isOpen={isSettingsModalOpen} 
-		bind:dateFormat 
-		bind:convertTimezone
-		bind:showTechDetails
+		bind:dateFormat={settings.dateFormat} 
+		bind:convertTimezone={settings.convertTimezone}
+		bind:showTechDetails={settings.showTechDetails}
 		onclose={() => isSettingsModalOpen = false} 
 		onsave={() => {  store.currentPage = 1; store.loadPresets(); store.loadCalls(); }} 
 		presetTemplate={newPresetTemplate}

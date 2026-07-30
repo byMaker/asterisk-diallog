@@ -63,7 +63,6 @@
 									itemsPerPage = size; 
 									isPaginationDropdownOpen = false;
 									currentPage = 1; 
-									localStorage.setItem('itemsPerPage', itemsPerPage.toString()); 
 									loadCalls(); 
 								}}
 							>

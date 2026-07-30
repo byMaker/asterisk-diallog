@@ -21,6 +21,7 @@
 	import logo from '$lib/assets/logo.svg';
 	import DateTimePicker from './DateTimePicker.svelte';
 	import { onMount, untrack } from 'svelte';
+	import { settings } from '../stores/settings.svelte.ts';
 
 	let { isOpen = $bindable(false), dateFormat = $bindable(), convertTimezone = $bindable(true), showTechDetails = $bindable(false), onsave, onclose, presetTemplate = null, startTab = 'general' } = $props<{
 		isOpen: boolean;
@@ -37,12 +38,6 @@
 	let isLicenseModalOpen = $state(false);
 	let appVersion = $state('');
 
-	let localTheme = $state(browser ? (localStorage.getItem('theme') || 'system') : 'system');
-	let localLang = $state<PreferenceLocale>(getLanguagePreference());
-	let localHideDuplicates = $state(browser ? (localStorage.getItem('hideDuplicates') !== 'false') : true);
-	let localPresets = $state<SearchPreset[]>(browser ? JSON.parse(localStorage.getItem('searchPresets') || '[]') : []);
-	let globalDateLimitEnabled = $state(browser ? (localStorage.getItem('globalDateLimitEnabled') === 'true') : false);
-	let globalDateLimitDate = $state(browser ? (localStorage.getItem('globalDateLimitDate') || '') : '');
 	let dbStatsData = $state<any>(null);
 	let dbStatsLoading = $state(false);
 
@@ -64,12 +59,12 @@
 	let newPresetSrcDstOp = $state<'and'|'or'>('and');
 
 	let presetError = $derived.by(() => {
-		if (!editingPreset && localPresets.length >= 10) {
+		if (!editingPreset && settings.searchPresets.length >= 10) {
 			return 'Maximum 10 presets limit reached';
 		}
 		const name = newPresetName.trim().toLowerCase();
 		if (name) {
-			const exists = localPresets.some(p => p.name.toLowerCase() === name && p.id !== editingPreset?.id);
+			const exists = settings.searchPresets.some(p => p.name.toLowerCase() === name && p.id !== editingPreset?.id);
 			if (exists) return 'Preset with this name already exists';
 		}
 		return null;
@@ -77,10 +72,6 @@
 
 	$effect(() => {
 		if (isOpen) {
-			localTheme = browser ? (localStorage.getItem('theme') || 'system') : 'system';
-			localLang = getLanguagePreference();
-			localHideDuplicates = browser ? (localStorage.getItem('hideDuplicates') !== 'false') : true;
-			localPresets = browser ? JSON.parse(localStorage.getItem('searchPresets') || '[]') : [];
 
 			if (presetTemplate) {
 				activeTab = 'presets';
@@ -110,8 +101,8 @@
 	});
 
 	function applyTheme(theme: string, event: MouseEvent) {
-		if (localTheme === theme) return;
-		localTheme = theme;
+		if (settings.theme === theme) return;
+		settings.theme = theme;
 		
 		const toggle = () => {
 			if (theme === 'system') {
@@ -122,7 +113,6 @@
 					document.documentElement.classList.remove('dark');
 				}
 			} else {
-				localStorage.theme = theme;
 				if (theme === 'dark') {
 					document.documentElement.classList.add('dark');
 				} else {
@@ -166,16 +156,6 @@
 
 	let wasOpen = false;
 	$effect(() => {
-		if (browser) {
-			localStorage.setItem('dateFormat', dateFormat);
-			localStorage.setItem('convertTimezone', convertTimezone ? 'true' : 'false');
-			localStorage.setItem('showTechDetails', showTechDetails ? 'true' : 'false');
-			localStorage.setItem('hideDuplicates', localHideDuplicates ? 'true' : 'false');
-			localStorage.setItem('searchPresets', JSON.stringify(localPresets));
-			localStorage.setItem('globalDateLimitEnabled', globalDateLimitEnabled ? 'true' : 'false');
-			localStorage.setItem('globalDateLimitDate', globalDateLimitDate);
-		}
-		
 		if (wasOpen && !isOpen) {
 			onsave();
 		}
@@ -187,8 +167,8 @@
 		dbStatsLoading = true;
 		try {
 			let url = '/api/system/db-stats';
-			if (globalDateLimitEnabled && globalDateLimitDate) {
-				url += `?global_date_from=${encodeURIComponent(globalDateLimitDate)}`;
+			if (settings.globalDateLimitEnabled && settings.globalDateLimitDate) {
+				url += `?global_date_from=${encodeURIComponent(settings.globalDateLimitDate)}`;
 			}
 			const res = await fetch(url);
 			if (res.ok) {
@@ -203,8 +183,8 @@
 	
 	$effect(() => {
 		if (activeTab === 'dbStats') {
-			globalDateLimitEnabled;
-			globalDateLimitDate;
+			settings.globalDateLimitEnabled;
+			settings.globalDateLimitDate;
 			untrack(() => loadDBStats(true));
 		}
 	});
@@ -240,7 +220,7 @@
 	}
 
 	function applyLanguage(lang: PreferenceLocale) {
-		localLang = lang;
+		settings.languagePref = lang;
 		setLanguagePreference(lang);
 	}
 
@@ -252,9 +232,9 @@
 		if (presetError) return;
 
 		if (editingPreset) {
-			const idx = localPresets.findIndex(p => p.id === editingPreset!.id);
+			const idx = settings.searchPresets.findIndex(p => p.id === editingPreset!.id);
 			if (idx >= 0) {
-				localPresets[idx] = {
+				settings.searchPresets[idx] = {
 					id: editingPreset.id,
 					name: newPresetName.trim(),
 					src: newPresetSrc,
@@ -267,7 +247,7 @@
 			editingPreset = null;
 			addToast(t('presetUpdated'), 'success');
 		} else {
-			localPresets = [...localPresets, {
+			settings.searchPresets = [...settings.searchPresets, {
 				id: Math.random().toString(36).substring(2),
 				name: newPresetName.trim(),
 				src: newPresetSrc,
@@ -296,7 +276,7 @@
 	}
 
 	function removePreset(id: string) {
-		localPresets = localPresets.filter(p => p.id !== id);
+		settings.searchPresets = settings.searchPresets.filter(p => p.id !== id);
 	}
 </script>
 
@@ -357,21 +337,21 @@
 				</h4>
 				<div class="flex items-center gap-2 bg-white dark:bg-[#18181b] p-1 rounded-xl border border-slate-200 dark:border-[#374151] mb-5">
 					<button 
-						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${localLang === 'system' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${settings.languagePref === 'system' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
 						onclick={() => applyLanguage('system')}
 					>
 						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
 						{t('systemDefault')}
 					</button>
 					<button 
-						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${localLang === 'en' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${settings.languagePref === 'en' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
 						onclick={() => applyLanguage('en')}
 					>
 						<span class="text-[20px] leading-5">🇬🇧</span>
 						{t('english')}
 					</button>
 					<button 
-						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${localLang === 'ru' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${settings.languagePref === 'ru' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
 						onclick={() => applyLanguage('ru')}
 					>
 						<span class="text-[20px] leading-5">🇷🇺</span>
@@ -384,21 +364,21 @@
 				</h4>
 				<div class="flex items-center gap-2 bg-white dark:bg-[#18181b] p-1 rounded-xl border border-slate-200 dark:border-[#374151]">
 					<button 
-						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${localTheme === 'system' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${settings.theme === 'system' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
 						onclick={(e) => applyTheme('system', e)}
 					>
 						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
 						{t('system')}
 					</button>
 					<button 
-						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${localTheme === 'light' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${settings.theme === 'light' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
 						onclick={(e) => applyTheme('light', e)}
 					>
 						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
 						{t('light')}
 					</button>
 					<button 
-						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${localTheme === 'dark' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${settings.theme === 'dark' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
 						onclick={(e) => applyTheme('dark', e)}
 					>
 						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
@@ -453,7 +433,7 @@
 							<p class="text-[10px] text-slate-500 mt-0.5">{t('hideDupDesc')}</p>
 						</div>
 						<label class="relative inline-flex items-center cursor-pointer ml-3">
-							<input type="checkbox" id="hide-duplicates" class="sr-only peer" bind:checked={localHideDuplicates}>
+							<input type="checkbox" id="hide-duplicates" class="sr-only peer" bind:checked={settings.hideDuplicates}>
 							<div class="w-9 h-5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-teal-500 dark:peer-focus:ring-teal-800 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-slate-600 peer-checked:bg-teal-500"></div>
 						</label>
 					</div>
@@ -520,11 +500,11 @@
 				<div class="bg-slate-50 dark:bg-[#1f1f22] border border-slate-200 dark:border-[#27272a] rounded-xl p-4 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] max-h-[360px] flex flex-col">
 					<h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3 shrink-0">{t('savedPresets')}</h4>
 					<div class="flex-1 overflow-y-auto pr-1">
-						{#if localPresets.length === 0}
+						{#if settings.searchPresets.length === 0}
 							<p class="text-sm text-slate-500 italic text-center py-4">{t('noPresetsSaved')}</p>
 						{:else}
 							<div class="space-y-2 pb-8">
-								{#each localPresets as preset (preset.id)}
+								{#each settings.searchPresets as preset (preset.id)}
 								<div class="flex items-center justify-between p-3 bg-white dark:bg-[#18181b] border border-slate-200 dark:border-[#374151] rounded-lg shadow-sm">
 									<div class="min-w-0 pr-3">
 										<div class="font-semibold text-sm text-slate-800 dark:text-slate-200 truncate">{preset.name}</div>
@@ -614,9 +594,9 @@
 									<p class="text-[10px] text-slate-500 mt-0.5">{t('globalDateLimitDesc')}</p>
 								</div>
 								<label class="relative inline-flex items-center cursor-pointer ml-3 shrink-0">
-									<input type="checkbox" id="global-limit" class="sr-only peer" bind:checked={globalDateLimitEnabled} onchange={(e) => {
-										if (e.currentTarget.checked && !globalDateLimitDate) {
-											globalDateLimitDate = `${new Date().getFullYear()}-01-01`;
+									<input type="checkbox" id="global-limit" class="sr-only peer" bind:checked={settings.globalDateLimitEnabled} onchange={(e) => {
+										if (e.currentTarget.checked && !settings.globalDateLimitDate) {
+											settings.globalDateLimitDate = `${new Date().getFullYear()}-01-01`;
 										}
 									}}>
 									<div class="w-9 h-5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-teal-500 dark:peer-focus:ring-teal-800 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-slate-600 peer-checked:bg-teal-500"></div>
@@ -626,16 +606,16 @@
 							<div class="pt-1">
 								<!-- svelte-ignore a11y_label_has_associated_control -->
 								<label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">{t('fromDate')}</label>
-								<DateTimePicker class="form-input text-slate-500 w-full pl-3 pr-10" bind:value={globalDateLimitDate} placeholder={t('fromDate')} {dateFormat} disabled={!globalDateLimitEnabled} />
+								<DateTimePicker class="form-input text-slate-500 w-full pl-3 pr-10" bind:value={settings.globalDateLimitDate} placeholder={t('fromDate')} {dateFormat} disabled={!settings.globalDateLimitEnabled} />
 								
-								{#if globalDateLimitEnabled && !globalDateLimitDate}
+								{#if settings.globalDateLimitEnabled && !settings.globalDateLimitDate}
 									<p class="text-xs text-amber-500 mt-1.5 flex items-center gap-1">
 										<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
 										{t('errSelectDate')}
 									</p>
 								{/if}
 
-								{#if globalDateLimitEnabled && globalDateLimitDate && dbStatsData?.filtered_records !== undefined}
+								{#if settings.globalDateLimitEnabled && settings.globalDateLimitDate && dbStatsData?.filtered_records !== undefined}
 									<p class="text-xs text-slate-500 mt-2.5">
 										{t('filteredRecordsWillShow')} <span class="font-semibold text-slate-700 dark:text-slate-300">{new Intl.NumberFormat().format(dbStatsData.filtered_records)}</span>
 									</p>
