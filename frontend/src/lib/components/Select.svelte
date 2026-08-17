@@ -6,11 +6,13 @@
 	let {
 		value = $bindable(''),
 		options = [],
-		class: className = ''
+		class: className = '',
+		title = undefined
 	} = $props<{
 		value?: string;
 		options: { value: string; label: string; icon?: string }[];
 		class?: string;
+		title?: string;
 	}>();
 
 	let isOpen = $state(false);
@@ -68,7 +70,7 @@
 
 	{#if isOpen}
 		{#if innerWidth < 640}
-			<Modal bind:isOpen title={t('selectOption') || 'Select'} overflowVisible={false}>
+			<Modal bind:isOpen title={title || t('selectOption') || 'Select'} overflowVisible={false}>
 				<ul class="flex flex-col gap-1 p-0 -mx-3 -mb-3" role="listbox">
 					{#each options as option (option.value)}
 						<!-- svelte-ignore a11y_click_events_have_key_events -->
@@ -98,7 +100,7 @@
 			</Modal>
 		{:else}
 			<ul
-				class="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-lg bg-white dark:bg-[#1f2937] py-1 text-sm shadow-lg ring-1 ring-slate-200 dark:ring-slate-700 focus:outline-none"
+				class="absolute z-50 mt-1 max-h-60 min-w-full overflow-auto rounded-lg bg-white dark:bg-[#1f2937] py-1 text-sm shadow-lg ring-1 ring-slate-200 dark:ring-slate-700 focus:outline-none"
 				role="listbox"
 			>
 				{#each options as option (option.value)}

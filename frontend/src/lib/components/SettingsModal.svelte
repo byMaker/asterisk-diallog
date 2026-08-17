@@ -393,10 +393,34 @@
 					{t('displayOptions')}
 				</h4>
 				<div class="space-y-4">
-					<div class="form-group relative">
+					<div class="flex items-start justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+						<div>
+							<label for="convert-timezone" class="text-xs font-semibold text-slate-800 dark:text-slate-200">
+								{t('convertTimezone')}
+							</label>
+							<p class="text-[10px] text-slate-500 mt-0.5">{@html t('convertTzDesc')}</p>
+							<div class="mt-2 flex flex-col gap-1.5 bg-slate-50 dark:bg-slate-800/30 p-2 rounded-lg border border-slate-200 dark:border-slate-700/50">
+								<div class="flex items-center justify-between text-[10px]">
+									<span class="text-slate-500 dark:text-slate-400">{t('serverTimezone')}:</span>
+									<span class="font-mono font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-[#09090b] px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700 shadow-sm">{serverTimezone}</span>
+								</div>
+								<div class="flex items-center justify-between text-[10px]">
+									<span class="text-slate-500 dark:text-slate-400">{t('localTimezone')}:</span>
+									<span class="font-mono font-medium text-teal-600 dark:text-teal-400 bg-white dark:bg-[#09090b] px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700 shadow-sm">{Intl.DateTimeFormat().resolvedOptions().timeZone}</span>
+								</div>
+							</div>
+						</div>
+						<label class="relative inline-flex items-center cursor-pointer ml-3 mt-0.5">
+							<input type="checkbox" id="convert-timezone" class="sr-only peer" bind:checked={convertTimezone}>
+							<div class="w-9 h-5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-teal-500 dark:peer-focus:ring-teal-800 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-slate-600 peer-checked:bg-teal-500"></div>
+						</label>
+					</div>
+
+					<div class="form-group relative pt-1 pb-4 border-b border-slate-100 dark:border-slate-800">
 						<!-- svelte-ignore a11y_label_has_associated_control -->
-						<label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">{t('dateFormat')}</label>
+						<label class="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-2">{t('dateFormat')}</label>
 						<Select 
+							title={t('dateFormat')}
 							bind:value={dateFormat}
 							options={[
 								{ value: 'DD.MM.YYYY', label: 'DD.MM.YYYY (31.12.2025)' },
@@ -411,28 +435,6 @@
 						</div>
 						<label class="relative inline-flex items-center cursor-pointer ml-3">
 							<input type="checkbox" id="show-tech-details" class="sr-only peer" bind:checked={showTechDetails}>
-							<div class="w-9 h-5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-teal-500 dark:peer-focus:ring-teal-800 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-slate-600 peer-checked:bg-teal-500"></div>
-						</label>
-					</div>
-					<div class="flex items-center justify-between pt-2 border-b border-slate-100 dark:border-slate-800 pb-3">
-						<div>
-							<label for="convert-timezone" class="text-xs font-semibold text-slate-800 dark:text-slate-200">
-								{t('convertTimezone')}
-							</label>
-							<div class="mt-2 flex flex-col gap-1.5 bg-slate-50 dark:bg-slate-800/30 p-2 rounded-lg border border-slate-200 dark:border-slate-700/50">
-								<div class="flex items-center justify-between text-[10px]">
-									<span class="text-slate-500 dark:text-slate-400">{t('serverTimezone')}:</span>
-									<span class="font-mono font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-[#09090b] px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700 shadow-sm">{serverTimezone}</span>
-								</div>
-								<div class="flex items-center justify-between text-[10px]">
-									<span class="text-slate-500 dark:text-slate-400">{t('localTimezone')}:</span>
-									<span class="font-mono font-medium text-teal-600 dark:text-teal-400 bg-white dark:bg-[#09090b] px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700 shadow-sm">{Intl.DateTimeFormat().resolvedOptions().timeZone}</span>
-								</div>
-							</div>
-							<p class="text-[10px] text-slate-500 mt-2">{@html t('convertTzDesc')}</p>
-						</div>
-						<label class="relative inline-flex items-center cursor-pointer ml-3">
-							<input type="checkbox" id="convert-timezone" class="sr-only peer" bind:checked={convertTimezone}>
 							<div class="w-9 h-5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-teal-500 dark:peer-focus:ring-teal-800 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-slate-600 peer-checked:bg-teal-500"></div>
 						</label>
 					</div>
@@ -469,6 +471,7 @@
 							<ClearableInput class="form-input flex-1 min-w-0" bind:value={newPresetDst} placeholder={t('destination')} />
 						</div>
 						<Select 
+							title={t('colStatus')}
 							bind:value={newPresetDisp} 
 							options={[
 								{ value: '', label: t('allStatuses') },
@@ -614,7 +617,7 @@
 							
 							<div class="pt-1">
 								<!-- svelte-ignore a11y_label_has_associated_control -->
-								<label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">{t('fromDate')}</label>
+								<label class="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-2">{t('fromDate')}</label>
 								<DateTimePicker class="form-input text-slate-500 w-full pl-3 pr-10" bind:value={settings.globalDateLimitDate} placeholder={t('fromDate')} {dateFormat} disabled={!settings.globalDateLimitEnabled} />
 								
 								{#if settings.globalDateLimitEnabled && !settings.globalDateLimitDate}

@@ -139,6 +139,7 @@ func GetCalls(c *gin.Context) {
 		DateTo:         c.Query("date_to"),
 		HideDuplicates: c.Query("hide_duplicates") == "true",
 		GlobalDateFrom: c.Query("global_date_from"),
+		Timezone:       c.Query("tz"),
 	}
 	
 	query := services.BuildFilterQuery(params)

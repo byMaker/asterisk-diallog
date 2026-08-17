@@ -18,7 +18,8 @@ import (
 //go:embed all:frontend/build
 var frontendFS embed.FS
 
-const AppVersion = "1.5.4"
+// AppVersion is the current version of the application
+const AppVersion = "1.6.0"
 
 func main() {
 	database.Connect()

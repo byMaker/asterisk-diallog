@@ -59,6 +59,7 @@ func GetStats(c *gin.Context) {
 		DateTo:         c.Query("date_to"),
 		HideDuplicates: c.Query("hide_duplicates") == "true",
 		GlobalDateFrom: c.Query("global_date_from"),
+		Timezone:       c.Query("tz"),
 	}
 	query := services.BuildFilterQuery(params)
 	grouping := c.Query("grouping")
@@ -71,6 +72,15 @@ func GetStats(c *gin.Context) {
 	if err := query.Find(&calls).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
+	}
+
+	tz := c.Query("tz")
+	if tz != "" {
+		if loc, err := time.LoadLocation(tz); err == nil {
+			for i := range calls {
+				calls[i].Calldate = calls[i].Calldate.In(loc)
+			}
+		}
 	}
 
 	groups := make(map[string]*StatResult)

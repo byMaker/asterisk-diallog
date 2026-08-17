@@ -89,6 +89,10 @@ export class CallsStore {
 			params.append('global_date_from', settings.globalDateLimitDate);
 		}
 		
+		if (settings.convertTimezone) {
+			params.append('tz', Intl.DateTimeFormat().resolvedOptions().timeZone);
+		}
+		
 		params.append('limit', settings.itemsPerPage.toString());
 		params.append('page', this.currentPage.toString());
 		params.append('sort_by', this.sortBy);

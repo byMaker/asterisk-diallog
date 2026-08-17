@@ -270,8 +270,11 @@
 		<!-- Right side: Controls -->
 		<div class="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full lg:w-auto">
 			<div class="flex items-center gap-2 max-w-full shrink-0 min-w-0">
+				<span class="text-sm font-medium text-slate-500 hidden sm:inline-block">{t('groupingLabel')}</span>
 				<Select
 					bind:value={settings.analyticsGrouping}
+					class="w-32"
+					title={t('groupingLabel').replace(':', '')}
 					options={[
 						{value: 'hour', label: t('groupByHour')},
 						{value: 'day', label: t('groupByDay')},

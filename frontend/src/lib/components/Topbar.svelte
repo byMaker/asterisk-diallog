@@ -6,6 +6,8 @@
 	import logo from '$lib/assets/logo.svg';
 	import favicon from '$lib/assets/favicon.svg';
 	import { fade } from 'svelte/transition';
+	import { onMount } from 'svelte';
+	import { api } from '$lib/api';
 
 	let {
 		activeTab = $bindable(),
@@ -15,13 +17,25 @@
 	} = $props<{
 		activeTab: string;
 		refreshCounter: number;
-		toggleTheme: () => void;
+		toggleTheme: (e: MouseEvent) => void;
 		openSettings: () => void;
 	}>();
 
 	let isExportDropdownOpen = $state(false);
 	let exportDropdownRef: HTMLDivElement | undefined = $state();
 	let innerWidth = $state(1024);
+	let appVersion = $state('');
+
+	onMount(async () => {
+		try {
+			const res = await api.getSystemVersion();
+			if (res && res.version) {
+				appVersion = res.version;
+			}
+		} catch (e) {
+			console.error('Failed to get version', e);
+		}
+	});
 
 	export function handleWindowClick(e: MouseEvent) {
 		if (isExportDropdownOpen && exportDropdownRef && !exportDropdownRef.contains(e.target as Node)) {
@@ -34,8 +48,11 @@
 
 <header class="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 relative px-2 sm:px-0 z-[100] w-full">
 	<!-- Logo -->
-	<button class="shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded-lg transition-transform active:scale-95 sm:mr-4" onclick={toggleTheme} aria-label={t('toggleTheme')} type="button">
-		<img src={logo} alt="Asterisk DialLog" class="h-7 sm:h-8 w-auto cursor-pointer" />
+	<button class="relative shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded-lg transition-transform active:scale-95 sm:mr-4" onclick={toggleTheme} aria-label={t('toggleTheme')} type="button">
+		<img src={logo} alt="Asterisk DialLog" class="h-7 sm:h-8 w-auto cursor-pointer block" />
+		{#if appVersion}
+			<span class="absolute -bottom-1.5 left-0 text-[8px] sm:text-[9px] text-slate-400 dark:text-slate-500 font-medium tracking-wider leading-none">v{appVersion}</span>
+		{/if}
 	</button>
 	
 	<!-- Row 2 / Right side -->
