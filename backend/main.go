@@ -18,7 +18,7 @@ import (
 //go:embed all:frontend/build
 var frontendFS embed.FS
 
-const AppVersion = "1.5.3"
+const AppVersion = "1.5.4"
 
 func main() {
 	database.Connect()
@@ -43,7 +43,11 @@ func main() {
 	}
 
 	r.GET("/api/system/version", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{"version": AppVersion})
+		tz := os.Getenv("ASTERISK_CDR_TIMEZONE")
+		if tz == "" {
+			tz = "UTC"
+		}
+		c.JSON(http.StatusOK, gin.H{"version": AppVersion, "timezone": tz})
 	})
 
 	r.GET("/api/health", func(c *gin.Context) {

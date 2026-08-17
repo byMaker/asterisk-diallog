@@ -6,7 +6,7 @@ import { browser } from '$app/environment';
 export const dictionaries = {
 	en: {
 		// Navigation & Actions
-		records: 'Records',
+		records: 'Log',
 		analytics: 'Analytics',
 		refreshData: 'Refresh Data',
 		exportCsv: 'Export CSV',
@@ -16,7 +16,7 @@ export const dictionaries = {
 		settings: 'Settings',
 		search: 'Search',
 		reset: 'Reset',
-		
+
 		// Filters
 		dateRange: 'Date Range',
 		fromDate: 'From Date',
@@ -29,7 +29,7 @@ export const dictionaries = {
 		opAnd: 'AND',
 		opOr: 'OR',
 		toggleLogic: 'Toggle Search Logic (AND/OR)',
-		
+
 		// Date Presets
 		datePresets: 'Date Presets',
 		presetToday: 'Today',
@@ -44,13 +44,13 @@ export const dictionaries = {
 		presetThisYear: 'This year',
 		presetLastYear: 'Last year',
 		clearDate: 'Clear',
-		
+
 		// Dispositions
 		answered: 'Answered',
 		noAnswer: 'No Answer',
 		busy: 'Busy',
 		failed: 'Failed',
-		
+
 		// About
 		aboutApp: 'About',
 		aboutReimagining: 'This project is a modern reimagining of the classic Asterisk-CDR-Viewer-Mod.',
@@ -72,7 +72,7 @@ export const dictionaries = {
 		audio: 'Audio',
 		notes: 'Notes',
 		delete: 'Delete',
-		
+
 		// Table Empty State
 		noCallsFound: 'No records found for the applied filter.',
 
@@ -106,14 +106,14 @@ export const dictionaries = {
 		statFld: 'Fld',
 		statTotal: 'TOTAL',
 		statAsr: 'ASR',
-		
+
 		// Formatting
 		timeYear: 'y',
 		timeDay: 'd',
 		timeHour: 'h',
 		timeMin: 'm',
 		timeSec: 's',
-		
+
 		// Table Columns
 		colDate: 'Date',
 		colStatus: 'Status',
@@ -187,7 +187,9 @@ export const dictionaries = {
 		settingsDesc: 'Customize your dashboard appearance and data presentation.',
 		dateFormat: 'Date Format',
 		convertTimezone: 'Convert to Local Timezone',
-		convertTzDesc: 'Convert Asterisk server time to your browser\'s local timezone. Turn off to view raw server time. <br/><span class="opacity-75">(Note: If Asterisk has <code>usegmtime=yes</code>, the raw time is UTC)</span>',
+		serverTimezone: 'Logs recorded in timezone',
+		localTimezone: 'Your Local Timezone',
+		convertTzDesc: 'Convert Asterisk server time to your browser\'s local timezone. Turn off to view raw server time.',
 		displayOptions: 'Display Options',
 		showTechnicalDetails: 'Show Technical Details',
 		showTechDesc: 'Display an info icon with extra CDR fields (channel, app, etc).',
@@ -203,7 +205,7 @@ export const dictionaries = {
 		cancelEdit: 'Cancel Edit',
 		savedPresets: 'Saved Presets',
 		noPresetsSaved: 'No presets saved yet.',
-		
+
 		// Delete Modal
 		confirmDeletion: 'Confirm Deletion',
 		deleteWarning: 'Are you sure you want to delete this call record?',
@@ -211,7 +213,7 @@ export const dictionaries = {
 		smallFileWarning: 'The file does not meet the display conditions (size is less than {size} bytes)',
 		associatedFile: 'Associated File',
 		cancel: 'Cancel',
-		
+
 		// DB Stats
 		dbStats: 'Database',
 		totalRecords: 'Total Records',
@@ -247,8 +249,9 @@ export const dictionaries = {
 		presetUpdated: 'Preset updated',
 		presetCreated: 'Preset created',
 		noteSaved: 'Note saved successfully',
+		commentSaved: 'Comment saved successfully',
 		recordDeleted: 'Record deleted successfully',
-		
+
 		// Errors
 		errorLoadingData: 'Error loading data: ',
 		errorDeleting: 'Error deleting: ',
@@ -270,7 +273,7 @@ export const dictionaries = {
 	},
 	ru: {
 		// Navigation & Actions
-		records: 'Записи',
+		records: 'Журнал',
 		analytics: 'Аналитика',
 		refreshData: 'Обновить данные',
 		exportCsv: 'Экспорт CSV',
@@ -280,7 +283,7 @@ export const dictionaries = {
 		settings: 'Настройки',
 		search: 'Поиск',
 		reset: 'Сбросить',
-		
+
 		// Filters
 		dateRange: 'Период',
 		fromDate: 'С даты',
@@ -293,7 +296,7 @@ export const dictionaries = {
 		opAnd: 'И',
 		opOr: 'ИЛИ',
 		toggleLogic: 'Переключить логику поиска (И/ИЛИ)',
-		
+
 		// Date Presets
 		datePresets: 'Шаблоны дат',
 		presetToday: 'Сегодня',
@@ -308,7 +311,7 @@ export const dictionaries = {
 		presetThisYear: 'Текущий год',
 		presetLastYear: 'Прошлый год',
 		clearDate: 'Очистить',
-		
+
 		// Dispositions
 		answered: 'Отвечен',
 		noAnswer: 'Нет ответа',
@@ -339,7 +342,7 @@ export const dictionaries = {
 
 		// Table Empty State
 		noCallsFound: 'По заданному фильтру записей не найдено.',
-		
+
 		// Analytics
 		analyticsDashboard: 'Дашборд Аналитики',
 		zoomHint: '💡 Используйте мышь для зума и скролла графиков',
@@ -370,7 +373,7 @@ export const dictionaries = {
 		statFld: 'Ошб',
 		statTotal: 'ВСЕГО',
 		statAsr: 'ASR',
-		
+
 		// Formatting
 		timeYear: 'г',
 		timeDay: 'д',
@@ -426,7 +429,7 @@ export const dictionaries = {
 		techUserfield: 'Польз. поле (User Field)',
 		techRemoteIp: 'Удаленный IP',
 		techFilename: 'Файл записи',
-		
+
 		// Chart Info Tooltips
 		infoVolume: 'Показывает общее количество звонков по часам или дням. Цвета указывают на статус: Отвечен (Зеленый), Нет ответа (Желтый), Занято (Синий) и Ошибка (Красный). Полезно для выявления проблем со связью.',
 		infoDispo: 'Отображает точное соотношение всех статусов вызовов за выбранный период. Быстрый способ определить ваш ASR (Answer Seizure Ratio) и общее здоровье PBX.',
@@ -451,7 +454,9 @@ export const dictionaries = {
 		settingsDesc: 'Настройте внешний вид и отображение данных дашборда.',
 		dateFormat: 'Формат даты',
 		convertTimezone: 'Конвертировать в локальное время',
-		convertTzDesc: 'Преобразовывать серверное время Asterisk в локальное время вашего браузера. Отключите, чтобы видеть время сервера. <br/><span class="opacity-75">(Примечание: Если в Asterisk <code>usegmtime=yes</code>, время сервера - UTC)</span>',
+		serverTimezone: 'Логи записаны в часовом поясе',
+		localTimezone: 'Ваш локальный часовой пояс',
+		convertTzDesc: 'Преобразовывать серверное время Asterisk в локальное время вашего браузера. Отключите, чтобы видеть время сервера.',
 		displayOptions: 'Отображение',
 		showTechnicalDetails: 'Показывать тех. детали',
 		showTechDesc: 'Показывать иконку "i" с дополнительными полями CDR (channel, app и т.д.).',
@@ -467,7 +472,7 @@ export const dictionaries = {
 		cancelEdit: 'Отменить',
 		savedPresets: 'Сохраненные пресеты',
 		noPresetsSaved: 'Пресеты пока не сохранены.',
-		
+
 		// Delete Modal
 		confirmDeletion: 'Подтверждение',
 		deleteWarning: 'Вы уверены, что хотите удалить эту запись звонка?',
@@ -475,7 +480,7 @@ export const dictionaries = {
 		smallFileWarning: 'Файл не соответствует условиям отображения (имеет размер менее {size} байт)',
 		associatedFile: 'Связанный файл',
 		cancel: 'Отмена',
-		
+
 		// DB Stats
 		dbStats: 'База данных',
 		totalRecords: 'Всего звонков',
@@ -511,8 +516,9 @@ export const dictionaries = {
 		presetUpdated: 'Пресет обновлен',
 		presetCreated: 'Пресет создан',
 		noteSaved: 'Заметка успешно сохранена',
+		commentSaved: 'Комментарий успешно сохранен',
 		recordDeleted: 'Запись успешно удалена',
-		
+
 		// Errors
 		errorLoadingData: 'Ошибка загрузки: ',
 		errorDeleting: 'Ошибка удаления: ',
@@ -543,7 +549,7 @@ import { settings } from './settings.svelte.ts';
 
 export function initI18n() {
 	if (!browser) return;
-	
+
 	const savedPref = settings.languagePref;
 	if (savedPref && savedPref !== 'system') {
 		currentLocale = savedPref as Locale;
@@ -555,7 +561,7 @@ export function initI18n() {
 
 export function setLanguagePreference(pref: PreferenceLocale) {
 	if (!browser) return;
-	
+
 	settings.languagePref = pref;
 	if (pref === 'system') {
 		currentLocale = navigator.language.startsWith('ru') ? 'ru' : 'en';

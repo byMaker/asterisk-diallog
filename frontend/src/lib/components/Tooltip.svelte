@@ -62,7 +62,7 @@
 	{#if show}
 		<div 
 			transition:fade={{ duration: 150 }}
-			class={`absolute z-[9999] px-2.5 py-1.5 text-xs font-medium text-white bg-slate-800 dark:bg-slate-700 rounded-lg shadow-lg whitespace-nowrap pointer-events-none 
+			class={`absolute z-[9999] px-2.5 py-1.5 text-xs font-medium text-white bg-slate-800 dark:bg-slate-700 rounded-lg shadow-lg w-max max-w-[200px] whitespace-normal break-words text-center pointer-events-none 
 				${currentPosition === 'top' ? 'bottom-full mb-2' : ''}
 				${currentPosition === 'bottom' ? 'top-full mt-2' : ''}
 				${(currentPosition === 'top' || currentPosition === 'bottom') && align === 'center' ? 'left-1/2 -translate-x-1/2' : ''}

@@ -116,7 +116,7 @@
 
 <svelte:window bind:innerWidth />
 
-<form class="flex flex-col gap-4 bg-white dark:bg-[#1a2234] border-y sm:border border-slate-200 dark:border-[#374151] p-3 sm:p-5 rounded-none sm:rounded-2xl shadow-sm z-30 relative" onsubmit={onSubmit}>
+<form class="flex flex-col gap-4 bg-white dark:bg-[#1a2234] sm:bg-transparent sm:dark:bg-transparent border-y sm:border-none border-slate-200 dark:border-[#374151] p-3 sm:p-0 shadow-sm sm:shadow-none z-30 relative" onsubmit={onSubmit}>
 	<div class="grid grid-cols-2 md:grid-cols-4 2xl:grid-cols-7 gap-3 items-end overflow-visible">
 		<div class="form-group col-span-2 flex items-center gap-1.5">
 			<div class="relative flex-1 min-w-0">

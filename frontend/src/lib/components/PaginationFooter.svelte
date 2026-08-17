@@ -43,7 +43,7 @@
 	}
 </script>
 
-<div class="flex items-center flex-wrap justify-center xl:justify-end gap-3 sm:gap-6 w-full">
+<div class="flex items-center flex-wrap justify-center lg:justify-end gap-3 sm:gap-6 w-full">
 	<div class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium">
 		<div class="relative" bind:this={paginationDropdownRef}>
 			<button 

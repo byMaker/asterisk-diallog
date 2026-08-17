@@ -274,15 +274,15 @@
 				/>
 			
 				{#if settings.activeTab === 'records' && store.calls.length > 0}
-					<div class="px-4 py-3 border-t border-slate-200 dark:border-[#27272a] flex flex-wrap items-center justify-center xl:justify-between gap-4 sm:gap-6 bg-white dark:bg-[#18181b]">
+					<div class="px-4 py-3 border-t border-slate-200 dark:border-[#27272a] flex flex-wrap items-center justify-center lg:justify-between gap-4 sm:gap-6 bg-white dark:bg-[#18181b]">
 						
 						<!-- Summary Left Side -->
 						{#if store.callSummary && store.totalSummaryCalls > 0}
-							<div class="flex items-center shrink-0 w-full xl:w-auto justify-center xl:justify-start border-b border-slate-100 dark:border-slate-800/50 xl:border-b-0 pb-4 xl:pb-0 mb-1 xl:mb-0">
-								<div class="flex flex-wrap items-center justify-center xl:justify-start gap-4 sm:gap-5 py-0.5 w-full">
+							<div class="flex items-center shrink-0 w-full lg:w-auto justify-center lg:justify-start border-b border-slate-100 dark:border-slate-800/50 lg:border-b-0 pb-4 lg:pb-0 mb-1 lg:mb-0">
+								<div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 sm:gap-5 py-0.5 w-full">
 									<!-- Status Bar -->
-									<div class="flex flex-col w-full xl:flex-1 min-w-[280px] sm:min-w-[340px] max-w-[600px] border-b xl:border-b-0 xl:border-r border-slate-200 dark:border-slate-700/50 pb-3 xl:pb-0 xl:pr-6 gap-1.5">
-										<div class="h-4 flex flex-wrap justify-center xl:justify-start items-center gap-3 sm:gap-5 text-[11px] font-medium text-slate-600 dark:text-slate-400 leading-none">
+									<div class="flex flex-col w-full lg:w-auto min-w-[280px] sm:min-w-[300px] max-w-[600px] border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-700/50 pb-3 lg:pb-0 lg:pr-6 gap-1.5">
+										<div class="h-4 flex flex-wrap justify-center lg:justify-start items-center gap-3 sm:gap-5 text-[11px] font-medium text-slate-600 dark:text-slate-400 leading-none">
 											<Tooltip text={t('answered')}><span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-500 mb-[1px]"></span>{t('statAns')}: {store.callSummary.answered_count}</span></Tooltip>
 											<Tooltip text={t('noAnswer')}><span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-blue-500 mb-[1px]"></span>{t('statNoA')}: {store.callSummary.no_answer_count}</span></Tooltip>
 											<Tooltip text={t('busy')}><span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-orange-500 mb-[1px]"></span>{t('statBsy')}: {store.callSummary.busy_count}</span></Tooltip>
@@ -307,7 +307,7 @@
 									</div>
 
 									<!-- Total Calls -->
-									<div class="flex flex-col items-center xl:items-start">
+									<div class="flex flex-col items-center lg:items-start">
 										<div class="h-4 flex items-center">
 											<span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 leading-none">{t('statTotal')}</span>
 										</div>
@@ -317,7 +317,7 @@
 									</div>
 
 									<!-- ASR -->
-									<div class="flex flex-col items-center xl:items-start">
+									<div class="flex flex-col items-center lg:items-start">
 										<div class="h-4 flex items-center">
 											<span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 leading-none">{t('statAsr')}</span>
 										</div>
@@ -327,7 +327,7 @@
 									</div>
 
 									<!-- Talk Time -->
-									<div class="flex flex-col items-center xl:items-start">
+									<div class="flex flex-col items-center lg:items-start">
 										<div class="h-4 flex items-center">
 											<Tooltip text={t('avgTotalTime')}><span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 leading-none">{t('avgTotalTime')}</span></Tooltip>
 										</div>
@@ -341,7 +341,7 @@
 						{/if}
 
 						<!-- Pagination Right Side -->
-						<div class="w-full xl:w-auto flex justify-center xl:justify-end">
+						<div class="w-full lg:w-auto flex justify-center lg:justify-end">
 							<PaginationFooter 
 								bind:itemsPerPage={settings.itemsPerPage}
 								bind:currentPage={store.currentPage}

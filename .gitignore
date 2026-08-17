@@ -30,10 +30,14 @@ data/*
 
 # Another App
 Asterisk-CDR-Viewer-Mod
-AI_RULES.md
 generate_demo.py
 demo_data.sql
 asterisk_demo_data.sql
 
 # Media
 recordings/
+
+# Tests
+coverage/
+
+.agents/

@@ -5,13 +5,8 @@ export function parseDateTime(dateString: string, dateFormat: string, convertTim
 	if (!ds) return { date: '', time: '' };
 	
 	if (!convertTimezone) {
-		const plusIdx = ds.indexOf('+');
-		const zIdx = ds.indexOf('Z');
-		if (plusIdx !== -1) {
-			ds = ds.substring(0, plusIdx);
-		} else if (zIdx !== -1) {
-			ds = ds.substring(0, zIdx);
-		}
+		// Remove Z, +xx:xx, or -xx:xx to force parsing as local time
+		ds = ds.replace(/(Z|[+-]\d{2}:\d{2})$/, '');
 	}
 	
 	const d = new Date(ds);

@@ -38,6 +38,7 @@
 	let activeTab = $state<'general' | 'presets' | 'dbStats' | 'about'>('general');
 	let isLicenseModalOpen = $state(false);
 	let appVersion = $state('');
+	let serverTimezone = $state('UTC');
 
 	let dbStatsData = $state<any>(null);
 	let dbStatsLoading = $state(false);
@@ -46,6 +47,7 @@
 		api.getSystemVersion()
 			.then(data => {
 				if (data.version) appVersion = `v${data.version}`;
+				if (data.timezone) serverTimezone = data.timezone;
 			})
 			.catch(err => console.error('Failed to fetch version:', err));
 	});
@@ -414,8 +416,20 @@
 					</div>
 					<div class="flex items-center justify-between pt-2 border-b border-slate-100 dark:border-slate-800 pb-3">
 						<div>
-							<label for="convert-timezone" class="text-xs font-semibold text-slate-800 dark:text-slate-200">{t('convertTimezone')}</label>
-							<p class="text-[10px] text-slate-500 mt-0.5">{@html t('convertTzDesc')}</p>
+							<label for="convert-timezone" class="text-xs font-semibold text-slate-800 dark:text-slate-200">
+								{t('convertTimezone')}
+							</label>
+							<div class="mt-2 flex flex-col gap-1.5 bg-slate-50 dark:bg-slate-800/30 p-2 rounded-lg border border-slate-200 dark:border-slate-700/50">
+								<div class="flex items-center justify-between text-[10px]">
+									<span class="text-slate-500 dark:text-slate-400">{t('serverTimezone')}:</span>
+									<span class="font-mono font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-[#09090b] px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700 shadow-sm">{serverTimezone}</span>
+								</div>
+								<div class="flex items-center justify-between text-[10px]">
+									<span class="text-slate-500 dark:text-slate-400">{t('localTimezone')}:</span>
+									<span class="font-mono font-medium text-teal-600 dark:text-teal-400 bg-white dark:bg-[#09090b] px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700 shadow-sm">{Intl.DateTimeFormat().resolvedOptions().timeZone}</span>
+								</div>
+							</div>
+							<p class="text-[10px] text-slate-500 mt-2">{@html t('convertTzDesc')}</p>
 						</div>
 						<label class="relative inline-flex items-center cursor-pointer ml-3">
 							<input type="checkbox" id="convert-timezone" class="sr-only peer" bind:checked={convertTimezone}>
