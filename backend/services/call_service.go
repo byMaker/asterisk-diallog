@@ -25,32 +25,51 @@ type CallFilterParams struct {
 	SortBy  string
 	SortDir string
 	Timezone string
+	GroupByLinkedid bool
 }
 
-func getPatternCondition(field string, input string) (string, interface{}) {
+func getPatternCondition(fields []string, input string) (string, []interface{}) {
+	var sqlParts []string
+	var args []interface{}
+	
+	pattern := input
+	isLike := false
 	if strings.Contains(input, "*") || strings.Contains(input, "?") {
-		pattern := strings.ReplaceAll(input, "*", "%")
+		pattern = strings.ReplaceAll(input, "*", "%")
 		pattern = strings.ReplaceAll(pattern, "?", "_")
-		return field + " LIKE ?", pattern
+		isLike = true
 	}
-	return field + " = ?", input
+
+	for _, field := range fields {
+		if isLike {
+			sqlParts = append(sqlParts, field+" LIKE ?")
+		} else {
+			sqlParts = append(sqlParts, field+" = ?")
+		}
+		args = append(args, pattern)
+	}
+	
+	return "(" + strings.Join(sqlParts, " OR ") + ")", args
 }
 
 func BuildFilterQuery(params CallFilterParams) *gorm.DB {
 	query := database.DB.Model(&models.CDR{})
 
 	if params.Src != "" && params.Dst != "" && params.SrcDstOp == "or" {
-		srcSQL, srcArg := getPatternCondition("src", params.Src)
-		dstSQL, dstArg := getPatternCondition("dst", params.Dst)
-		query = query.Where(database.DB.Where(srcSQL, srcArg).Or(dstSQL, dstArg))
+		srcSQL, srcArgs := getPatternCondition([]string{"src", "channel"}, params.Src)
+		dstSQL, dstArgs := getPatternCondition([]string{"dst", "dstchannel"}, params.Dst)
+		
+		allArgs := append([]interface{}{}, srcArgs...)
+		allArgs = append(allArgs, dstArgs...)
+		query = query.Where(srcSQL+" OR "+dstSQL, allArgs...)
 	} else {
 		if params.Src != "" {
-			sql, arg := getPatternCondition("src", params.Src)
-			query = query.Where(sql, arg)
+			sql, args := getPatternCondition([]string{"src", "channel"}, params.Src)
+			query = query.Where(sql, args...)
 		}
 		if params.Dst != "" {
-			sql, arg := getPatternCondition("dst", params.Dst)
-			query = query.Where(sql, arg)
+			sql, args := getPatternCondition([]string{"dst", "dstchannel"}, params.Dst)
+			query = query.Where(sql, args...)
 		}
 	}
 	if params.Disposition != "" {

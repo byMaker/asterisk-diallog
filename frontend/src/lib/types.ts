@@ -21,6 +21,11 @@ export interface CallRecord {
 	comment: string;
 	hidden_filename?: string;
 	min_size_limit?: number;
+	legs_count?: number;
+	linkedid?: string;
+	expanded?: boolean;
+	legs?: CallRecord[];
+	loading_legs?: boolean;
 }
 
 export interface CallSummary {

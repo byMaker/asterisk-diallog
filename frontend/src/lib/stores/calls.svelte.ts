@@ -84,6 +84,7 @@ export class CallsStore {
 		if (this.filterSearch) params.append('search', this.filterSearch);
 		
 		if (settings.hideDuplicates) params.append('hide_duplicates', 'true');
+		if (settings.groupCallsByLinkedId) params.append('group_by_linkedid', 'true');
 		
 		if (settings.globalDateLimitEnabled && settings.globalDateLimitDate) {
 			params.append('global_date_from', settings.globalDateLimitDate);

@@ -12,12 +12,14 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 func RegisterCallRoutes(r *gin.Engine) {
 	api := r.Group("/api")
 	
 	api.GET("/calls", GetCalls)
+	api.GET("/calls/legs/:linkedid", GetCallLegs)
 	api.PUT("/calls/:id/comment", UpdateComment)
 	api.GET("/audio/*filepath", ServeAudio)
 	api.HEAD("/audio/*filepath", ServeAudio)
@@ -140,9 +142,10 @@ func GetCalls(c *gin.Context) {
 		HideDuplicates: c.Query("hide_duplicates") == "true",
 		GlobalDateFrom: c.Query("global_date_from"),
 		Timezone:       c.Query("tz"),
+		GroupByLinkedid: c.Query("group_by_linkedid") == "true",
 	}
 	
-	query := services.BuildFilterQuery(params)
+	filteredQuery := services.BuildFilterQuery(params)
 
 	limitStr := c.Query("limit")
 	pageStr := c.Query("page")
@@ -157,9 +160,16 @@ func GetCalls(c *gin.Context) {
 	}
 
 	var total int64
-	if err := query.Count(&total).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
+	if params.GroupByLinkedid {
+		if err := filteredQuery.Session(&gorm.Session{}).Distinct("IF(linkedid = '' OR linkedid IS NULL, CAST(id AS CHAR), linkedid)").Count(&total).Error; err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
+	} else {
+		if err := filteredQuery.Count(&total).Error; err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
 	}
 
 	var summary struct {
@@ -207,9 +217,39 @@ func GetCalls(c *gin.Context) {
 	orderClause := sortBy + " " + sortDir
 
 	offset := (page - 1) * limit
-	if err := query.Order(orderClause).Offset(offset).Limit(limit).Find(&calls).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
+	
+	var query *gorm.DB
+	if params.GroupByLinkedid {
+		subQuery := filteredQuery.Select("IF(linkedid = '' OR linkedid IS NULL, CAST(id AS CHAR), linkedid)")
+		query = database.DB.Model(&models.CDR{}).Where("IF(linkedid = '' OR linkedid IS NULL, CAST(id AS CHAR), linkedid) IN (?)", subQuery)
+		
+		aggSelect := `MIN(id) as id,
+			linkedid,
+			MIN(calldate) as calldate,
+			SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(src, '') ORDER BY calldate ASC, id ASC SEPARATOR '|'), '|', 1) as src,
+			SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(dst, '') ORDER BY CASE WHEN LENGTH(dst) BETWEEN 1 AND 5 THEN 0 ELSE 1 END, calldate DESC, id DESC SEPARATOR '|'), '|', 1) as dst,
+			SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(dcontext, '') ORDER BY calldate ASC, id ASC SEPARATOR '|'), '|', 1) as dcontext,
+			SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(channel, '') ORDER BY calldate ASC, id ASC SEPARATOR '|'), '|', 1) as channel,
+			SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(dstchannel, '') ORDER BY calldate DESC, id DESC SEPARATOR '|'), '|', 1) as dstchannel,
+			SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(lastapp, '') ORDER BY calldate DESC, id DESC SEPARATOR '|'), '|', 1) as lastapp,
+			SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(remoteip, '') ORDER BY calldate ASC, id ASC SEPARATOR '|'), '|', 1) as remoteip,
+			(MAX(UNIX_TIMESTAMP(calldate) + duration) - MIN(UNIX_TIMESTAMP(calldate))) as duration,
+			SUM(billsec) as billsec,
+			GROUP_CONCAT(disposition ORDER BY calldate ASC SEPARATOR ' -> ') as disposition,
+			COUNT(id) as legs_count,
+			SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(userfield, '') ORDER BY calldate DESC, id DESC SEPARATOR '|'), '|', 1) as userfield,
+			SUBSTRING_INDEX(GROUP_CONCAT(filename ORDER BY CASE WHEN filename != '' AND filename != 'none' THEN 0 ELSE 1 END, calldate ASC SEPARATOR '|'), '|', 1) as filename`
+		
+		if err := query.Select(aggSelect).Group("IF(linkedid = '' OR linkedid IS NULL, CAST(id AS CHAR), linkedid)").Order(orderClause).Offset(offset).Limit(limit).Find(&calls).Error; err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
+	} else {
+		query = filteredQuery
+		if err := query.Order(orderClause).Offset(offset).Limit(limit).Find(&calls).Error; err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
 	}
 
 	monitorDir := os.Getenv("MONITOR_DIR")
@@ -269,4 +309,49 @@ func UpdateComment(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"message": "Comment updated"})
+}
+
+func GetCallLegs(c *gin.Context) {
+	linkedid := c.Param("linkedid")
+	if linkedid == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "linkedid required"})
+		return
+	}
+
+	var legs []models.CDR
+	if err := database.DB.Where("linkedid = ?", linkedid).Order("calldate ASC").Find(&legs).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	monitorDir := os.Getenv("MONITOR_DIR")
+	if monitorDir == "" {
+		monitorDir = "/var/spool/asterisk/monitor"
+	}
+	minSizeStr := os.Getenv("MIN_AUDIO_SIZE_BYTES")
+	var minSize int64 = 0
+	if minSizeStr != "" {
+		minSize, _ = strconv.ParseInt(minSizeStr, 10, 64)
+	}
+
+	for i := range legs {
+		if legs[i].Filename != "" && legs[i].Filename != "none" {
+			baseFilename := strings.TrimSuffix(legs[i].Filename, filepath.Ext(legs[i].Filename))
+			relPath, info, err := FindAudioFile(monitorDir, baseFilename, legs[i].Calldate)
+
+			if err == nil {
+				if info.Size() >= minSize {
+					legs[i].Filename = relPath
+				} else {
+					legs[i].HiddenFilename = relPath
+					legs[i].MinSizeLimit = minSize
+					legs[i].Filename = "" // too small
+				}
+			} else {
+				legs[i].Filename = "" // not found
+			}
+		}
+	}
+
+	c.JSON(http.StatusOK, legs)
 }

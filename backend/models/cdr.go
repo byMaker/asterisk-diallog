@@ -35,6 +35,7 @@ type CDR struct {
 	Comment        string    `json:"comment" gorm:"column:comment;type:text"`
 	HiddenFilename string    `json:"hidden_filename,omitempty" gorm:"-"`
 	MinSizeLimit   int64     `json:"min_size_limit,omitempty" gorm:"-"`
+	LegsCount      int       `json:"legs_count,omitempty" gorm:"->"`
 }
 
 func (CDR) TableName() string {

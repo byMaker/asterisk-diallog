@@ -33,6 +33,11 @@ export const api = {
 		return handleResponse(res);
 	},
 
+	async getCallLegs(linkedid: string) {
+		const res = await fetch(`${BASE_URL}/api/calls/legs/${encodeURIComponent(linkedid)}`);
+		return handleResponse(res);
+	},
+
 	async getSystemConfig() {
 		const res = await fetch(`${BASE_URL}/api/config`);
 		return handleResponse(res);

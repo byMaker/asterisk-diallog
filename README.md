@@ -12,7 +12,7 @@ This project is a modern reimagining of the classic [Asterisk-CDR-Viewer-Mod](ht
 **Author's Note:**
 > *"The idea for this project was born out of necessity. The original viewer hasn't received updates in a long time, yet its core functionality remains incredibly relevant and highly demanded by system administrators today. I decided to bring this essential tool into the modern web era."*
 
-Built entirely using the **vibe coding** approach, powered by the **Gemini 3.1 Pro** AI model.
+Conceived, designed, and manually orchestrated by me, with **Gemini 3.1 Pro** serving as a powerful AI coding partner.
 
 ---
 

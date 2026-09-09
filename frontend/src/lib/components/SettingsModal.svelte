@@ -316,6 +316,12 @@
 			{t('dbStats')}
 		</button>
 		<button 
+			class={`px-4 py-2 text-sm font-medium border-b-2 transition-colors shrink-0 ${activeTab === 'aggregation' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'}`}
+			onclick={() => activeTab = 'aggregation'}
+		>
+			{t('callAggregationTab')}
+		</button>
+		<button 
 			class={`px-4 py-2 text-sm font-medium border-b-2 transition-colors shrink-0 ${activeTab === 'about' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'}`}
 			onclick={() => activeTab = 'about'}
 		>
@@ -383,7 +389,23 @@
 					</button>
 				</div>
 			</div>
+
+			<div class="bg-slate-50 dark:bg-[#1f1f22] border border-slate-200 dark:border-[#27272a] rounded-xl p-4 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)]">
+				<h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3 flex items-center gap-2">
+					{t('dateFormat')}
+				</h4>
+				<div class="form-group relative">
+					<Select 
+						title={t('dateFormat')}
+						bind:value={dateFormat}
+						options={[
+							{ value: 'DD.MM.YYYY', label: 'DD.MM.YYYY (31.12.2025)' },
+							{ value: 'YYYY-MM-DD', label: 'YYYY-MM-DD (2025-12-31)' }
+						]}
+					/>
 				</div>
+			</div>
+		</div>
 				
 				<!-- Column 2: Display Options -->
 				<div class="space-y-5">
@@ -416,18 +438,6 @@
 						</label>
 					</div>
 
-					<div class="form-group relative pt-1 pb-4 border-b border-slate-100 dark:border-slate-800">
-						<!-- svelte-ignore a11y_label_has_associated_control -->
-						<label class="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-2">{t('dateFormat')}</label>
-						<Select 
-							title={t('dateFormat')}
-							bind:value={dateFormat}
-							options={[
-								{ value: 'DD.MM.YYYY', label: 'DD.MM.YYYY (31.12.2025)' },
-								{ value: 'YYYY-MM-DD', label: 'YYYY-MM-DD (2025-12-31)' }
-							]}
-						/>
-					</div>
 					<div class="flex items-center justify-between pt-2 border-b border-slate-100 dark:border-slate-800 pb-3">
 						<div>
 							<label for="show-tech-details" class="text-xs font-semibold text-slate-800 dark:text-slate-200">{t('showTechnicalDetails')}</label>
@@ -634,6 +644,40 @@
 								{/if}
 							</div>
 						</div>
+					</div>
+				</div>
+			</div>
+		{:else if activeTab === 'aggregation'}
+			<div class="space-y-6">
+				<!-- Queue Spam Settings -->
+				<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+					<div class="p-4 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
+						<div class="flex items-center gap-2">
+							<svg class="w-5 h-5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+							<h3 class="font-semibold text-slate-900 dark:text-white">{t('callAggregationTab')}</h3>
+						</div>
+					</div>
+					<div class="p-5 space-y-2">
+						<label class="flex items-start p-4 border border-slate-200 dark:border-slate-700 rounded-xl cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors group">
+							<div class="flex-1 pr-6">
+								<div class="font-medium text-slate-900 dark:text-white">{t('groupLinkedCalls')}</div>
+								<div class="text-sm text-slate-500 mt-1">{t('groupLinkedCallsDesc')}</div>
+							</div>
+							<div class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors mt-1 focus-within:ring-2 focus-within:ring-teal-500 focus-within:ring-offset-2 dark:focus-within:ring-offset-slate-900" class:bg-teal-500={settings.groupCallsByLinkedId} class:bg-slate-200={!settings.groupCallsByLinkedId} class:dark:bg-slate-700={!settings.groupCallsByLinkedId}>
+								<input type="checkbox" bind:checked={settings.groupCallsByLinkedId} class="peer sr-only" />
+								<span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform peer-checked:translate-x-6 peer-checked:bg-white" class:translate-x-1={!settings.groupCallsByLinkedId}></span>
+							</div>
+						</label>
+						<label class="flex items-start p-4 border border-slate-200 dark:border-slate-700 rounded-xl cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors group">
+							<div class="flex-1 pr-6">
+								<div class="font-medium text-slate-900 dark:text-white">{t('hideQueueSpam')}</div>
+								<div class="text-sm text-slate-500 mt-1">{t('hideQueueSpamDesc')}</div>
+							</div>
+							<div class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors mt-1 focus-within:ring-2 focus-within:ring-teal-500 focus-within:ring-offset-2 dark:focus-within:ring-offset-slate-900" class:bg-teal-500={settings.hideQueueSpam} class:bg-slate-200={!settings.hideQueueSpam} class:dark:bg-slate-700={!settings.hideQueueSpam}>
+								<input type="checkbox" bind:checked={settings.hideQueueSpam} class="peer sr-only" />
+								<span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform peer-checked:translate-x-6 peer-checked:bg-white" class:translate-x-1={!settings.hideQueueSpam}></span>
+							</div>
+						</label>
 					</div>
 				</div>
 			</div>

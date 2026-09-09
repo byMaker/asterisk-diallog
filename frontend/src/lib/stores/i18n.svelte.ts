@@ -146,6 +146,27 @@ export const dictionaries = {
 		colNotes: 'Notes',
 		colDelete: 'Delete',
 
+		// Call Legs
+		legQueue: 'Queue',
+		legDial: 'Dial',
+		legPlayback: 'Playback',
+		legHangup: 'Hangup',
+		legSystem: 'System',
+
+		// Empty Destination Placeholders
+		destDial: 'Subscriber',
+		destIVR: 'Voice Menu',
+		destQueue: 'Queue',
+		destHangup: 'Hangup',
+		destVoicemail: 'Voicemail',
+		destRecord: 'Recording',
+		destSystem: 'System',
+		colAction: 'Action',
+		colChannels: 'Channels',
+		steps: 'events',
+		channelIn: 'In',
+		channelOut: 'Out',
+
 		// Technical Details
 		techStart: 'Start',
 		techAnswer: 'Answer',
@@ -205,6 +226,13 @@ export const dictionaries = {
 		cancelEdit: 'Cancel Edit',
 		savedPresets: 'Saved Presets',
 		noPresetsSaved: 'No presets saved yet.',
+
+		// Call Aggregation
+		callAggregationTab: 'Call Aggregation (Experimental)',
+		hideQueueSpam: 'Hide Queue Spam',
+		hideQueueSpamDesc: 'Hides intermediate "NO ANSWER" attempts from Queues in the timeline view, leaving only meaningful call legs.',
+		groupLinkedCalls: 'Group Linked Calls',
+		groupLinkedCallsDesc: 'Collapses transfers and forwards into a single row.',
 
 		// Delete Modal
 		confirmDeletion: 'Confirm Deletion',
@@ -413,6 +441,27 @@ export const dictionaries = {
 		colNotes: 'Заметки',
 		colDelete: 'Удалить',
 
+		// Call Legs
+		legQueue: 'Очередь',
+		legDial: 'Звонок',
+		legPlayback: 'Аудио (IVR)',
+		legHangup: 'Завершение',
+		legSystem: 'Система',
+
+		// Empty Destination Placeholders
+		destDial: 'Абонент',
+		destIVR: 'Голосовое меню',
+		destQueue: 'Очередь',
+		destHangup: 'Завершение',
+		destVoicemail: 'Автоответчик',
+		destRecord: 'Запись разговора',
+		destSystem: 'Обработка (Система)',
+		colAction: 'Действие',
+		colChannels: 'Каналы',
+		steps: 'событий',
+		channelIn: 'Вх',
+		channelOut: 'Исх',
+
 		// Technical Details
 		techStart: 'Начало',
 		techAnswer: 'Ответ',
@@ -472,6 +521,13 @@ export const dictionaries = {
 		cancelEdit: 'Отменить',
 		savedPresets: 'Сохраненные пресеты',
 		noPresetsSaved: 'Пресеты пока не сохранены.',
+
+		// Call Aggregation
+		callAggregationTab: 'Агрегация вызовов (Экспериментально)',
+		hideQueueSpam: 'Скрыть спам очереди',
+		hideQueueSpamDesc: 'Скрывает промежуточные попытки дозвона очереди (статус NO ANSWER) в раскрывающемся списке шагов, оставляя только полезные этапы звонка.',
+		groupLinkedCalls: 'Группировать сложные вызовы',
+		groupLinkedCallsDesc: 'Сворачивает трансферы и переадресации в одну строку.',
 
 		// Delete Modal
 		confirmDeletion: 'Подтверждение',

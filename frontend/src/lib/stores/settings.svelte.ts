@@ -57,6 +57,14 @@ class SettingsStore {
 	#searchPresets = $state<any[]>(browser ? JSON.parse(localStorage.getItem('searchPresets') || '[]') : []);
 	get searchPresets() { return this.#searchPresets; }
 	set searchPresets(v: any[]) { this.#searchPresets = v; if (browser) localStorage.setItem('searchPresets', JSON.stringify(v)); }
+
+	#groupCallsByLinkedId = $state(browser ? (localStorage.getItem('groupCallsByLinkedId') !== 'false') : true);
+	get groupCallsByLinkedId() { return this.#groupCallsByLinkedId; }
+	set groupCallsByLinkedId(v: boolean) { this.#groupCallsByLinkedId = v; if (browser) localStorage.setItem('groupCallsByLinkedId', v ? 'true' : 'false'); }
+
+	#hideQueueSpam = $state(browser ? (localStorage.getItem('hideQueueSpam') === 'true') : false);
+	get hideQueueSpam() { return this.#hideQueueSpam; }
+	set hideQueueSpam(v: boolean) { this.#hideQueueSpam = v; if (browser) localStorage.setItem('hideQueueSpam', v ? 'true' : 'false'); }
 }
 
 export const settings = new SettingsStore();

@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { api } from '$lib/api';
 	import { t } from '$lib/stores/i18n.svelte';
+	import { settings } from '$lib/stores/settings.svelte';
 	import Tooltip from '$lib/components/Tooltip.svelte';
 	import TableSkeleton from './TableSkeleton.svelte';
 	import InfoPopover from '$lib/components/InfoPopover.svelte';
@@ -41,6 +43,47 @@
 		playAudio: (call: CallRecord) => void;
 		addComment: (call: CallRecord) => void;
 	}>();
+
+	async function toggleExpand(call: CallRecord) {
+		call.expanded = !call.expanded;
+		if (call.expanded && !call.legs) {
+			if (!call.linkedid) {
+				console.warn('Cannot fetch legs: linkedid is empty');
+				return;
+			}
+			call.loading_legs = true;
+			try {
+				const legs = await api.getCallLegs(call.linkedid);
+				call.legs = legs;
+			} catch (e) {
+				console.error(e);
+			} finally {
+				call.loading_legs = false;
+			}
+		}
+	}
+
+	function getReadableDestination(leg: CallLeg): string {
+		if (leg.dst && leg.dst !== 's') return leg.dst;
+		
+		const app = (leg.lastapp || '').toLowerCase();
+		if (app.includes('dial')) return t('destDial');
+		if (app.includes('playback') || app.includes('background') || leg.userfield === 'IVR') return t('destIVR');
+		if (app.includes('queue')) return t('destQueue');
+		if (app.includes('hangup')) return t('destHangup');
+		if (app.includes('voicemail')) return t('destVoicemail');
+		if (app.includes('record') || app.includes('mixmonitor')) return t('destRecord');
+		
+		return t('destSystem');
+	}
+
+	function translateDisposition(disp: string): string {
+		if (disp.includes('ANSWERED')) return t('answered');
+		if (disp.includes('NO ANSWER')) return t('noAnswer');
+		if (disp.includes('BUSY')) return t('busy');
+		if (disp.includes('FAILED')) return t('failed');
+		return disp;
+	}
 </script>
 
 <div class="table-container lg:min-h-0 lg:overflow-y-auto">
@@ -104,18 +147,7 @@
 						{@render sortIcon('lastapp')}
 					</button>
 				</th>
-				<th class="table-th hidden xl:table-cell max-w-[150px] truncate">
-					<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('channel')}>
-						{t('colInChannel')}
-						{@render sortIcon('channel')}
-					</button>
-				</th>
-				<th class="table-th hidden xl:table-cell max-w-[150px] truncate">
-					<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('dstchannel')}>
-						{t('colOutChannel')}
-						{@render sortIcon('dstchannel')}
-					</button>
-				</th>
+				<!-- removed channel columns -->
 				<th class="table-th hidden xl:table-cell">
 					<button class="flex items-center gap-1.5 font-semibold hover:text-slate-900 dark:hover:text-slate-200 transition-colors group" onclick={() => handleSort('remoteip')}>
 						{t('remoteIp')}
@@ -146,23 +178,50 @@
 			{:else}
 				{#each calls as call (call.id)}
 					{@const dt = formatDateTime(call.calldate)}
-					{@const statusBg = call.disposition === 'ANSWERED' ? 'bg-teal-50 dark:bg-[#173030] sm:bg-transparent sm:dark:bg-transparent' :
-										   call.disposition === 'NO ANSWER' ? 'bg-blue-50 dark:bg-[#1d283c] sm:bg-transparent sm:dark:bg-transparent' :
-										   call.disposition === 'BUSY' ? 'bg-orange-50 dark:bg-[#3a261a] sm:bg-transparent sm:dark:bg-transparent' :
+					{@const statusBg = call.disposition.includes('ANSWERED') ? 'bg-teal-50 dark:bg-[#173030] sm:bg-transparent sm:dark:bg-transparent' :
+										   call.disposition.includes('NO ANSWER') ? 'bg-blue-50 dark:bg-[#1d283c] sm:bg-transparent sm:dark:bg-transparent' :
+										   call.disposition.includes('BUSY') ? 'bg-orange-50 dark:bg-[#3a261a] sm:bg-transparent sm:dark:bg-transparent' :
 										   'bg-red-50 dark:bg-[#381f21] sm:bg-transparent sm:dark:bg-transparent'}
+					{@const badgeBg = call.disposition.includes('ANSWERED') ? 'bg-teal-500' :
+											call.disposition.includes('NO ANSWER') ? 'bg-blue-500' :
+											call.disposition.includes('BUSY') ? 'bg-orange-500' :
+											'bg-red-500'}
 					<tr class="table-row group">
 						<td class={`table-td sticky left-0 z-10 !border-r-0 shadow-[inset_-1px_0_0_0_#e2e8f0] dark:shadow-[inset_-1px_0_0_0_#27272a] transition-colors group-hover:bg-slate-50 dark:group-hover:bg-[#1f1f22] sm:bg-white sm:dark:bg-[#18181b] ${statusBg}`}>
-							<div class="font-bold text-slate-900 dark:text-white">{dt.date}</div>
-							<div class="text-slate-500 dark:text-slate-400 text-[11px] font-medium">{dt.time}</div>
+							<div class="flex items-center gap-2">
+								<div>
+									<div class="font-bold text-slate-900 dark:text-white">{dt.date}</div>
+									<div class="text-slate-500 dark:text-slate-400 text-[11px] font-medium">{dt.time}</div>
+								</div>
+								{#if call.legs_count && call.legs_count > 1}
+									<div class="flex items-center gap-1.5 ml-1">
+										<button 
+											class={`flex items-center gap-0.5 pl-2 pr-1 h-5 text-xs font-bold text-white ${badgeBg} rounded-full transition-all hover:brightness-110 shadow-sm`}
+											onclick={(e) => { e.stopPropagation(); toggleExpand(call); }}
+											title="{call.legs_count} {t('steps')}"
+										>
+											<span style="padding-top: 1px;" class="leading-none">{call.legs_count}</span>
+											<svg class="w-3.5 h-3.5 transition-transform duration-200 {call.expanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+										</button>
+										{#if call.userfield === 'IVR' || call.lastapp === 'Playback' || call.lastapp === 'Background'}
+											<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400 font-medium text-[10px] whitespace-nowrap" title={t('legPlayback')}><svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg></span>
+										{/if}
+									</div>
+								{:else if call.userfield === 'IVR' || call.lastapp === 'Playback' || call.lastapp === 'Background'}
+									<div class="flex items-center gap-1.5 ml-1">
+										<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400 font-medium text-[10px] whitespace-nowrap" title={t('legPlayback')}><svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg></span>
+									</div>
+								{/if}
+							</div>
 						</td>
 						<td class="table-td hidden sm:table-cell w-20 text-center">
-							<Tooltip text={call.disposition} position="top">
+							<Tooltip text={translateDisposition(call.disposition)} position="top">
 								<div class="flex justify-center items-center w-full">
-									{#if call.disposition === 'ANSWERED'}
+									{#if call.disposition.includes('ANSWERED')}
 										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-teal-500"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-									{:else if call.disposition === 'NO ANSWER'}
+									{:else if call.disposition.includes('NO ANSWER')}
 										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
-									{:else if call.disposition === 'BUSY'}
+									{:else if call.disposition.includes('BUSY')}
 										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-orange-500"><circle cx="12" cy="12" r="10"/><line x1="8" x2="16" y1="12" y2="12"/></svg>
 									{:else}
 										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-500"><circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/></svg>
@@ -177,16 +236,27 @@
 									<div class="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[120px]">{formatCallerId(call.clid, call.src)}</div>
 								</Tooltip>
 							{/if}
+							<div class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5" title="Входящий канал: {call.channel}">
+								<svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 inline-block opacity-70 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+								{formatChannel(call.channel)}
+							</div>
 						</td>
-						<td class="table-td font-medium text-slate-800 dark:text-slate-200">{call.dst}</td>
+						<td class="table-td">
+							<div class="font-medium text-slate-800 dark:text-slate-200">
+								{call.dst}
+							</div>
+							<div class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5" title="Исходящий канал: {call.dstchannel}">
+								<svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 inline-block opacity-70 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+								{formatChannel(call.dstchannel)}
+							</div>
+						</td>
 						<td class="table-td font-medium text-slate-800 dark:text-slate-200 hidden xl:table-cell">{call.dcontext}</td>
 						
 						<td class="table-td text-slate-900 dark:text-slate-100 font-medium hidden lg:table-cell">{formatTime(Math.max(0, call.duration - call.billsec))}</td>
 						<td class="table-td text-slate-900 dark:text-slate-100 font-medium">{formatTime(call.billsec)}</td>
 						
 						<td class="table-td font-medium text-slate-800 dark:text-slate-200 hidden lg:table-cell">{call.lastapp}</td>
-						<td class="table-td font-medium text-slate-800 dark:text-slate-200 hidden xl:table-cell">{formatChannel(call.channel)}</td>
-						<td class="table-td font-medium text-slate-800 dark:text-slate-200 hidden xl:table-cell">{formatChannel(call.dstchannel)}</td>
+						<!-- removed channel columns -->
 						<td class="table-td font-medium text-slate-800 dark:text-slate-200 hidden xl:table-cell">{call.remoteip || '-'}</td>
 						
 						<td class="table-td">
@@ -233,6 +303,141 @@
 							</td>
 						{/if}
 					</tr>
+					
+					{#if call.expanded}
+						<tr>
+							<td colspan="100" class="p-0 border-b border-slate-100 dark:border-[#374151]/50 bg-slate-50/50 dark:bg-[#1f1f22]/50">
+								{#if call.loading_legs}
+									<div class="py-8 pl-10 sm:pl-16 shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)] flex justify-center items-center gap-2 text-sm text-slate-500">
+										<svg class="animate-spin h-4 w-4 text-teal-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+										Загрузка...
+									</div>
+								{:else if call.legs && call.legs.length > 0}
+									{@const filteredLegs = settings.hideQueueSpam ? call.legs.filter(leg => !((leg.lastapp === 'Queue' || leg.lastapp === 'AppQueue') && leg.disposition !== 'ANSWERED')) : call.legs}
+									{#if filteredLegs.length > 0}
+										<div class="p-3 pl-10 sm:pl-16 shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)] flex flex-col gap-2.5">
+											{#each filteredLegs as leg}
+											{@const ldt = formatDateTime(leg.calldate)}
+											<div class="flex flex-wrap items-center justify-between gap-4 py-2 px-5 rounded-full border border-slate-200/60 dark:border-[#374151]/50 bg-white dark:bg-[#27272a] shadow-sm hover:shadow-md transition-shadow">
+												
+												<!-- Left: Time & Action -->
+												<div class="flex items-center gap-4 min-w-[160px]">
+													<div class="flex flex-col">
+														<span class="text-[11px] text-slate-400 dark:text-slate-500 font-medium leading-none">{ldt.date}</span>
+														<span class="text-[13px] text-slate-700 dark:text-slate-300 font-semibold mt-1">{ldt.time}</span>
+													</div>
+													
+													<!-- Action Badge -->
+													{#if leg.userfield === 'IVR' || leg.lastapp === 'Playback' || leg.lastapp === 'Background'}
+														<span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400 min-w-[90px]">
+															<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+															<span class="flex flex-col items-start justify-center">
+																<span class="font-medium text-[11px] leading-tight">{t('legPlayback')}</span>
+																<span class="text-[9px] opacity-60 font-mono leading-tight mt-[1px]">{leg.lastapp || 'IVR'}</span>
+															</span>
+														</span>
+													{:else if leg.lastapp === 'Queue' || leg.lastapp === 'AppQueue'}
+														<span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400 min-w-[90px]">
+															<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+															<span class="flex flex-col items-start justify-center">
+																<span class="font-medium text-[11px] leading-tight">{t('legQueue')}</span>
+																<span class="text-[9px] opacity-60 font-mono leading-tight mt-[1px]">{leg.lastapp}</span>
+															</span>
+														</span>
+													{:else if leg.lastapp === 'Dial' || leg.lastapp === 'AppDial'}
+														<span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 min-w-[90px]">
+															<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+															<span class="flex flex-col items-start justify-center">
+																<span class="font-medium text-[11px] leading-tight">{t('legDial')}</span>
+																<span class="text-[9px] opacity-60 font-mono leading-tight mt-[1px]">{leg.lastapp}</span>
+															</span>
+														</span>
+													{:else if leg.lastapp === 'Hangup'}
+														<span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 min-w-[90px]">
+															<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+															<span class="flex flex-col items-start justify-center">
+																<span class="font-medium text-[11px] leading-tight">{t('legHangup')}</span>
+																<span class="text-[9px] opacity-60 font-mono leading-tight mt-[1px]">{leg.lastapp}</span>
+															</span>
+														</span>
+													{:else}
+														<span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300 min-w-[90px]">
+															<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+															<span class="flex flex-col items-start justify-center">
+																<span class="font-medium text-[11px] leading-tight">{t('legSystem')}</span>
+																<span class="text-[9px] opacity-60 font-mono leading-tight mt-[1px]">{leg.lastapp || 'Internal'}</span>
+															</span>
+														</span>
+													{/if}
+												</div>
+
+												<!-- Center: Route (Src -> Dst) -->
+												<div class="flex items-center flex-1 justify-center min-w-[300px]">
+													<!-- Source -->
+													<div class="flex flex-col items-end text-right">
+														<span class="font-semibold text-slate-800 dark:text-slate-200 text-[14px]">{leg.src}</span>
+														{#if formatCallerId(leg.clid, leg.src)}
+															<div class="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[140px] leading-tight mt-0.5" title={formatCallerId(leg.clid, leg.src)}>
+																{formatCallerId(leg.clid, leg.src)}
+															</div>
+														{/if}
+														{#if leg.channel}
+															<div class="text-[11px] text-slate-400 dark:text-slate-500 flex items-center gap-1.5 mt-0.5" title={leg.channel}>
+																{leg.channel.split('-')[0]}
+																<svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+															</div>
+														{/if}
+													</div>
+
+													<!-- Arrow -->
+													<div class="mx-6 text-slate-300 dark:text-slate-600 flex flex-col items-center">
+														<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+													</div>
+
+													<!-- Destination -->
+													<div class="flex flex-col items-start text-left">
+														{#if leg.dst && leg.dst !== 's'}
+															<span class="font-semibold text-slate-800 dark:text-slate-200 text-[14px]">{leg.dst}</span>
+														{:else}
+															<span class="font-medium italic text-slate-500 dark:text-slate-400 text-[13px]">{getReadableDestination(leg)}</span>
+														{/if}
+														{#if leg.dstchannel}
+															<div class="text-[11px] text-slate-400 dark:text-slate-500 flex items-center gap-1.5 mt-0.5" title={leg.dstchannel}>
+																<svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+																{leg.dstchannel.split('-')[0]}
+															</div>
+														{/if}
+													</div>
+												</div>
+
+												<!-- Right: Duration & Status -->
+												<div class="flex items-center gap-5 justify-end min-w-[140px]">
+													<div class="text-slate-600 dark:text-slate-400 font-medium text-[13px] flex items-center gap-1.5" title={t('duration')}>
+														<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="opacity-70"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+														{formatTime(leg.billsec)}
+													</div>
+													
+													<span class="text-[10px] uppercase tracking-wider font-semibold px-2.5 py-1 rounded-full border {leg.disposition === 'ANSWERED' ? 'bg-teal-50 border-teal-200 text-teal-700 dark:bg-[#173030] dark:border-[#173030] dark:text-teal-400' : 'bg-slate-50 border-slate-200 text-slate-600 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-400'}">
+														{translateDisposition(leg.disposition)}
+													</span>
+												</div>
+												
+											</div>
+										{/each}
+									</div>
+									{:else}
+										<div class="py-8 pl-10 sm:pl-16 shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)] text-center text-sm italic text-slate-500">
+											Служебные шаги скрыты фильтром спама
+										</div>
+									{/if}
+								{:else}
+									<div class="py-8 pl-10 sm:pl-16 shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)] text-center text-sm text-slate-500">
+										Нет данных
+									</div>
+								{/if}
+							</td>
+						</tr>
+					{/if}
 				{/each}
 			{/if}
 		</tbody>
