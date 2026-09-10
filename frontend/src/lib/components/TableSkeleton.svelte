@@ -36,12 +36,7 @@
 		<td class="table-td hidden lg:table-cell">
 			<div class="h-4 w-16 bg-slate-200 dark:bg-slate-700 rounded animate-pulse"></div>
 		</td>
-		<td class="table-td hidden xl:table-cell">
-			<div class="h-4 w-24 bg-slate-200 dark:bg-slate-700 rounded animate-pulse"></div>
-		</td>
-		<td class="table-td hidden xl:table-cell">
-			<div class="h-4 w-24 bg-slate-200 dark:bg-slate-700 rounded animate-pulse"></div>
-		</td>
+
 		<td class="table-td hidden xl:table-cell">
 			<div class="h-4 w-24 bg-slate-200 dark:bg-slate-700 rounded animate-pulse"></div>
 		</td>

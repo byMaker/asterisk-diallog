@@ -389,22 +389,6 @@
 					</button>
 				</div>
 			</div>
-
-			<div class="bg-slate-50 dark:bg-[#1f1f22] border border-slate-200 dark:border-[#27272a] rounded-xl p-4 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)]">
-				<h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3 flex items-center gap-2">
-					{t('dateFormat')}
-				</h4>
-				<div class="form-group relative">
-					<Select 
-						title={t('dateFormat')}
-						bind:value={dateFormat}
-						options={[
-							{ value: 'DD.MM.YYYY', label: 'DD.MM.YYYY (31.12.2025)' },
-							{ value: 'YYYY-MM-DD', label: 'YYYY-MM-DD (2025-12-31)' }
-						]}
-					/>
-				</div>
-			</div>
 		</div>
 				
 				<!-- Column 2: Display Options -->
@@ -438,7 +422,21 @@
 						</label>
 					</div>
 
-					<div class="flex items-center justify-between pt-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+					<div class="pb-4 border-b border-slate-100 dark:border-slate-800">
+						<label for="date-format-select" class="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-2">{t('dateFormat')}</label>
+						<div class="w-full">
+							<Select 
+								title={t('dateFormat')}
+								bind:value={dateFormat}
+								options={[
+									{ value: 'DD.MM.YYYY', label: 'DD.MM.YYYY (31.12.2025)' },
+									{ value: 'YYYY-MM-DD', label: 'YYYY-MM-DD (2025-12-31)' }
+								]}
+							/>
+						</div>
+					</div>
+
+					<div class="flex items-center justify-between pt-2">
 						<div>
 							<label for="show-tech-details" class="text-xs font-semibold text-slate-800 dark:text-slate-200">{t('showTechnicalDetails')}</label>
 							<p class="text-[10px] text-slate-500 mt-0.5">{t('showTechDesc')}</p>
@@ -448,16 +446,7 @@
 							<div class="w-9 h-5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-teal-500 dark:peer-focus:ring-teal-800 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-slate-600 peer-checked:bg-teal-500"></div>
 						</label>
 					</div>
-					<div class="flex items-center justify-between pt-1">
-						<div>
-							<label for="hide-duplicates" class="text-xs font-semibold text-slate-800 dark:text-slate-200">{t('hideDuplicates')}</label>
-							<p class="text-[10px] text-slate-500 mt-0.5">{t('hideDupDesc')}</p>
-						</div>
-						<label class="relative inline-flex items-center cursor-pointer ml-3">
-							<input type="checkbox" id="hide-duplicates" class="sr-only peer" bind:checked={settings.hideDuplicates}>
-							<div class="w-9 h-5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-teal-500 dark:peer-focus:ring-teal-800 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-slate-600 peer-checked:bg-teal-500"></div>
-						</label>
-					</div>
+
 				</div>
 			</div>
 		</div>
@@ -648,36 +637,56 @@
 				</div>
 			</div>
 		{:else if activeTab === 'aggregation'}
-			<div class="space-y-6">
-				<!-- Queue Spam Settings -->
-				<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
-					<div class="p-4 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
-						<div class="flex items-center gap-2">
-							<svg class="w-5 h-5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
-							<h3 class="font-semibold text-slate-900 dark:text-white">{t('callAggregationTab')}</h3>
+			<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+				<!-- Card 1: Aggregation -->
+				<div class="space-y-5">
+					<div class={`border rounded-xl p-4 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] transition-colors ${settings.groupCallsByLinkedId ? 'bg-indigo-50/50 dark:bg-indigo-900/10 border-indigo-200 dark:border-indigo-500/30' : 'bg-slate-50 dark:bg-[#1f1f22] border-slate-200 dark:border-[#27272a]'}`}>
+						<h4 class={`text-xs font-semibold uppercase tracking-wide mb-4 transition-colors ${settings.groupCallsByLinkedId ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500'}`}>
+							{t('callAggregationTab')}
+						</h4>
+						<div class="space-y-4">
+							<div class="flex items-start justify-between">
+								<div class="pr-6">
+									<div class="flex items-center gap-2 mb-1">
+										<label for="group-linked-calls" class="text-xs font-semibold text-slate-800 dark:text-slate-200 block">
+											{t('groupLinkedCalls')}
+										</label>
+									</div>
+									<p class="text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">
+										{t('groupLinkedCallsDesc')}
+									</p>
+								</div>
+								<label class="relative inline-flex items-center cursor-pointer ml-3 shrink-0 mt-0.5">
+									<input type="checkbox" id="group-linked-calls" class="sr-only peer" bind:checked={settings.groupCallsByLinkedId}>
+									<div class="w-9 h-5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-500 dark:peer-focus:ring-indigo-800 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-slate-600 peer-checked:bg-indigo-500"></div>
+								</label>
+							</div>
 						</div>
 					</div>
-					<div class="p-5 space-y-2">
-						<label class="flex items-start p-4 border border-slate-200 dark:border-slate-700 rounded-xl cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors group">
-							<div class="flex-1 pr-6">
-								<div class="font-medium text-slate-900 dark:text-white">{t('groupLinkedCalls')}</div>
-								<div class="text-sm text-slate-500 mt-1">{t('groupLinkedCallsDesc')}</div>
+				</div>
+
+				<!-- Card 2: Duplicates -->
+				<div class="space-y-5">
+					<div class="bg-slate-50 dark:bg-[#1f1f22] border border-slate-200 dark:border-[#27272a] rounded-xl p-4 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)]">
+						<h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-4">
+							{t('hideDuplicates')}
+						</h4>
+						<div class="space-y-4">
+							<div class="flex items-start justify-between">
+								<div class="pr-6">
+									<label for="hide-duplicates-agg" class="text-xs font-semibold text-slate-800 dark:text-slate-200 block mb-1">
+										{t('hideDuplicates')}
+									</label>
+									<p class="text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">
+										{t('hideDupDesc')}
+									</p>
+								</div>
+								<label class="relative inline-flex items-center cursor-pointer ml-3 shrink-0 mt-0.5">
+									<input type="checkbox" id="hide-duplicates-agg" class="sr-only peer" bind:checked={settings.hideDuplicates}>
+									<div class="w-9 h-5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-teal-500 dark:peer-focus:ring-teal-800 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-slate-600 peer-checked:bg-teal-500"></div>
+								</label>
 							</div>
-							<div class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors mt-1 focus-within:ring-2 focus-within:ring-teal-500 focus-within:ring-offset-2 dark:focus-within:ring-offset-slate-900" class:bg-teal-500={settings.groupCallsByLinkedId} class:bg-slate-200={!settings.groupCallsByLinkedId} class:dark:bg-slate-700={!settings.groupCallsByLinkedId}>
-								<input type="checkbox" bind:checked={settings.groupCallsByLinkedId} class="peer sr-only" />
-								<span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform peer-checked:translate-x-6 peer-checked:bg-white" class:translate-x-1={!settings.groupCallsByLinkedId}></span>
-							</div>
-						</label>
-						<label class="flex items-start p-4 border border-slate-200 dark:border-slate-700 rounded-xl cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors group">
-							<div class="flex-1 pr-6">
-								<div class="font-medium text-slate-900 dark:text-white">{t('hideQueueSpam')}</div>
-								<div class="text-sm text-slate-500 mt-1">{t('hideQueueSpamDesc')}</div>
-							</div>
-							<div class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors mt-1 focus-within:ring-2 focus-within:ring-teal-500 focus-within:ring-offset-2 dark:focus-within:ring-offset-slate-900" class:bg-teal-500={settings.hideQueueSpam} class:bg-slate-200={!settings.hideQueueSpam} class:dark:bg-slate-700={!settings.hideQueueSpam}>
-								<input type="checkbox" bind:checked={settings.hideQueueSpam} class="peer sr-only" />
-								<span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform peer-checked:translate-x-6 peer-checked:bg-white" class:translate-x-1={!settings.hideQueueSpam}></span>
-							</div>
-						</label>
+						</div>
 					</div>
 				</div>
 			</div>

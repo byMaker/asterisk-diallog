@@ -262,7 +262,7 @@
 		/>
 
 		{#if store.error}
-			<div class="p-3 bg-red-50 border border-red-200 text-red-800 rounded-lg shadow-sm text-sm">error={store.error}</div>
+			<div class="p-3 bg-red-50 border border-red-200 text-red-800 rounded-lg shadow-sm text-sm flex gap-1.5 font-medium"><span class="font-bold">{t('errorLoadingData')}</span> {store.error}</div>
 		{/if}
 
 		<!-- Filters -->
@@ -350,6 +350,8 @@
 											<span class="text-sm font-semibold text-slate-800 dark:text-slate-200 leading-none">{store.totalSummaryCalls}</span>
 										</div>
 									</div>
+
+
 
 									<!-- ASR -->
 									<div class="flex flex-col items-center lg:items-start">

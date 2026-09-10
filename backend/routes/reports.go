@@ -60,6 +60,7 @@ func GetStats(c *gin.Context) {
 		HideDuplicates: c.Query("hide_duplicates") == "true",
 		GlobalDateFrom: c.Query("global_date_from"),
 		Timezone:       c.Query("tz"),
+		GroupByLinkedid: c.Query("group_by_linkedid") == "true",
 	}
 	query := services.BuildFilterQuery(params)
 	grouping := c.Query("grouping")
@@ -81,6 +82,65 @@ func GetStats(c *gin.Context) {
 				calls[i].Calldate = calls[i].Calldate.In(loc)
 			}
 		}
+	}
+
+	if params.GroupByLinkedid {
+		grouped := make(map[string][]models.CDR)
+		for _, call := range calls {
+			key := call.Linkedid
+			if key == "" {
+				key = fmt.Sprintf("id-%d", call.ID)
+			}
+			grouped[key] = append(grouped[key], call)
+		}
+
+		var aggregatedCalls []models.CDR
+		for _, group := range grouped {
+			if len(group) == 1 {
+				aggregatedCalls = append(aggregatedCalls, group[0])
+				continue
+			}
+
+			start := group[0].Calldate
+			end := group[0].Calldate.Add(time.Duration(group[0].Duration) * time.Second)
+			disposition := "NO ANSWER"
+			var totalBillsec int
+
+			// Sort group by ID
+			sort.Slice(group, func(i, j int) bool {
+				return group[i].ID < group[j].ID
+			})
+
+			for _, c := range group {
+				if c.Calldate.Before(start) {
+					start = c.Calldate
+				}
+				cEnd := c.Calldate.Add(time.Duration(c.Duration) * time.Second)
+				if cEnd.After(end) {
+					end = cEnd
+				}
+				totalBillsec += c.Billsec
+				
+				if c.Disposition == "ANSWERED" {
+					disposition = "ANSWERED"
+				} else if c.Disposition == "BUSY" && disposition != "ANSWERED" {
+					disposition = "BUSY"
+				} else if c.Disposition == "FAILED" && disposition != "ANSWERED" && disposition != "BUSY" {
+					disposition = "FAILED"
+				}
+			}
+
+			aggCall := models.CDR{
+				Calldate:    start,
+				Duration:    int(end.Sub(start).Seconds()),
+				Billsec:     totalBillsec,
+				Disposition: disposition,
+				Src:         group[0].Src,
+				Dst:         group[len(group)-1].Dst,
+			}
+			aggregatedCalls = append(aggregatedCalls, aggCall)
+		}
+		calls = aggregatedCalls
 	}
 
 	groups := make(map[string]*StatResult)

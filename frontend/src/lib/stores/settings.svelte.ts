@@ -62,9 +62,7 @@ class SettingsStore {
 	get groupCallsByLinkedId() { return this.#groupCallsByLinkedId; }
 	set groupCallsByLinkedId(v: boolean) { this.#groupCallsByLinkedId = v; if (browser) localStorage.setItem('groupCallsByLinkedId', v ? 'true' : 'false'); }
 
-	#hideQueueSpam = $state(browser ? (localStorage.getItem('hideQueueSpam') === 'true') : false);
-	get hideQueueSpam() { return this.#hideQueueSpam; }
-	set hideQueueSpam(v: boolean) { this.#hideQueueSpam = v; if (browser) localStorage.setItem('hideQueueSpam', v ? 'true' : 'false'); }
+
 }
 
 export const settings = new SettingsStore();

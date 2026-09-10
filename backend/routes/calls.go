@@ -144,8 +144,6 @@ func GetCalls(c *gin.Context) {
 		Timezone:       c.Query("tz"),
 		GroupByLinkedid: c.Query("group_by_linkedid") == "true",
 	}
-	
-	filteredQuery := services.BuildFilterQuery(params)
 
 	limitStr := c.Query("limit")
 	pageStr := c.Query("page")
@@ -161,12 +159,12 @@ func GetCalls(c *gin.Context) {
 
 	var total int64
 	if params.GroupByLinkedid {
-		if err := filteredQuery.Session(&gorm.Session{}).Distinct("IF(linkedid = '' OR linkedid IS NULL, CAST(id AS CHAR), linkedid)").Count(&total).Error; err != nil {
+		if err := services.BuildFilterQuery(params).Select("COUNT(DISTINCT IF(linkedid = '' OR linkedid IS NULL, CAST(id AS CHAR), linkedid))").Scan(&total).Error; err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 			return
 		}
 	} else {
-		if err := filteredQuery.Count(&total).Error; err != nil {
+		if err := services.BuildFilterQuery(params).Count(&total).Error; err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 			return
 		}
@@ -180,15 +178,42 @@ func GetCalls(c *gin.Context) {
 		TotalTalkTime int64 `json:"total_talk_time"`
 	}
 
-	if err := services.BuildFilterQuery(params).Select(`
-		COALESCE(SUM(CASE WHEN disposition = 'ANSWERED' THEN 1 ELSE 0 END), 0) as answered_count,
-		COALESCE(SUM(CASE WHEN disposition = 'NO ANSWER' THEN 1 ELSE 0 END), 0) as no_answer_count,
-		COALESCE(SUM(CASE WHEN disposition = 'BUSY' THEN 1 ELSE 0 END), 0) as busy_count,
-		COALESCE(SUM(CASE WHEN disposition = 'FAILED' THEN 1 ELSE 0 END), 0) as failed_count,
-		COALESCE(SUM(billsec), 0) as total_talk_time
-	`).Scan(&summary).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
+	if params.GroupByLinkedid {
+		matchingGroupsQuery := services.BuildFilterQuery(params).Select("IF(linkedid = '' OR linkedid IS NULL, CAST(id AS CHAR), linkedid)")
+		
+		subQuery := database.DB.Model(&models.CDR{}).
+			Where("IF(linkedid = '' OR linkedid IS NULL, CAST(id AS CHAR), linkedid) IN (?)", matchingGroupsQuery).
+			Select(`
+			SUM(billsec) as total_billsec,
+			CASE 
+				WHEN SUM(CASE WHEN disposition = 'ANSWERED' THEN 1 ELSE 0 END) > 0 THEN 'ANSWERED'
+				WHEN SUM(CASE WHEN disposition = 'BUSY' THEN 1 ELSE 0 END) > 0 THEN 'BUSY'
+				WHEN SUM(CASE WHEN disposition = 'FAILED' THEN 1 ELSE 0 END) > 0 THEN 'FAILED'
+				ELSE 'NO ANSWER'
+			END as final_disp
+		`).Group("IF(linkedid = '' OR linkedid IS NULL, CAST(id AS CHAR), linkedid)")
+
+		if err := database.DB.Table("(?) as grouped_cdr", subQuery).Select(`
+			COALESCE(SUM(CASE WHEN final_disp = 'ANSWERED' THEN 1 ELSE 0 END), 0) as answered_count,
+			COALESCE(SUM(CASE WHEN final_disp = 'NO ANSWER' THEN 1 ELSE 0 END), 0) as no_answer_count,
+			COALESCE(SUM(CASE WHEN final_disp = 'BUSY' THEN 1 ELSE 0 END), 0) as busy_count,
+			COALESCE(SUM(CASE WHEN final_disp = 'FAILED' THEN 1 ELSE 0 END), 0) as failed_count,
+			COALESCE(SUM(total_billsec), 0) as total_talk_time
+		`).Scan(&summary).Error; err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
+	} else {
+		if err := services.BuildFilterQuery(params).Select(`
+			COALESCE(SUM(CASE WHEN disposition = 'ANSWERED' THEN 1 ELSE 0 END), 0) as answered_count,
+			COALESCE(SUM(CASE WHEN disposition = 'NO ANSWER' THEN 1 ELSE 0 END), 0) as no_answer_count,
+			COALESCE(SUM(CASE WHEN disposition = 'BUSY' THEN 1 ELSE 0 END), 0) as busy_count,
+			COALESCE(SUM(CASE WHEN disposition = 'FAILED' THEN 1 ELSE 0 END), 0) as failed_count,
+			COALESCE(SUM(billsec), 0) as total_talk_time
+		`).Scan(&summary).Error; err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
 	}
 
 	sortBy := c.DefaultQuery("sort_by", "calldate")
@@ -220,7 +245,7 @@ func GetCalls(c *gin.Context) {
 	
 	var query *gorm.DB
 	if params.GroupByLinkedid {
-		subQuery := filteredQuery.Select("IF(linkedid = '' OR linkedid IS NULL, CAST(id AS CHAR), linkedid)")
+		subQuery := services.BuildFilterQuery(params).Select("IF(linkedid = '' OR linkedid IS NULL, CAST(id AS CHAR), linkedid)")
 		query = database.DB.Model(&models.CDR{}).Where("IF(linkedid = '' OR linkedid IS NULL, CAST(id AS CHAR), linkedid) IN (?)", subQuery)
 		
 		aggSelect := `MIN(id) as id,
@@ -237,6 +262,7 @@ func GetCalls(c *gin.Context) {
 			SUM(billsec) as billsec,
 			GROUP_CONCAT(disposition ORDER BY calldate ASC SEPARATOR ' -> ') as disposition,
 			COUNT(id) as legs_count,
+			SUM(CASE WHEN filename != '' AND filename != 'none' THEN 1 ELSE 0 END) as recordings_count,
 			SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(userfield, '') ORDER BY calldate DESC, id DESC SEPARATOR '|'), '|', 1) as userfield,
 			SUBSTRING_INDEX(GROUP_CONCAT(filename ORDER BY CASE WHEN filename != '' AND filename != 'none' THEN 0 ELSE 1 END, calldate ASC SEPARATOR '|'), '|', 1) as filename`
 		
@@ -245,7 +271,7 @@ func GetCalls(c *gin.Context) {
 			return
 		}
 	} else {
-		query = filteredQuery
+		query = services.BuildFilterQuery(params)
 		if err := query.Order(orderClause).Offset(offset).Limit(limit).Find(&calls).Error; err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 			return
