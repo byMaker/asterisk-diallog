@@ -80,10 +80,8 @@ import { tooltip } from '$lib/actions/tooltip';
 							class="sr-only peer" 
 							bind:checked={settings.groupCallsByLinkedId}
 							onchange={() => {
-								if (activeTab === 'records') {
-									store.currentPage = 1;
-									store.loadCalls();
-								}
+								store.currentPage = 1;
+								store.loadCalls();
 							}}
 						>
 						<div class="relative w-7 h-4 bg-slate-200/80 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-500/30 rounded-full peer dark:bg-slate-600/50 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all dark:border-slate-600 peer-checked:bg-indigo-400/80"></div>

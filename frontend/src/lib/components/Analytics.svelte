@@ -50,9 +50,6 @@
 		try {
 			loading = true;
 			let queryParams = params;
-			if (settings.groupCallsByLinkedId) {
-				queryParams += '&group_by_linkedid=true';
-			}
 			statsResponse = await api.getReportStats(queryParams, settings.analyticsGrouping);
 		} catch (err: any) {
 			error = err.message;
@@ -242,7 +239,6 @@
 	$effect(() => {
 		params;
 		settings.analyticsGrouping;
-		settings.groupCallsByLinkedId;
 		untrack(() => {
 			loadStats();
 		});
