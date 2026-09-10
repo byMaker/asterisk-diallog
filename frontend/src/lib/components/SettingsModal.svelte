@@ -10,6 +10,7 @@
 	};
 </script>
 <script lang="ts">
+	import Icon from '$lib/components/Icon.svelte';
 	import Modal from './Modal.svelte';
 	import Select from './Select.svelte';
 	import Tooltip from './Tooltip.svelte';
@@ -32,10 +33,10 @@
 		onsave: () => void;
 		onclose?: () => void;
 		presetTemplate?: Partial<SearchPreset> | null;
-		startTab?: 'general' | 'presets' | 'dbStats' | 'about';
+		startTab?: 'general' | 'presets' | 'dbStats' | 'about' | 'aggregation';
 	}>();
 
-	let activeTab = $state<'general' | 'presets' | 'dbStats' | 'about'>('general');
+	let activeTab = $state<'general' | 'presets' | 'dbStats' | 'about' | 'aggregation'>('general');
 	let isLicenseModalOpen = $state(false);
 	let appVersion = $state('');
 	let serverTimezone = $state('UTC');
@@ -280,7 +281,7 @@
 <Modal bind:isOpen title={t('settings')} maxWidth="max-w-4xl">
 	<div class="flex items-start gap-4 mb-4">
 		<div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 shadow-inner">
-			<svg class="w-6 h-6 text-slate-600 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+			<Icon name="icon_22" class="w-6 h-6 text-slate-600 dark:text-slate-400" />
 		</div>
 		<div class="flex-1 min-w-0 pt-1">
 			<p class="text-slate-700 dark:text-slate-200 font-medium mb-1">
@@ -343,7 +344,7 @@
 						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${settings.languagePref === 'system' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
 						onclick={() => applyLanguage('system')}
 					>
-						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+						<Icon name="icon_55" class="w-5 h-5" />
 						{t('systemDefault')}
 					</button>
 					<button 
@@ -370,21 +371,21 @@
 						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${settings.theme === 'system' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
 						onclick={(e) => applyTheme('system', e)}
 					>
-						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+						<Icon name="icon_56" class="w-5 h-5" />
 						{t('system')}
 					</button>
 					<button 
 						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${settings.theme === 'light' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
 						onclick={(e) => applyTheme('light', e)}
 					>
-						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+						<Icon name="icon_57" class="w-5 h-5" />
 						{t('light')}
 					</button>
 					<button 
 						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${settings.theme === 'dark' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
 						onclick={(e) => applyTheme('dark', e)}
 					>
-						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+						<Icon name="icon_58" class="w-5 h-5" />
 						{t('dark')}
 					</button>
 				</div>
@@ -529,12 +530,12 @@
 									<div class="flex shrink-0 gap-1">
 										<Tooltip text={t('edit')}>
 											<button class="p-1.5 text-slate-400 hover:text-teal-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition-colors" onclick={() => editPreset(preset)} aria-label={t('edit')}>
-												<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+												<Icon name="icon_59" class="w-4 h-4" />
 											</button>
 										</Tooltip>
 										<Tooltip text={t('delete')}>
 											<button class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded transition-colors" onclick={() => removePreset(preset.id)} aria-label={t('delete')}>
-												<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+												<Icon name="icon_60" class="w-4 h-4" />
 											</button>
 										</Tooltip>
 									</div>
@@ -552,10 +553,7 @@
 						<h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-4 flex items-center gap-2">
 							{t('dbStats')}
 							{#if dbStatsLoading}
-								<svg class="animate-spin h-3.5 w-3.5 text-teal-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-									<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-									<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-								</svg>
+								<Icon name="icon_61" class="animate-spin h-3.5 w-3.5 text-teal-500" />
 							{/if}
 						</h4>
 						
@@ -621,7 +619,7 @@
 								
 								{#if settings.globalDateLimitEnabled && !settings.globalDateLimitDate}
 									<p class="text-xs text-amber-500 mt-1.5 flex items-center gap-1">
-										<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+										<Icon name="icon_62" class="w-3.5 h-3.5" />
 										{t('errSelectDate')}
 									</p>
 								{/if}
@@ -710,15 +708,15 @@
 
 				<div class="flex flex-col sm:flex-row flex-wrap items-center gap-3 justify-center pt-2">
 					<a href="https://github.com/byMaker/asterisk-diallog" target="_blank" rel="noopener noreferrer" class="btn-primary py-2 px-4 flex items-center gap-2 w-full sm:w-auto justify-center">
-						<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd" /></svg>
+						<Icon name="icon_63" class="w-5 h-5" />
 						{t('githubRepo')}
 					</a>
 					<a href="https://github.com/prog-it/Asterisk-CDR-Viewer-Mod" target="_blank" rel="noopener noreferrer" class="btn-secondary py-2 px-4 flex items-center gap-2 w-full sm:w-auto justify-center">
-						<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd" /></svg>
+						<Icon name="icon_63" class="w-5 h-5" />
 						{t('originalRepo')}
 					</a>
 					<button type="button" class="btn-ghost py-2 px-4 flex items-center gap-2 w-full sm:w-auto justify-center" onclick={() => isLicenseModalOpen = true}>
-						<svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+						<Icon name="icon_64" class="w-5 h-5 text-slate-400" />
 						{t('viewLicense')}
 					</button>
 				</div>
@@ -736,7 +734,7 @@
 			<div class="flex justify-between items-center p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-[#18202f] rounded-t-xl shrink-0">
 				<h3 class="text-base font-semibold text-slate-900 dark:text-slate-100">{t('licenseTitle')}</h3>
 				<button type="button" aria-label={t('close')} onclick={() => isLicenseModalOpen = false} class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg transition-colors hover:bg-slate-200 dark:hover:bg-slate-700">
-					<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+					<Icon name="icon_38" class="w-5 h-5" />
 				</button>
 			</div>
 			<div class="p-4 overflow-y-auto bg-white dark:bg-[#1f2937] rounded-b-xl">

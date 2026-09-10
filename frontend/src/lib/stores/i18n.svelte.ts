@@ -78,7 +78,7 @@ export const dictionaries = {
 
 		// Analytics
 		analyticsDashboard: 'Analytics Dashboard',
-		zoomHint: '💡 Use mouse to zoom and pan charts',
+		zoomHint: 'Use mouse to zoom and pan charts',
 		resetZoomBtn: 'Reset Zoom',
 		resetZoomTooltip: 'Reset charts to original scale',
 		groupingLabel: 'Group by:',
@@ -380,7 +380,7 @@ export const dictionaries = {
 
 		// Analytics
 		analyticsDashboard: 'Дашборд Аналитики',
-		zoomHint: '💡 Используйте мышь для зума и скролла графиков',
+		zoomHint: 'Используйте мышь для зума и скролла графиков',
 		resetZoomBtn: 'Сбросить масштаб',
 		resetZoomTooltip: 'Вернуть графики к исходному размеру',
 		groupingLabel: 'Группировка:',
@@ -447,6 +447,7 @@ export const dictionaries = {
 		colInChannel: 'Вх. Канал',
 		colOutChannel: 'Исх. Канал',
 		colDetails: 'Детали',
+		callDetails: 'Детали звонка',
 		colIp: 'IP',
 		colAudio: 'Аудио',
 		colNotes: 'Заметки',

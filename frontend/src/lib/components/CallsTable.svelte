@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/Icon.svelte';
 	import { api } from '$lib/api';
 	import { t } from '$lib/stores/i18n.svelte';
 	import { settings } from '$lib/stores/settings.svelte';
@@ -64,7 +65,7 @@
 		}
 	}
 
-	function getReadableDestination(leg: CallLeg): string {
+	function getReadableDestination(leg: any): string {
 		if (leg.dst && leg.dst !== 's') return leg.dst;
 		
 		const app = (leg.lastapp || '').toLowerCase();
@@ -91,11 +92,11 @@
 	<table class="table-base">
 		{#snippet sortIcon(column: string)}
 			{#if sortBy !== column}
-				<svg class="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 shrink-0 transition-colors group-hover:text-slate-400" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+				<Icon name="icon_25" class="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 shrink-0 transition-colors group-hover:text-slate-400" />
 			{:else if sortDir === 'asc'}
-				<svg class="w-3.5 h-3.5 text-teal-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/></svg>
+				<Icon name="icon_26" class="w-3.5 h-3.5 text-teal-500 shrink-0" />
 			{:else}
-				<svg class="w-3.5 h-3.5 text-teal-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+				<Icon name="icon_27" class="w-3.5 h-3.5 text-teal-500 shrink-0" />
 			{/if}
 		{/snippet}
 		<thead>
@@ -202,15 +203,15 @@
 											title="{call.legs_count} {t('steps')}"
 										>
 											<span style="padding-top: 1px;" class="leading-none">{call.legs_count}</span>
-											<svg class="w-3.5 h-3.5 transition-transform duration-200 {call.expanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+											<Icon name="icon_27" class="w-3.5 h-3.5 transition-transform duration-200 {call.expanded ? 'rotate-180' : ''}" />
 										</button>
 										{#if call.userfield === 'IVR' || call.lastapp === 'Playback' || call.lastapp === 'Background'}
-											<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400 font-medium text-[10px] whitespace-nowrap" title={t('legPlayback')}><svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg></span>
+											<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400 font-medium text-[10px] whitespace-nowrap" title={t('legPlayback')}><Icon name="icon_28" class="w-3 h-3" /></span>
 										{/if}
 									</div>
 								{:else if call.userfield === 'IVR' || call.lastapp === 'Playback' || call.lastapp === 'Background'}
 									<div class="flex items-center gap-1.5 ml-1">
-										<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400 font-medium text-[10px] whitespace-nowrap" title={t('legPlayback')}><svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg></span>
+										<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400 font-medium text-[10px] whitespace-nowrap" title={t('legPlayback')}><Icon name="icon_28" class="w-3 h-3" /></span>
 									</div>
 								{/if}
 							</div>
@@ -219,13 +220,13 @@
 							<Tooltip text={translateDisposition(call.disposition)} position="top">
 								<div class="flex justify-center items-center w-full">
 									{#if call.disposition.includes('ANSWERED')}
-										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-teal-500"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+										<Icon name="icon_14" class="text-teal-500 w-[18px] h-[18px]" />
 									{:else if call.disposition.includes('NO ANSWER')}
-										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+										<Icon name="icon_15" class="text-blue-500 w-[18px] h-[18px]" />
 									{:else if call.disposition.includes('BUSY')}
-										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-orange-500"><circle cx="12" cy="12" r="10"/><line x1="8" x2="16" y1="12" y2="12"/></svg>
+										<Icon name="icon_16" class="text-orange-500 w-[18px] h-[18px]" />
 									{:else}
-										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-500"><circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/></svg>
+										<Icon name="icon_17" class="text-red-500 w-[18px] h-[18px]" />
 									{/if}
 								</div>
 							</Tooltip>
@@ -241,7 +242,7 @@
 							</div>
 							{#if showTechDetails && call.channel}
 								<div class="text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-1" title="{t('incomingChannel')}: {call.channel}">
-									<svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 inline-block opacity-70 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+									<Icon name="icon_29" class="w-3 h-3 inline-block opacity-70 -mt-0.5" />
 									{formatChannel(call.channel)}
 								</div>
 							{/if}
@@ -252,7 +253,7 @@
 							</div>
 							{#if showTechDetails && call.dstchannel}
 								<div class="text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-1" title="{t('outgoingChannel')}: {call.dstchannel}">
-									<svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 inline-block opacity-70 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+									<Icon name="icon_29" class="w-3 h-3 inline-block opacity-70 -mt-0.5" />
 									{formatChannel(call.dstchannel)}
 								</div>
 							{/if}
@@ -271,7 +272,7 @@
 								{#if call.legs_count > 1}
 									<div class="flex items-center justify-center relative">
 										<div class="flex items-center justify-center w-8 h-8 rounded-lg shrink-0 text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-[#202023] border border-slate-200 dark:border-slate-700/50" title={t('complexCallAudio') || 'Audio tracks'}>
-											<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V6z"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="12" r="2"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+											<Icon name="icon_30" class="w-[15px] h-[15px]" />
 										</div>
 										<span class="absolute -top-1.5 -right-1.5 bg-indigo-500 text-white text-[9px] font-bold px-1 py-0.5 rounded-full border-2 border-white dark:border-[#18181b] shadow-sm leading-none min-w-[18px] text-center">{call.recordings_count}</span>
 									</div>
@@ -283,18 +284,18 @@
 												onclick={(e) => { e.stopPropagation(); playAudio(call); }}
 											>
 												{#if activeAudioCall?.id === call.id && globalAudioPlaying}
-													<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-sm"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+													<Icon name="icon_31" class="drop-shadow-sm w-4 h-4" />
 												{:else if activeAudioCall?.id === call.id}
-													<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="translate-x-[0.5px] drop-shadow-sm"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+													<Icon name="icon_32" class="translate-x-[0.5px] drop-shadow-sm w-4 h-4" />
 												{:else}
-													<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="translate-x-[0.5px]"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+													<Icon name="icon_33" class="translate-x-[0.5px] w-4 h-4" />
 												{/if}
 											</button>
 									</div>
 								{/if}
 							{:else}
 								<div class="flex items-center justify-center">
-									<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-300 dark:text-slate-600"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+									<Icon name="icon_34" class="text-slate-300 dark:text-slate-600 w-4 h-4" />
 								</div>
 							{/if}
 						</td>
@@ -314,7 +315,7 @@
 						{#if allowDelete}
 							<td class="table-td w-14 p-2 text-center">
 									<button class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors" onclick={(e) => { e.stopPropagation(); deleteCall(call); }} aria-label={t('delete')}>
-										<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+										<Icon name="icon_35" class="w-4 h-4" />
 									</button>
 							</td>
 						{/if}
@@ -325,7 +326,7 @@
 							<td colspan="100" class="p-0 border-b border-slate-100 dark:border-[#374151]/50 bg-slate-100/60 dark:bg-black/20">
 									{#if call.loading_legs}
 									<div class="py-8 px-4 sm:px-8 shadow-[inset_0_3px_6px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_3px_6px_rgba(0,0,0,0.2)] flex justify-center items-center gap-2 text-sm text-slate-500">
-										<svg class="animate-spin h-4 w-4 text-teal-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+										<Icon name="icon_36" class="animate-spin h-4 w-4 text-teal-500" />
 						{t('loadingData')}
 									</div>
 								{:else if call.legs && call.legs.length > 0}
@@ -345,7 +346,7 @@
 					{/if}
 				{/each}
 
-				{#snippet callLegRow(leg)}
+				{#snippet callLegRow(leg: any)}
 					{@const ldt = formatDateTime(leg.calldate)}
 					<div class="grid grid-cols-1 lg:grid-cols-[200px_1fr_170px] gap-3 lg:gap-4 py-3 lg:py-2 px-5 rounded-2xl lg:rounded-full border border-slate-200/60 dark:border-[#374151]/50 bg-white dark:bg-[#27272a] hover:border-slate-300 dark:hover:border-slate-600 transition-colors w-[calc(100cqw-2rem)] sm:w-[calc(100cqw-4rem)] lg:w-full max-w-6xl sticky left-4 sm:left-8">
 						
@@ -359,7 +360,7 @@
 							<!-- Action Badge -->
 							{#if leg.userfield === 'IVR' || leg.lastapp === 'Playback' || leg.lastapp === 'Background'}
 								<span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400 min-w-[90px]">
-									<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+									<Icon name="icon_28" class="w-3.5 h-3.5 shrink-0" />
 									<span class="flex flex-col items-start justify-center">
 										<span class="font-medium text-[11px] leading-tight">{t('legPlayback')}</span>
 										<span class="text-[9px] opacity-60 font-mono leading-tight mt-[1px]">{leg.lastapp || 'IVR'}</span>
@@ -367,7 +368,7 @@
 								</span>
 							{:else if leg.lastapp === 'Queue' || leg.lastapp === 'AppQueue'}
 								<span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400 min-w-[90px]">
-									<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+									<Icon name="icon_37" class="w-3.5 h-3.5 shrink-0" />
 									<span class="flex flex-col items-start justify-center">
 										<span class="font-medium text-[11px] leading-tight">{t('legQueue')}</span>
 										<span class="text-[9px] opacity-60 font-mono leading-tight mt-[1px]">{leg.lastapp}</span>
@@ -375,7 +376,7 @@
 								</span>
 							{:else if leg.lastapp === 'Dial' || leg.lastapp === 'AppDial'}
 								<span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 min-w-[90px]">
-									<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+									<Icon name="icon_29" class="w-3.5 h-3.5 shrink-0" />
 									<span class="flex flex-col items-start justify-center">
 										<span class="font-medium text-[11px] leading-tight">{t('legDial')}</span>
 										<span class="text-[9px] opacity-60 font-mono leading-tight mt-[1px]">{leg.lastapp}</span>
@@ -383,7 +384,7 @@
 								</span>
 							{:else if leg.lastapp === 'Hangup'}
 								<span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 min-w-[90px]">
-									<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+									<Icon name="icon_38" class="w-3.5 h-3.5 shrink-0" />
 									<span class="flex flex-col items-start justify-center">
 										<span class="font-medium text-[11px] leading-tight">{t('legHangup')}</span>
 										<span class="text-[9px] opacity-60 font-mono leading-tight mt-[1px]">{leg.lastapp}</span>
@@ -391,7 +392,7 @@
 								</span>
 							{:else}
 								<span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300 min-w-[90px]">
-									<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+									<Icon name="icon_39" class="w-3.5 h-3.5 shrink-0" />
 									<span class="flex flex-col items-start justify-center">
 										<span class="font-medium text-[11px] leading-tight">{t('legSystem')}</span>
 										<span class="text-[9px] opacity-60 font-mono leading-tight mt-[1px]">{leg.lastapp || 'Internal'}</span>
@@ -413,14 +414,14 @@
 								{#if leg.channel}
 									<div class="text-[11px] text-slate-400 dark:text-slate-500 flex items-center gap-1.5 mt-0.5" title={leg.channel}>
 										{leg.channel.split('-')[0]}
-										<svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+										<Icon name="icon_29" class="w-3 h-3 opacity-60" />
 									</div>
 								{/if}
 							</div>
 
 							<!-- Arrow -->
 							<div class="text-slate-300 dark:text-slate-600 flex justify-center">
-								<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+								<Icon name="icon_40" class="w-5 h-5" />
 							</div>
 
 							<!-- Destination -->
@@ -432,7 +433,7 @@
 								{/if}
 								{#if leg.dstchannel}
 									<div class="text-[11px] text-slate-400 dark:text-slate-500 flex items-center gap-1.5 mt-0.5" title={leg.dstchannel}>
-										<svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+										<Icon name="icon_29" class="w-3 h-3 opacity-60" />
 										{leg.dstchannel.split('-')[0]}
 									</div>
 								{/if}
@@ -442,7 +443,7 @@
 						<!-- Right: Duration, Audio & Status -->
 						<div class="flex items-center gap-5 justify-between lg:justify-end min-w-[140px] pt-2 lg:pt-0 border-t border-slate-100 dark:border-[#374151]/50 lg:border-t-0">
 							<div class="text-slate-600 dark:text-slate-400 font-medium text-[13px] flex items-center gap-1.5" title={t('duration')}>
-								<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="opacity-70"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+								<Icon name="icon_41" class="opacity-70 w-3.5 h-3.5" />
 								{formatTime(leg.billsec)}
 							</div>
 
@@ -453,32 +454,32 @@
 									onclick={(e) => { e.stopPropagation(); playAudio(leg); }}
 								>
 									{#if activeAudioCall?.id === leg.id && globalAudioPlaying}
-										<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="drop-shadow-sm"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+										<Icon name="icon_31" class="drop-shadow-sm w-3.5 h-3.5" />
 									{:else if activeAudioCall?.id === leg.id}
-										<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="translate-x-[0.5px] drop-shadow-sm"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+										<Icon name="icon_32" class="translate-x-[0.5px] drop-shadow-sm w-3.5 h-3.5" />
 									{:else}
-										<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="translate-x-[0.5px]"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+										<Icon name="icon_33" class="translate-x-[0.5px] w-3.5 h-3.5" />
 									{/if}
 								</button>
 							{/if}
 							{#if leg.disposition.includes('ANSWERED')}
 								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-teal-50 border-teal-200 text-teal-700 dark:bg-[#173030] dark:border-[#173030] dark:text-teal-400">
-									<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="-mt-[1px]"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+									<Icon name="icon_42" class="-mt-[1px] w-3 h-3" />
 									<span class="mt-[1px]">{translateDisposition(leg.disposition)}</span>
 								</span>
 							{:else if leg.disposition.includes('NO ANSWER')}
 								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-blue-50 border-blue-200 text-blue-700 dark:bg-blue-900/30 dark:border-blue-900/30 dark:text-blue-400">
-									<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="-mt-[1px]"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+									<Icon name="icon_43" class="-mt-[1px] w-3 h-3" />
 									<span class="mt-[1px]">{translateDisposition(leg.disposition)}</span>
 								</span>
 							{:else if leg.disposition.includes('BUSY')}
 								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-orange-50 border-orange-200 text-orange-700 dark:bg-orange-900/30 dark:border-orange-900/30 dark:text-orange-400">
-									<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="-mt-[1px]"><circle cx="12" cy="12" r="10"/><line x1="8" x2="16" y1="12" y2="12"/></svg>
+									<Icon name="icon_44" class="-mt-[1px] w-3 h-3" />
 									<span class="mt-[1px]">{translateDisposition(leg.disposition)}</span>
 								</span>
 							{:else}
 								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-red-50 border-red-200 text-red-700 dark:bg-red-900/30 dark:border-red-900/30 dark:text-red-400">
-									<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="-mt-[1px]"><circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/></svg>
+									<Icon name="icon_45" class="-mt-[1px] w-3 h-3" />
 									<span class="mt-[1px]">{translateDisposition(leg.disposition)}</span>
 								</span>
 							{/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/Icon.svelte';
 	import { getToasts, removeToast } from '../stores/toast.svelte.js';
 	import { t } from '$lib/stores/i18n.svelte';
 	import { flip } from 'svelte/animate';
@@ -17,16 +18,16 @@
 		>
 			<div class="shrink-0 mt-0.5 sm:mt-0">
 				{#if toast.type === 'success'}
-					<svg class="w-5 h-5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+					<Icon name="icon_65" class="w-5 h-5 text-teal-500" />
 				{:else if toast.type === 'error'}
-					<svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+					<Icon name="icon_38" class="w-5 h-5 text-red-500" />
 				{:else}
-					<svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+					<Icon name="icon_66" class="w-5 h-5 text-blue-500" />
 				{/if}
 			</div>
 			<div class="flex-1 break-words overflow-hidden">{toast.message}</div>
 			<button onclick={() => removeToast(toast.id)} class="ml-2 shrink-0 opacity-60 hover:opacity-100 transition-opacity" aria-label={t('closeToast')}>
-				<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+				<Icon name="icon_38" class="w-4 h-4" />
 			</button>
 		</div>
 	{/each}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/Icon.svelte';
 	import { onMount } from 'svelte';
 	import Modal from './Modal.svelte';
 	import { t } from '$lib/stores/i18n.svelte';
@@ -60,12 +61,7 @@
 			{/if}
 			<span class="block truncate">{selectedOption?.label.replace('Status: ', '') || 'Select...'}</span>
 		</div>
-		<svg 
-			class="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500 transition-transform duration-200 {isOpen ? 'rotate-180' : ''}" 
-			xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
-		>
-			<path d="M6 8l4 4 4-4" />
-		</svg>
+		<Icon name="icon_53" class="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500 transition-transform duration-200 {isOpen ? 'rotate-180' : ''}" />
 	</button>
 
 	{#if isOpen}
@@ -89,9 +85,7 @@
 							<span class="block truncate">{option.label}</span>
 							{#if value === option.value}
 								<span class="absolute inset-y-0 right-0 flex items-center pr-3 text-teal-600 dark:text-teal-400">
-									<svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-										<path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
-									</svg>
+									<Icon name="icon_54" class="h-5 w-5" />
 								</span>
 							{/if}
 						</li>
@@ -120,9 +114,7 @@
 						<span class="block truncate">{option.label}</span>
 						{#if value === option.value}
 							<span class="absolute inset-y-0 right-0 flex items-center pr-3 text-teal-600 dark:text-teal-400">
-								<svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-									<path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
-								</svg>
+								<Icon name="icon_54" class="h-4 w-4" />
 							</span>
 						{/if}
 					</li>

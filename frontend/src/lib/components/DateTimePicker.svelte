@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/Icon.svelte';
 	import { onMount, onDestroy } from 'svelte';
 	import flatpickr from 'flatpickr';
 	import { t } from '$lib/stores/i18n.svelte';
@@ -109,15 +110,10 @@
 	/>
 	{#if value}
 		<button type="button" tabindex="-1" aria-label={t('clear')} class="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 transition-opacity p-1 z-10" onclick={(e) => { e.preventDefault(); e.stopPropagation(); value = ''; if(fp) fp.clear(); }}>
-			<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+			<Icon name="icon_23" class="w-4 h-4" />
 		</button>
 	{/if}
-	<svg class="h-4 w-4 text-slate-400 dark:text-slate-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none transition-opacity {value ? 'group-hover:opacity-0' : ''}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-		<rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-		<line x1="16" y1="2" x2="16" y2="6" />
-		<line x1="8" y1="2" x2="8" y2="6" />
-		<line x1="3" y1="10" x2="21" y2="10" />
-	</svg>
+	<Icon name="icon_48" class="h-4 w-4 text-slate-400 dark:text-slate-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none transition-opacity {value ? 'group-hover:opacity-0' : ''}" />
 </div>
 
 <style>

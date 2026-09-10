@@ -8,6 +8,7 @@
 	import Select from '$lib/components/Select.svelte';
 	import ChartInfo from '$lib/components/ChartInfo.svelte';
 	import Tooltip from '$lib/components/Tooltip.svelte';
+	import Icon from '$lib/components/Icon.svelte';
 	import { t } from '$lib/stores/i18n.svelte';
 	import { settings } from '$lib/stores/settings.svelte';
 	import { api } from '$lib/api';
@@ -258,7 +259,10 @@
 	<div class="p-4 sm:p-5 border-b border-slate-200 dark:border-[#27272a] shrink-0 bg-white/50 dark:bg-[#18181b]/50 backdrop-blur-sm z-10">
 		<div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 w-full">
 		<div class="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full lg:w-auto">
-			<span class="text-xs text-slate-400 leading-snug">{t('zoomHint')}</span>
+			<span class="flex items-center gap-1.5 text-xs text-slate-400 leading-snug">
+				<Icon name="lightbulb" class="w-3.5 h-3.5 text-amber-500 shrink-0" />
+				{t('zoomHint')}
+			</span>
 			{#if isZoomed}
 				<div transition:fade={{duration: 200}}>
 					<Tooltip text={t('resetZoomTooltip')} position="bottom">

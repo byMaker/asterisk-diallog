@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/Icon.svelte';
 	import { t } from '$lib/stores/i18n.svelte';
 	import DateTimePicker from '$lib/components/DateTimePicker.svelte';
 	import ClearableInput from '$lib/components/ClearableInput.svelte';
@@ -126,7 +127,7 @@
 			<div class="relative flex items-center justify-center shrink-0" bind:this={datePresetDropdownRef}>
 				<Tooltip text={t('datePresets')} position="top">
 					<button type="button" class="px-1.5 py-1 flex items-center justify-center rounded-md bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 transition-colors w-10 sm:w-11 shrink-0" onclick={() => isDatePresetDropdownOpen = !isDatePresetDropdownOpen} aria-label={t('datePresets')}>
-						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7"></path></svg>
+						<Icon name="icon_12" class="w-4 h-4" />
 					</button>
 				</Tooltip>
 				{#if isDatePresetDropdownOpen}
@@ -191,11 +192,11 @@
 				title={t('colStatus')}
 				bind:value={filterStatus} 
 				options={[
-					{ value: '', label: t('allStatuses'), icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400"><circle cx="12" cy="12" r="10"/></svg>' },
-					{ value: 'ANSWERED', label: t('answered'), icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-teal-500"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>' },
-					{ value: 'NO ANSWER', label: t('noAnswer'), icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>' },
-					{ value: 'BUSY', label: t('busy'), icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-orange-500"><circle cx="12" cy="12" r="10"/><line x1="8" x2="16" y1="12" y2="12"/></svg>' },
-					{ value: 'FAILED', label: t('failed'), icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-500"><circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/></svg>' }
+					{ value: '', label: t('allStatuses'), icon: '<Icon name="icon_13" class="text-slate-400 w-4 h-4" />' },
+					{ value: 'ANSWERED', label: t('answered'), icon: '<Icon name="icon_14" class="text-teal-500 w-4 h-4" />' },
+					{ value: 'NO ANSWER', label: t('noAnswer'), icon: '<Icon name="icon_15" class="text-blue-500 w-4 h-4" />' },
+					{ value: 'BUSY', label: t('busy'), icon: '<Icon name="icon_16" class="text-orange-500 w-4 h-4" />' },
+					{ value: 'FAILED', label: t('failed'), icon: '<Icon name="icon_17" class="text-red-500 w-4 h-4" />' }
 				]} 
 			/>
 		</div>
@@ -207,7 +208,7 @@
 			<div class="relative flex" bind:this={searchHelpRef}>
 				<Tooltip text={t('searchHelpTitle')} position="bottom">
 					<button type="button" class="btn-ghost w-8 h-8 !p-0 flex items-center justify-center shrink-0 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-400 transition-colors" aria-label={t('searchHelp')} onclick={() => isSearchHelpOpen = !isSearchHelpOpen}>
-						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+						<Icon name="icon_18" class="w-4 h-4" />
 					</button>
 				</Tooltip>
 				{#if isSearchHelpOpen}
@@ -270,7 +271,7 @@
 			<div class="relative flex" bind:this={presetDropdownRef}>
 				<Tooltip text={t('savedPresets')} position="bottom">
 					<button type="button" class={`btn-ghost w-8 h-8 !p-0 flex items-center justify-center shrink-0 rounded-lg transition-colors ${activePresetId ? 'bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 hover:bg-teal-100 dark:hover:bg-teal-900/50' : 'hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-400'}`} aria-label={t('presets')} onclick={() => isPresetDropdownOpen = !isPresetDropdownOpen}>
-						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>
+						<Icon name="icon_19" class="w-4 h-4" />
 					</button>
 				</Tooltip>
 				{#if isPresetDropdownOpen}
@@ -285,7 +286,7 @@
 											<button type="button" class="w-full text-left px-4 py-3 text-base rounded-xl hover:bg-slate-50 dark:hover:bg-[#252f43] transition-colors group flex items-center gap-3" onclick={() => { applyPreset(preset); isPresetDropdownOpen = false; }}>
 												<div class="w-5 h-5 shrink-0 flex items-center justify-center">
 													{#if activePresetId === preset.id}
-														<svg class="w-5 h-5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+														<Icon name="icon_20" class="w-5 h-5 text-teal-500" />
 													{/if}
 												</div>
 												<span class={`font-medium truncate ${activePresetId === preset.id ? 'text-teal-600 dark:text-teal-400' : 'text-slate-700 dark:text-slate-200'}`}>{preset.name}</span>
@@ -301,12 +302,12 @@
 											</div>
 										{:else}
 											<button type="button" class="w-full text-center justify-center px-4 py-3 text-base rounded-xl text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-500/10 hover:bg-teal-100 dark:hover:bg-teal-500/20 font-semibold transition-colors flex items-center gap-2" onclick={() => { openCreatePreset(); isPresetDropdownOpen = false; }}>
-												<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+												<Icon name="icon_21" class="w-5 h-5" />
 												{t('createPreset')}
 											</button>
 										{/if}
 										<button type="button" class="w-full text-center justify-center px-4 py-3 text-base rounded-xl text-slate-600 dark:text-slate-400 bg-white dark:bg-transparent border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold transition-colors flex items-center gap-2" onclick={() => { openManagePresets(); isPresetDropdownOpen = false; }}>
-											<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+											<Icon name="icon_22" class="w-5 h-5" />
 											{t('managePresets')}
 										</button>
 									</div>
@@ -319,7 +320,7 @@
 								<span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">{t('savedPresets')}</span>
 								<Tooltip text={t('managePresets')}>
 									<button type="button" class="p-1 -mr-1 text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors rounded-lg hover:bg-slate-200/50 dark:hover:bg-[#27272a]" onclick={() => { openManagePresets(); isPresetDropdownOpen = false; }} aria-label={t('managePresets')}>
-										<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+										<Icon name="icon_22" class="w-4 h-4" />
 									</button>
 								</Tooltip>
 							</div>
@@ -331,7 +332,7 @@
 										<button type="button" class="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-slate-50 dark:hover:bg-[#252f43] transition-colors group flex items-center gap-2" onclick={() => { applyPreset(preset); isPresetDropdownOpen = false; }}>
 											<div class="w-3.5 h-3.5 shrink-0 flex items-center justify-center">
 												{#if activePresetId === preset.id}
-													<svg class="w-3.5 h-3.5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+													<Icon name="icon_20" class="w-3.5 h-3.5 text-teal-500" />
 												{/if}
 											</div>
 											<span class={`font-medium truncate ${activePresetId === preset.id ? 'text-teal-600 dark:text-teal-400' : 'text-slate-700 dark:text-slate-200'}`}>{preset.name}</span>
@@ -346,7 +347,7 @@
 									</div>
 								{:else}
 									<button type="button" class="w-full text-left px-3 py-2 text-sm rounded-lg text-teal-600 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-500/10 font-medium transition-colors flex items-center gap-2" onclick={() => { openCreatePreset(); isPresetDropdownOpen = false; }}>
-										<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+										<Icon name="icon_21" class="w-4 h-4" />
 										{t('createPreset')}
 									</button>
 								{/if}
@@ -358,11 +359,11 @@
 
 			<Tooltip text={t('reset')} position="bottom">
 				<button type="button" class={`btn-ghost w-8 h-8 !p-0 flex items-center justify-center shrink-0 rounded-lg transition-colors ${hasActiveFilters ? 'bg-red-50 dark:bg-red-900/20 text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/40' : 'hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'}`} aria-label={t('clearFilters')} onclick={clearFilters}>
-					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+					<Icon name="icon_23" class="w-4 h-4" />
 				</button>
 			</Tooltip>
 			<button type="submit" class="btn-primary flex-1 max-w-none md:max-w-[120px]">
-				<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+				<Icon name="icon_24" class="w-4 h-4" />
 				{t('search')}
 			</button>
 		</div>

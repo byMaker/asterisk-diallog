@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/Icon.svelte';
 	import { t } from '$lib/stores/i18n.svelte';
 	import AudioPlayer from '$lib/components/AudioPlayer.svelte';
 	import Tooltip from '$lib/components/Tooltip.svelte';
@@ -21,11 +22,11 @@
 		<div class="flex flex-col flex-1 min-w-0 px-2 sm:px-0 w-full sm:w-auto pr-8 sm:pr-0">
 			<div class="text-base sm:text-lg font-extrabold text-white truncate flex items-center gap-1.5 drop-shadow-sm">
 				<span class="tracking-tight truncate">{activeAudioCall.src}</span>
-				<svg class="w-3.5 h-3.5 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+				<Icon name="icon_4" class="w-3.5 h-3.5 text-white shrink-0" />
 				<span class="tracking-tight truncate">{activeAudioCall.dst}</span>
 			</div>
 			<div class="text-sm text-white font-semibold mt-1 flex items-center gap-1.5 drop-shadow-sm whitespace-nowrap">
-				<svg class="w-3.5 h-3.5 text-white shrink-0 -translate-y-[2px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+				<Icon name="icon_5" class="w-3.5 h-3.5 text-white shrink-0 -translate-y-[2px]" />
 				{formattedDate} • {formattedTime}
 			</div>
 		</div>
@@ -38,12 +39,12 @@
 		<div class="flex items-center sm:gap-1 absolute top-2 right-2 sm:static sm:top-auto sm:right-auto">
 			<Tooltip text={t('downloadAudio')} position="bottom">
 				<a href={`/api/audio/${activeAudioCall.filename.split('/').map(encodeURIComponent).join('/')}?download=true`} download aria-label={t('downloadAudio')} class="w-8 h-8 flex items-center justify-center rounded-lg text-white hover:bg-white/20 transition-colors drop-shadow-sm">
-					<svg class="w-5 h-5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+					<Icon name="icon_6" class="w-5 h-5 sm:w-4 sm:h-4" />
 				</a>
 			</Tooltip>
 			<Tooltip text={t('closePlayer')} position="bottom">
 				<button class="w-8 h-8 flex items-center justify-center rounded-lg text-white hover:bg-white/20 transition-colors drop-shadow-sm" onclick={() => activeAudioCall = null} aria-label={t('close')}>
-					<svg class="w-5 h-5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+					<Icon name="icon_1" class="w-5 h-5 sm:w-4 sm:h-4" />
 				</button>
 			</Tooltip>
 		</div>

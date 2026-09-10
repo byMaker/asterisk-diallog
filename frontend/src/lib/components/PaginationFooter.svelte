@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/Icon.svelte';
 	import { t } from '$lib/stores/i18n.svelte';
 	import { onMount, onDestroy } from 'svelte';
 
@@ -51,7 +52,7 @@
 				onclick={() => isPaginationDropdownOpen = !isPaginationDropdownOpen}
 			>
 				{itemsPerPage}
-				<svg class={`w-4 h-4 text-slate-400 transition-transform ${isPaginationDropdownOpen ? 'rotate-180' : ''}`} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+				<Icon name="icon_50" class={`w-4 h-4 text-slate-400 transition-transform ${isPaginationDropdownOpen ? 'rotate-180' : ''}`} />
 			</button>
 			{#if isPaginationDropdownOpen}
 				<ul class="absolute right-0 bottom-full mb-1 w-full min-w-[70px] bg-white dark:bg-[#18181b] border border-slate-200 dark:border-[#27272a] rounded-lg shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] py-1 z-50 overflow-hidden">
@@ -86,7 +87,7 @@
 			disabled={currentPage === 1}
 			onclick={prevPage}
 			aria-label={t('prevPage')}>
-			<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+			<Icon name="icon_51" class="w-3.5 h-3.5" />
 		</button>
 		<button 
 			type="button"
@@ -94,7 +95,7 @@
 			disabled={currentPage * itemsPerPage >= totalCalls}
 			onclick={nextPage}
 			aria-label={t('nextPage')}>
-			<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+			<Icon name="icon_52" class="w-3.5 h-3.5" />
 		</button>
 	</div>
 </div>

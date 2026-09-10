@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/Icon.svelte';
 	import { onMount, untrack } from 'svelte';
 	import { slide, fade } from 'svelte/transition';
 	import { browser } from '$app/environment';
@@ -419,7 +420,7 @@
 		{#if callToDelete}
 			<div class="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-4 sm:gap-5 mb-6">
 				<div class="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center shrink-0 mx-auto sm:mx-0">
-					<svg class="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+					<Icon name="icon_35" class="w-6 h-6 text-red-600 dark:text-red-400" />
 				</div>
 				<div class="flex-1 min-w-0 w-full">
 					<p class="text-slate-600 dark:text-slate-300 font-medium mb-3 leading-relaxed">
@@ -455,7 +456,7 @@
 					</label>
 					{#if callToDelete.hidden_filename}
 						<p class="text-xs text-amber-600 dark:text-amber-500 mt-2 ml-8 flex items-center gap-1.5">
-							<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+							<Icon name="icon_71" class="w-3.5 h-3.5 shrink-0" />
 							{(t('smallFileWarning') as string).replace('{size}', callToDelete.min_size_limit)}
 						</p>
 					{/if}

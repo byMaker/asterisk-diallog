@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/Icon.svelte';
 	import { onMount } from 'svelte';
 	import Tooltip from './Tooltip.svelte';
 	import Modal from './Modal.svelte';
@@ -57,9 +58,7 @@
 				onclick={toggle}
 				aria-label={t('addNote')}
 			>
-				<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-					<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>
-				</svg>
+				<Icon name="icon_47" class="w-4 h-4" />
 			</div>
 		</Tooltip>
 	{:else}
@@ -68,9 +67,7 @@
 			onclick={toggle}
 			aria-label={t('addNote')}
 		>
-			<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-				<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>
-			</svg>
+			<Icon name="icon_47" class="w-4 h-4" />
 		</div>
 	{/if}
 
@@ -92,7 +89,7 @@
 				<div class="flex justify-between items-center hidden mb-1">
 					<h3 class="text-base font-semibold text-slate-900 dark:text-slate-100">{t('addNote')}</h3>
 					<button aria-label={t('close')} onclick={() => isOpen = false} class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
-						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+						<Icon name="icon_38" class="w-5 h-5" />
 					</button>
 				</div>
 				<textarea 
