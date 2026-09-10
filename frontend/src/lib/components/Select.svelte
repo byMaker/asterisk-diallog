@@ -11,7 +11,7 @@
 		title = undefined
 	} = $props<{
 		value?: string;
-		options: { value: string; label: string; icon?: string }[];
+		options: { value: string; label: string; icon?: string; iconName?: string; iconClass?: string }[];
 		class?: string;
 		title?: string;
 	}>();
@@ -54,7 +54,11 @@
 		aria-expanded={isOpen}
 	>
 		<div class="flex items-center min-w-0 truncate {value === '' && !options.find((o: any) => o.value === '') ? 'text-slate-400 dark:text-slate-500' : ''}">
-			{#if selectedOption?.icon}
+			{#if selectedOption?.iconName}
+				<span class="mr-2 flex items-center shrink-0">
+					<Icon name={selectedOption.iconName} class={selectedOption.iconClass} />
+				</span>
+			{:else if selectedOption?.icon}
 				<span class="mr-2 flex items-center shrink-0">
 					{@html selectedOption.icon}
 				</span>
@@ -77,7 +81,11 @@
 							aria-selected={value === option.value}
 							onclick={() => select(option.value)}
 						>
-							{#if option.icon}
+							{#if option.iconName}
+								<span class="mr-3 flex items-center shrink-0">
+									<Icon name={option.iconName} class={option.iconClass} />
+								</span>
+							{:else if option.icon}
 								<span class="mr-3 flex items-center shrink-0">
 									{@html option.icon}
 								</span>
@@ -101,12 +109,16 @@
 					<!-- svelte-ignore a11y_click_events_have_key_events -->
 					<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 					<li
-						class="relative flex items-center cursor-pointer select-none py-2 pl-3 pr-9 hover:bg-slate-50 dark:hover:bg-[#374151] text-slate-900 dark:text-slate-100 {value === option.value ? 'bg-teal-50 dark:bg-teal-900/20 text-teal-700 dark:text-teal-400 font-medium' : ''}"
+						class="relative flex items-center cursor-pointer select-none py-2 px-3 hover:bg-slate-50 dark:hover:bg-[#374151] text-slate-900 dark:text-slate-100 {value === option.value ? 'bg-teal-50 dark:bg-teal-900/20 text-teal-700 dark:text-teal-400 font-medium' : ''}"
 						role="option"
 						aria-selected={value === option.value}
 						onclick={() => select(option.value)}
 					>
-						{#if option.icon}
+						{#if option.iconName}
+							<span class="mr-2 flex items-center shrink-0">
+								<Icon name={option.iconName} class={option.iconClass} />
+							</span>
+						{:else if option.icon}
 							<span class="mr-2 flex items-center shrink-0">
 								{@html option.icon}
 							</span>

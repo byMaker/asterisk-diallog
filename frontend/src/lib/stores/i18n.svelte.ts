@@ -238,7 +238,7 @@ export const dictionaries = {
 		aggTabDescBody: 'Call Aggregation groups related call legs into a single, unified history. Transfers, forwards, and dial attempts are collapsed together based on their shared LinkedID. This makes your call history cleaner and easier to understand. Note: This feature is currently experimental.',
 
 		groupLinkedCalls: 'Group Linked Calls (Experimental)',
-		groupLinkedCallsDesc: 'Collapses transfers and forwards into a single row based on shared LinkedID. When enabled, searching by number or channel will match against all participants in the unified call history.',
+		groupLinkedCallsDesc: 'Groups related call legs, such as transfers and forwards, into a single unified history based on their shared LinkedID. This makes your call list cleaner and easier to read. Searching will match against all participants of the unified call. Note: This feature is experimental.',
 		aggregationActiveIndicator: 'Aggregation',
 
 		// Delete Modal
@@ -252,10 +252,12 @@ export const dictionaries = {
 		// DB Stats
 		dbStats: 'Database',
 		totalRecords: 'Total Records',
+		totalCalls: 'Total Calls (aggregated)',
 		firstCallDate: 'First Call',
 		lastCallDate: 'Last Call',
 		audioRecords: 'Audio Recordings',
-		totalTalkTimeStats: 'Total Talk Time',
+		totalTalkTimeStats: 'Total Talk Time (approximate)',
+		totalTalkTimeDesc: 'Takes the maximum duration from the legs of an aggregated call',
 		globalDateLimitTitle: 'History Limit',
 		globalDateLimitDesc: 'Limit all data in the application starting from the specified date (older calls will be hidden)',
 		filteredRecordsWillShow: 'Records will be shown:',
@@ -540,7 +542,7 @@ export const dictionaries = {
 		aggTabDescBody: 'Агрегация вызовов объединяет связанные плечи звонка (Call Legs) в единую историю. Трансферы, переадресации и промежуточные попытки дозвона группируются вместе на основе общего идентификатора (LinkedID). Это делает историю звонков чище и понятнее. Важно: Функция находится в статусе экспериментальной.',
 
 		groupLinkedCalls: 'Группировать сложные вызовы (Экспериментальная функция)',
-		groupLinkedCallsDesc: 'Сворачивает трансферы и переадресации в одну историю звонка по общему LinkedID. Если включено — поиск будет искать совпадения по всем участникам (плечам) этого сложного звонка.',
+		groupLinkedCallsDesc: 'Объединяет связанные плечи звонка (Call Legs), такие как трансферы и переадресации, в единую историю на основе общего LinkedID. Это делает список вызовов чище и понятнее. Поиск при этом применяется ко всем участникам сложного звонка. Важно: функция экспериментальная.',
 		aggregationActiveIndicator: 'Агрегация',
 
 		// Delete Modal
@@ -553,11 +555,13 @@ export const dictionaries = {
 
 		// DB Stats
 		dbStats: 'База данных',
-		totalRecords: 'Всего звонков',
+		totalRecords: 'Всего записей',
+		totalCalls: 'Всего звонков (агрегированных)',
 		firstCallDate: 'Первый звонок',
 		lastCallDate: 'Последний звонок',
 		audioRecords: 'Аудиозаписей',
-		totalTalkTimeStats: 'Суммарное время разговоров',
+		totalTalkTimeStats: 'Суммарное время разговоров (примерное)',
+		totalTalkTimeDesc: 'Берется максимальное время среди плечей агрегированного звонка',
 		globalDateLimitTitle: 'Ограничение истории',
 		globalDateLimitDesc: 'Ограничить все данные в приложении начиная с указанной даты (старые звонки будут скрыты)',
 		filteredRecordsWillShow: 'Будет отображаться записей:',

@@ -6,6 +6,8 @@
 	import "@fontsource/poppins/700.css";
 	import favicon from "$lib/assets/favicon.svg";
 	import Toast from '$lib/components/Toast.svelte';
+	import IconSprite from '$lib/components/IconSprite.svelte';
+	import GlobalTooltip from '$lib/components/GlobalTooltip.svelte';
 	import { onMount } from "svelte";
 	import { initI18n } from '$lib/stores/i18n.svelte';
 
@@ -33,7 +35,11 @@
 	<title>Asterisk DialLog</title>
 	<link rel="icon" href={favicon} />
 </svelte:head>
+<IconSprite />
 <div class="page-wrapper">
 	{@render children()}
 </div>
+<GlobalTooltip />
 <Toast />
+
+

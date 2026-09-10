@@ -1,7 +1,6 @@
 <script lang="ts">
 	import Icon from '$lib/components/Icon.svelte';
 	import { onMount } from 'svelte';
-	import Tooltip from './Tooltip.svelte';
 	import Modal from './Modal.svelte';
 	import { t } from '$lib/stores/i18n.svelte';
 

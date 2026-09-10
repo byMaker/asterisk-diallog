@@ -3,7 +3,7 @@
 	import { api } from '$lib/api';
 	import { t } from '$lib/stores/i18n.svelte';
 	import { settings } from '$lib/stores/settings.svelte';
-	import Tooltip from '$lib/components/Tooltip.svelte';
+	import { tooltip } from '$lib/actions/tooltip';
 	import TableSkeleton from './TableSkeleton.svelte';
 	import InfoPopover from '$lib/components/InfoPopover.svelte';
 	import CommentPopover from '$lib/components/CommentPopover.svelte';
@@ -85,6 +85,17 @@
 		if (disp.includes('BUSY')) return t('busy');
 		if (disp.includes('FAILED')) return t('failed');
 		return disp;
+	}
+
+	function translateApp(app: string): string {
+		if (!app) return '-';
+		const lower = app.toLowerCase();
+		if (lower.includes('dial')) return t('legDial');
+		if (lower.includes('playback') || lower.includes('background') || lower.includes('ivr')) return t('legPlayback');
+		if (lower.includes('queue')) return t('legQueue');
+		if (lower.includes('hangup')) return t('destHangup');
+		if (lower.includes('voicemail')) return t('destVoicemail');
+		return app;
 	}
 </script>
 
@@ -180,16 +191,21 @@
 			{:else}
 				{#each calls as call (call.id)}
 					{@const dt = formatDateTime(call.calldate)}
-					{@const statusBg = call.disposition.includes('ANSWERED') ? 'bg-teal-50 dark:bg-[#173030] sm:bg-transparent sm:dark:bg-transparent' :
-										   call.disposition.includes('NO ANSWER') ? 'bg-blue-50 dark:bg-[#1d283c] sm:bg-transparent sm:dark:bg-transparent' :
-										   call.disposition.includes('BUSY') ? 'bg-orange-50 dark:bg-[#3a261a] sm:bg-transparent sm:dark:bg-transparent' :
+					{@const isAnswered = call.disposition.includes('ANSWERED')}
+					{@const isNoAnswer = call.disposition.includes('NO ANSWER')}
+					{@const isBusy = call.disposition.includes('BUSY')}
+					{@const formattedCallerId = formatCallerId(call.clid, call.src)}
+					{@const translatedDisp = translateDisposition(call.disposition)}
+					{@const statusBg = isAnswered ? 'bg-teal-50 dark:bg-[#173030] sm:bg-transparent sm:dark:bg-transparent' :
+										   isNoAnswer ? 'bg-blue-50 dark:bg-[#1d283c] sm:bg-transparent sm:dark:bg-transparent' :
+										   isBusy ? 'bg-orange-50 dark:bg-[#3a261a] sm:bg-transparent sm:dark:bg-transparent' :
 										   'bg-red-50 dark:bg-[#381f21] sm:bg-transparent sm:dark:bg-transparent'}
-					{@const badgeBg = call.disposition.includes('ANSWERED') ? 'bg-teal-500' :
-											call.disposition.includes('NO ANSWER') ? 'bg-blue-500' :
-											call.disposition.includes('BUSY') ? 'bg-orange-500' :
+					{@const badgeBg = isAnswered ? 'bg-teal-500' :
+											isNoAnswer ? 'bg-blue-500' :
+											isBusy ? 'bg-orange-500' :
 											'bg-red-500'}
 					<tr class="table-row group">
-						<td class={`table-td sticky left-0 z-10 !border-r-0 shadow-[inset_-1px_0_0_0_#e2e8f0] dark:shadow-[inset_-1px_0_0_0_#27272a] transition-colors group-hover:bg-slate-50 dark:group-hover:bg-[#1f1f22] sm:bg-white sm:dark:bg-[#18181b] ${statusBg}`}>
+						<td class="table-td sticky left-0 z-10 !border-r-0 shadow-[inset_-1px_0_0_0_#e2e8f0] dark:shadow-[inset_-1px_0_0_0_#27272a] transition-colors group-hover:bg-slate-50 dark:group-hover:bg-[#1f1f22] sm:bg-white sm:dark:bg-[#18181b] {statusBg}">
 							<div class="flex items-center gap-2">
 								<div>
 									<div class="font-bold text-slate-900 dark:text-white">{dt.date}</div>
@@ -198,46 +214,38 @@
 								{#if call.legs_count && call.legs_count > 1}
 									<div class="flex items-center gap-1.5 ml-1">
 										<button 
-											class={`flex items-center gap-0.5 pl-2 pr-1 h-5 text-xs font-bold text-white ${badgeBg} rounded-full transition-all hover:brightness-110 shadow-sm`}
+											class="flex items-center gap-0.5 pl-2 pr-1 h-5 text-xs font-bold text-white {badgeBg} rounded-full transition-all hover:brightness-110 shadow-sm"
 											onclick={(e) => { e.stopPropagation(); toggleExpand(call); }}
 											title="{call.legs_count} {t('steps')}"
 										>
 											<span style="padding-top: 1px;" class="leading-none">{call.legs_count}</span>
 											<Icon name="icon_27" class="w-3.5 h-3.5 transition-transform duration-200 {call.expanded ? 'rotate-180' : ''}" />
 										</button>
-										{#if call.userfield === 'IVR' || call.lastapp === 'Playback' || call.lastapp === 'Background'}
-											<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400 font-medium text-[10px] whitespace-nowrap" title={t('legPlayback')}><Icon name="icon_28" class="w-3 h-3" /></span>
-										{/if}
-									</div>
-								{:else if call.userfield === 'IVR' || call.lastapp === 'Playback' || call.lastapp === 'Background'}
-									<div class="flex items-center gap-1.5 ml-1">
-										<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400 font-medium text-[10px] whitespace-nowrap" title={t('legPlayback')}><Icon name="icon_28" class="w-3 h-3" /></span>
 									</div>
 								{/if}
 							</div>
 						</td>
 						<td class="table-td hidden sm:table-cell w-20 text-center">
-							<Tooltip text={translateDisposition(call.disposition)} position="top">
-								<div class="flex justify-center items-center w-full">
-									{#if call.disposition.includes('ANSWERED')}
-										<Icon name="icon_14" class="text-teal-500 w-[18px] h-[18px]" />
-									{:else if call.disposition.includes('NO ANSWER')}
-										<Icon name="icon_15" class="text-blue-500 w-[18px] h-[18px]" />
-									{:else if call.disposition.includes('BUSY')}
-										<Icon name="icon_16" class="text-orange-500 w-[18px] h-[18px]" />
-									{:else}
-										<Icon name="icon_17" class="text-red-500 w-[18px] h-[18px]" />
-									{/if}
-								</div>
-							</Tooltip>
+							<div class="relative flex justify-center items-center group w-full h-full" use:tooltip={{ text: translatedDisp, position: 'top' }}>
+								{#if isAnswered}
+									<Icon name="icon_14" class="text-teal-500 w-[18px] h-[18px]" />
+								{:else if isNoAnswer}
+									<Icon name="icon_15" class="text-blue-500 w-[18px] h-[18px]" />
+								{:else if isBusy}
+									<Icon name="icon_16" class="text-orange-500 w-[18px] h-[18px]" />
+								{:else}
+									<Icon name="icon_17" class="text-red-500 w-[18px] h-[18px]" />
+								{/if}
+							</div>
 						</td>
+
 						<td class="table-td">
 							<div class="flex items-center gap-1.5 flex-wrap">
 								<span class="font-medium text-slate-800 dark:text-slate-200">{call.src}</span>
-								{#if formatCallerId(call.clid, call.src)}
-									<Tooltip text={formatCallerId(call.clid, call.src)} position="top">
-										<span class="text-[11px] font-medium text-slate-600 dark:text-slate-300 truncate max-w-[120px]">{formatCallerId(call.clid, call.src)}</span>
-									</Tooltip>
+								{#if formattedCallerId}
+									<div class="relative inline-flex group" use:tooltip={{ text: formattedCallerId, position: 'top' }}>
+										<span class="text-[11px] font-medium text-slate-600 dark:text-slate-300 truncate max-w-[120px]">{formattedCallerId}</span>
+									</div>
 								{/if}
 							</div>
 							{#if showTechDetails && call.channel}
@@ -263,23 +271,23 @@
 						<td class="table-td text-slate-900 dark:text-slate-100 font-medium hidden lg:table-cell">{formatTime(Math.max(0, call.duration - call.billsec))}</td>
 						<td class="table-td text-slate-900 dark:text-slate-100 font-medium">{formatTime(call.billsec)}</td>
 						
-						<td class="table-td font-medium text-slate-800 dark:text-slate-200 hidden lg:table-cell">{call.lastapp}</td>
+						<td class="table-td font-medium text-slate-800 dark:text-slate-200 hidden lg:table-cell">{call.lastapp || '-'}</td>
 						<!-- removed channel columns -->
 						<td class="table-td font-medium text-slate-800 dark:text-slate-200 hidden xl:table-cell">{call.remoteip || '-'}</td>
 						
 						<td class="table-td">
 							{#if call.filename && call.filename !== 'none'}
-								{#if call.legs_count > 1}
-									<div class="flex items-center justify-center relative">
-										<div class="flex items-center justify-center w-8 h-8 rounded-lg shrink-0 text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-[#202023] border border-slate-200 dark:border-slate-700/50" title={t('complexCallAudio') || 'Audio tracks'}>
-											<Icon name="icon_30" class="w-[15px] h-[15px]" />
-										</div>
-										<span class="absolute -top-1.5 -right-1.5 bg-indigo-500 text-white text-[9px] font-bold px-1 py-0.5 rounded-full border-2 border-white dark:border-[#18181b] shadow-sm leading-none min-w-[18px] text-center">{call.recordings_count}</span>
+								{#if call.recordings_count > 1}
+									<div class="flex items-center justify-center">
+										<span class="inline-flex items-center justify-center gap-1.5 px-2.5 h-8 rounded-lg bg-transparent border border-blue-400/60 dark:border-blue-700 text-blue-500 dark:text-blue-400 shadow-sm" title={t('complexCallAudio') || 'Audio tracks'}>
+											<Icon name="icon_30" class="w-4 h-4 shrink-0" />
+											<span class="font-bold text-[12px] leading-none">{call.recordings_count}</span>
+										</span>
 									</div>
 								{:else}
 									<div class="flex items-center justify-center relative">
 											<button 
-												class={`cursor-pointer flex items-center justify-center w-8 h-8 rounded-lg shrink-0 transition-all shadow-sm ${activeAudioCall?.id === call.id ? 'bg-teal-500 text-white border-0' : 'bg-transparent border border-blue-400/60 dark:border-blue-700 text-blue-500 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:border-blue-500 dark:hover:border-blue-500'}`} 
+												class="cursor-pointer flex items-center justify-center w-8 h-8 rounded-lg shrink-0 transition-all shadow-sm {activeAudioCall?.id === call.id ? 'bg-teal-500 text-white border-0' : 'bg-transparent border border-blue-400/60 dark:border-blue-700 text-blue-500 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:border-blue-500 dark:hover:border-blue-500'}" 
 												aria-label={t('playAudio')}
 												onclick={(e) => { e.stopPropagation(); playAudio(call); }}
 											>
@@ -331,7 +339,7 @@
 									</div>
 								{:else if call.legs && call.legs.length > 0}
 									<div class="p-3 px-4 sm:px-8 shadow-[inset_0_3px_6px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_3px_6px_rgba(0,0,0,0.2)] flex flex-col items-start w-full gap-2.5">
-										{#each call.legs as leg}
+										{#each call.legs as leg (leg.id)}
 											{@render callLegRow(leg)}
 										{/each}
 									</div>
@@ -348,6 +356,7 @@
 
 				{#snippet callLegRow(leg: any)}
 					{@const ldt = formatDateTime(leg.calldate)}
+					{@const legCallerId = formatCallerId(leg.clid, leg.src)}
 					<div class="grid grid-cols-1 lg:grid-cols-[200px_1fr_170px] gap-3 lg:gap-4 py-3 lg:py-2 px-5 rounded-2xl lg:rounded-full border border-slate-200/60 dark:border-[#374151]/50 bg-white dark:bg-[#27272a] hover:border-slate-300 dark:hover:border-slate-600 transition-colors w-[calc(100cqw-2rem)] sm:w-[calc(100cqw-4rem)] lg:w-full max-w-6xl sticky left-4 sm:left-8">
 						
 						<!-- Left: Time & Action -->
@@ -406,9 +415,9 @@
 							<!-- Source -->
 							<div class="flex flex-col items-end text-right">
 								<span class="font-semibold text-slate-800 dark:text-slate-200 text-[14px]">{leg.src}</span>
-								{#if formatCallerId(leg.clid, leg.src)}
-									<div class="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[140px] leading-tight mt-0.5" title={formatCallerId(leg.clid, leg.src)}>
-										{formatCallerId(leg.clid, leg.src)}
+								{#if legCallerId}
+									<div class="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[140px] leading-tight mt-0.5" title={legCallerId}>
+										{legCallerId}
 									</div>
 								{/if}
 								{#if leg.channel}
@@ -447,9 +456,9 @@
 								{formatTime(leg.billsec)}
 							</div>
 
-							{#if leg.filename && leg.filename !== 'none'}
+							{#if leg.filename && leg.filename !== 'none' && call.recordings_count > 1}
 								<button 
-									class={`cursor-pointer flex items-center justify-center w-7 h-7 rounded-lg shrink-0 transition-all shadow-sm ${activeAudioCall?.id === leg.id ? 'bg-teal-500 text-white border-0' : 'bg-transparent border border-blue-400/60 dark:border-blue-700 text-blue-500 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:border-blue-500 dark:hover:border-blue-500'}`} 
+									class="cursor-pointer flex items-center justify-center w-7 h-7 rounded-lg shrink-0 transition-all shadow-sm {activeAudioCall?.id === leg.id ? 'bg-teal-500 text-white border-0' : 'bg-transparent border border-blue-400/60 dark:border-blue-700 text-blue-500 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:border-blue-500 dark:hover:border-blue-500'}" 
 									aria-label={t('playAudio')}
 									onclick={(e) => { e.stopPropagation(); playAudio(leg); }}
 								>

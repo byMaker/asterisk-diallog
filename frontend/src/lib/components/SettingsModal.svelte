@@ -13,7 +13,7 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import Modal from './Modal.svelte';
 	import Select from './Select.svelte';
-	import Tooltip from './Tooltip.svelte';
+	import { tooltip } from '$lib/actions/tooltip';
 	import { browser } from '$app/environment';
 	import { addToast } from '../stores/toast.svelte.ts';
 	import ClearableInput from './ClearableInput.svelte';
@@ -130,30 +130,11 @@
 			return;
 		}
 
-		const x = event.clientX;
-		const y = event.clientY;
-		const endRadius = Math.hypot(
-			Math.max(x, innerWidth - x),
-			Math.max(y, innerHeight - y)
-		);
-
+		document.documentElement.classList.add('theme-transitioning');
 		// @ts-ignore
 		const transition = document.startViewTransition(() => toggle());
-
-		transition.ready.then(() => {
-			const clipPath = [
-				`circle(0px at ${x}px ${y}px)`,
-				`circle(${endRadius}px at ${x}px ${y}px)`
-			];
-			
-			document.documentElement.animate(
-				{ clipPath },
-				{
-					duration: 500,
-					easing: 'ease-in-out',
-					pseudoElement: '::view-transition-new(root)'
-				}
-			);
+		transition.finished.finally(() => {
+			document.documentElement.classList.remove('theme-transitioning');
 		});
 	}
 
@@ -299,31 +280,31 @@
 			.flex::-webkit-scrollbar { display: none; }
 		</style>
 		<button 
-			class={`px-4 py-2 text-sm font-medium border-b-2 transition-colors shrink-0 ${activeTab === 'general' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'}`}
+			class="px-4 py-2 text-sm font-medium border-b-2 transition-colors shrink-0 ${activeTab === 'general' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'}"
 			onclick={() => activeTab = 'general'}
 		>
 			{t('general')}
 		</button>
 		<button 
-			class={`px-4 py-2 text-sm font-medium border-b-2 transition-colors shrink-0 ${activeTab === 'presets' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'}`}
+			class="px-4 py-2 text-sm font-medium border-b-2 transition-colors shrink-0 ${activeTab === 'presets' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'}"
 			onclick={() => activeTab = 'presets'}
 		>
 			{t('presets')}
 		</button>
 		<button 
-			class={`px-4 py-2 text-sm font-medium border-b-2 transition-colors shrink-0 ${activeTab === 'dbStats' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'}`}
+			class="px-4 py-2 text-sm font-medium border-b-2 transition-colors shrink-0 ${activeTab === 'dbStats' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'}"
 			onclick={() => { activeTab = 'dbStats'; loadDBStats(); }}
 		>
 			{t('dbStats')}
 		</button>
 		<button 
-			class={`px-4 py-2 text-sm font-medium border-b-2 transition-colors shrink-0 ${activeTab === 'aggregation' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'}`}
+			class="px-4 py-2 text-sm font-medium border-b-2 transition-colors shrink-0 ${activeTab === 'aggregation' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'}"
 			onclick={() => activeTab = 'aggregation'}
 		>
 			{t('callAggregationTab')}
 		</button>
 		<button 
-			class={`px-4 py-2 text-sm font-medium border-b-2 transition-colors shrink-0 ${activeTab === 'about' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'}`}
+			class="px-4 py-2 text-sm font-medium border-b-2 transition-colors shrink-0 ${activeTab === 'about' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'}"
 			onclick={() => activeTab = 'about'}
 		>
 			{t('aboutApp')}
@@ -341,21 +322,21 @@
 				</h4>
 				<div class="flex items-center gap-2 bg-white dark:bg-[#18181b] p-1 rounded-xl border border-slate-200 dark:border-[#374151] mb-5">
 					<button 
-						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${settings.languagePref === 'system' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+						class="flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${settings.languagePref === 'system' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}"
 						onclick={() => applyLanguage('system')}
 					>
 						<Icon name="icon_55" class="w-5 h-5" />
 						{t('systemDefault')}
 					</button>
 					<button 
-						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${settings.languagePref === 'en' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+						class="flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${settings.languagePref === 'en' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}"
 						onclick={() => applyLanguage('en')}
 					>
 						<span class="text-[20px] leading-5">🇬🇧</span>
 						{t('english')}
 					</button>
 					<button 
-						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${settings.languagePref === 'ru' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+						class="flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${settings.languagePref === 'ru' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}"
 						onclick={() => applyLanguage('ru')}
 					>
 						<span class="text-[20px] leading-5">🇷🇺</span>
@@ -368,21 +349,21 @@
 				</h4>
 				<div class="flex items-center gap-2 bg-white dark:bg-[#18181b] p-1 rounded-xl border border-slate-200 dark:border-[#374151]">
 					<button 
-						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${settings.theme === 'system' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+						class="flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${settings.theme === 'system' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}"
 						onclick={(e) => applyTheme('system', e)}
 					>
 						<Icon name="icon_56" class="w-5 h-5" />
 						{t('system')}
 					</button>
 					<button 
-						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${settings.theme === 'light' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+						class="flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${settings.theme === 'light' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}"
 						onclick={(e) => applyTheme('light', e)}
 					>
 						<Icon name="icon_57" class="w-5 h-5" />
 						{t('light')}
 					</button>
 					<button 
-						class={`flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${settings.theme === 'dark' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+						class="flex-1 flex flex-col items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${settings.theme === 'dark' ? 'bg-slate-100 dark:bg-[#27272a] text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}"
 						onclick={(e) => applyTheme('dark', e)}
 					>
 						<Icon name="icon_58" class="w-5 h-5" />
@@ -463,11 +444,9 @@
 						</div>
 						<div class="col-span-1 sm:col-span-2 flex items-center gap-1.5">
 							<ClearableInput class="form-input flex-1 min-w-0" bind:value={newPresetSrc} placeholder={t('source')} />
-							<Tooltip text={t('toggleLogic')}>
-								<button type="button" class="px-2 py-1 text-[10px] sm:text-xs font-bold rounded-md bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 transition-colors w-10 sm:w-11 shrink-0 text-center" onclick={() => newPresetSrcDstOp = newPresetSrcDstOp === 'and' ? 'or' : 'and'} aria-label={t('toggleLogic')}>
+								<button type="button" class="px-2 py-1 text-[10px] sm:text-xs font-bold rounded-md bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 transition-colors w-10 sm:w-11 shrink-0 text-center" onclick={() => newPresetSrcDstOp = newPresetSrcDstOp === 'and' ? 'or' : 'and'} aria-label={t('toggleLogic')} use:tooltip={{ text: t('toggleLogic'), position: 'top' }}>
 									{newPresetSrcDstOp === 'and' ? t('opAnd') : t('opOr')}
 								</button>
-							</Tooltip>
 							<ClearableInput class="form-input flex-1 min-w-0" bind:value={newPresetDst} placeholder={t('destination')} />
 						</div>
 						<Select 
@@ -528,16 +507,12 @@
 										</div>
 									</div>
 									<div class="flex shrink-0 gap-1">
-										<Tooltip text={t('edit')}>
-											<button class="p-1.5 text-slate-400 hover:text-teal-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition-colors" onclick={() => editPreset(preset)} aria-label={t('edit')}>
+											<button class="p-1.5 text-slate-400 hover:text-teal-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition-colors" onclick={() => editPreset(preset)} aria-label={t('edit')} use:tooltip={{ text: t('edit'), position: 'top' }}>
 												<Icon name="icon_59" class="w-4 h-4" />
 											</button>
-										</Tooltip>
-										<Tooltip text={t('delete')}>
-											<button class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded transition-colors" onclick={() => removePreset(preset.id)} aria-label={t('delete')}>
+											<button class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded transition-colors" onclick={() => removePreset(preset.id)} aria-label={t('delete')} use:tooltip={{ text: t('delete'), position: 'top' }}>
 												<Icon name="icon_60" class="w-4 h-4" />
 											</button>
-										</Tooltip>
 									</div>
 								</div>
 							{/each}
@@ -568,11 +543,18 @@
 									<span class="font-semibold text-slate-800 dark:text-slate-200">{new Intl.NumberFormat().format(dbStatsData.total_records || 0)}</span>
 								</div>
 								<div class="flex justify-between items-center text-sm py-1 border-b border-slate-100 dark:border-[#374151]/50">
+									<span class="text-slate-500 dark:text-slate-400">{t('totalCalls')}:</span>
+									<span class="font-semibold text-slate-800 dark:text-slate-200">{new Intl.NumberFormat().format(dbStatsData.total_calls || 0)}</span>
+								</div>
+								<div class="flex justify-between items-center text-sm py-1 border-b border-slate-100 dark:border-[#374151]/50">
 									<span class="text-slate-500 dark:text-slate-400">{t('audioRecords')}:</span>
 									<span class="font-semibold text-slate-800 dark:text-slate-200">{new Intl.NumberFormat().format(dbStatsData.audio_records || 0)}</span>
 								</div>
 								<div class="flex justify-between items-center text-sm py-1 border-b border-slate-100 dark:border-[#374151]/50">
-									<span class="text-slate-500 dark:text-slate-400">{t('totalTalkTimeStats')}:</span>
+									<div class="flex flex-col">
+										<span class="text-slate-500 dark:text-slate-400">{t('totalTalkTimeStats')}:</span>
+										<span class="text-[10px] text-slate-400 dark:text-slate-500 max-w-[200px] leading-tight mt-0.5">{t('totalTalkTimeDesc')}</span>
+									</div>
 									<span class="font-semibold text-slate-800 dark:text-slate-200">{formatDuration(dbStatsData.total_talk_time)}</span>
 								</div>
 								<div class="flex justify-between items-center text-sm py-1 border-b border-slate-100 dark:border-[#374151]/50">
@@ -638,8 +620,8 @@
 			<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
 				<!-- Card 1: Aggregation -->
 				<div class="space-y-5">
-					<div class={`border rounded-xl p-4 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] transition-colors ${settings.groupCallsByLinkedId ? 'bg-indigo-50/50 dark:bg-indigo-900/10 border-indigo-200 dark:border-indigo-500/30' : 'bg-slate-50 dark:bg-[#1f1f22] border-slate-200 dark:border-[#27272a]'}`}>
-						<h4 class={`text-xs font-semibold uppercase tracking-wide mb-4 transition-colors ${settings.groupCallsByLinkedId ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500'}`}>
+					<div class="border rounded-xl p-4 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] transition-colors ${settings.groupCallsByLinkedId ? 'bg-indigo-50/50 dark:bg-indigo-900/10 border-indigo-200 dark:border-indigo-500/30' : 'bg-slate-50 dark:bg-[#1f1f22] border-slate-200 dark:border-[#27272a]'}">
+						<h4 class="text-xs font-semibold uppercase tracking-wide mb-4 transition-colors ${settings.groupCallsByLinkedId ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500'}">
 							{t('callAggregationTab')}
 						</h4>
 						<div class="space-y-4">

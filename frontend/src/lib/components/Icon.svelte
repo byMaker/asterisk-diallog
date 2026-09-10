@@ -7,21 +7,15 @@
 		[key: string]: any;
 	}>();
 
-	let icon = $derived(icons[name]);
+	let icon = $derived(icons[name] || null);
 </script>
 
 {#if icon}
 	<svg 
 		class={className} 
 		viewBox={icon.viewBox || "0 0 24 24"} 
-		fill={icon.fill || "none"} 
-		stroke={icon.stroke || "currentColor"} 
-		stroke-width={icon.strokeWidth || "2"}
-		stroke-linecap={(icon as any).strokeLinecap || "round"}
-		stroke-linejoin={(icon as any).strokeLinejoin || "round"}
-		xmlns="http://www.w3.org/2000/svg"
 		{...rest}
 	>
-		{@html icon.paths}
+		<use href={`#${name}`} />
 	</svg>
 {/if}

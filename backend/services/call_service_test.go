@@ -18,51 +18,54 @@ func TestGetPatternCondition(t *testing.T) {
 		expectedPattern string
 	}{
 		{
-			name:           "Exact match (no wildcards)",
-			input:          "1234",
-			expectedSQL:    "src = ?",
-			expectedPattern: "1234",
+			name:            "Exact match (no wildcards)",
+			input:           "100",
+			expectedSQL:     "(src = ?)",
+			expectedPattern: "100",
 		},
 		{
-			name:           "Prefix match with asterisk",
-			input:          "123*",
-			expectedSQL:    "src LIKE ?",
-			expectedPattern: "123%",
+			name:            "Prefix match with asterisk",
+			input:           "10*",
+			expectedSQL:     "(src LIKE ?)",
+			expectedPattern: "10%",
 		},
 		{
-			name:           "Suffix match with asterisk",
-			input:          "*123",
-			expectedSQL:    "src LIKE ?",
-			expectedPattern: "%123",
+			name:            "Suffix match with asterisk",
+			input:           "*100",
+			expectedSQL:     "(src LIKE ?)",
+			expectedPattern: "%100",
 		},
 		{
-			name:           "Match with question mark",
-			input:          "12?4",
-			expectedSQL:    "src LIKE ?",
-			expectedPattern: "12_4",
+			name:            "Match with question mark",
+			input:           "10?",
+			expectedSQL:     "(src LIKE ?)",
+			expectedPattern: "10_",
 		},
 		{
-			name:           "Match with multiple wildcards",
-			input:          "*12?4*",
-			expectedSQL:    "src LIKE ?",
-			expectedPattern: "%12_4%",
+			name:            "Match with multiple wildcards",
+			input:           "*10*?",
+			expectedSQL:     "(src LIKE ?)",
+			expectedPattern: "%10%_",
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			sql, pattern := getPatternCondition("src", tt.input)
+			sql, pattern := getPatternCondition([]string{"src"}, tt.input)
 
 			if sql != tt.expectedSQL {
 				t.Errorf("Expected SQL: %s, got: %s", tt.expectedSQL, sql)
 			}
 
-			// getPatternCondition returns an interface{}, so we cast to string for testing
-			patternStr, ok := pattern.(string)
-			if !ok {
-				t.Errorf("Expected pattern to be string, got %T", pattern)
-			} else if patternStr != tt.expectedPattern {
-				t.Errorf("Expected pattern: %s, got: %s", tt.expectedPattern, patternStr)
+			if len(pattern) == 0 {
+				t.Errorf("Expected pattern slice to have at least 1 element")
+			} else {
+				patternStr, ok := pattern[0].(string)
+				if !ok {
+					t.Errorf("Expected pattern to be string, got %T", pattern[0])
+				} else if patternStr != tt.expectedPattern {
+					t.Errorf("Expected pattern: %s, got: %s", tt.expectedPattern, patternStr)
+				}
 			}
 		})
 	}
@@ -101,20 +104,20 @@ func TestBuildFilterQuery(t *testing.T) {
 		{
 			name: "Src and Dst with AND",
 			params: CallFilterParams{Src: "100", Dst: "200"},
-			expectedSQL: "SELECT * FROM `cdr` WHERE src = ? AND dst = ?",
-			expectedArgs: 2,
+			expectedSQL:  "SELECT * FROM `cdr` WHERE ((src = ? OR channel = ?)) AND ((dst = ? OR dstchannel = ?))",
+			expectedArgs: 4,
 		},
 		{
 			name: "Src and Dst with OR",
 			params: CallFilterParams{Src: "100", Dst: "200", SrcDstOp: "or"},
-			expectedSQL: "SELECT * FROM `cdr` WHERE src = ? OR dst = ?",
-			expectedArgs: 2,
+			expectedSQL:  "SELECT * FROM `cdr` WHERE (src = ? OR channel = ?) OR (dst = ? OR dstchannel = ?)",
+			expectedArgs: 4,
 		},
 		{
 			name: "Wildcards and Disposition",
 			params: CallFilterParams{Src: "10*", Disposition: "ANSWERED"},
-			expectedSQL: "SELECT * FROM `cdr` WHERE src LIKE ? AND disposition = ?",
-			expectedArgs: 2,
+			expectedSQL:  "SELECT * FROM `cdr` WHERE ((src LIKE ? OR channel LIKE ?)) AND disposition = ?",
+			expectedArgs: 3,
 		},
 		{
 			name: "Hide Duplicates",

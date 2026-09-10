@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Icon from '$lib/components/Icon.svelte';
 	import { onMount } from 'svelte';
-	import Tooltip from './Tooltip.svelte';
+	import { tooltip } from '$lib/actions/tooltip';
 	import Modal from './Modal.svelte';
 	import { t } from '$lib/stores/i18n.svelte';
 
@@ -52,15 +52,14 @@
 	<!-- svelte-ignore a11y_click_events_have_key_events -->
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	{#if comment}
-		<Tooltip text={comment} position="top">
 			<div 
 				class="cursor-pointer flex items-center justify-center w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20"
 				onclick={toggle}
 				aria-label={t('addNote')}
+				use:tooltip={{ text: comment, position: 'top' }}
 			>
 				<Icon name="icon_47" class="w-4 h-4" />
 			</div>
-		</Tooltip>
 	{:else}
 		<div 
 			class="cursor-pointer flex items-center justify-center w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"

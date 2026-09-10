@@ -3,7 +3,7 @@
 	import { addToast } from '$lib/stores/toast.svelte.js';
 	import { t } from '$lib/stores/i18n.svelte';
 	import { browser } from '$app/environment';
-	import Tooltip from '$lib/components/Tooltip.svelte';
+	import { tooltip } from '$lib/actions/tooltip';
 	import { settings } from '$lib/stores/settings.svelte';
 
 	let { src = '', autoPlay = false, playing = $bindable(false) } = $props<{ src: string, autoPlay?: boolean, playing?: boolean }>();
@@ -55,7 +55,7 @@
 	}
 </script>
 
-<div class={`flex items-center gap-3 bg-black/5 dark:bg-black/20 rounded-xl pl-1.5 pr-2.5 py-1.5 w-full transition-all border ${playing ? 'opacity-100 border-teal-500/50' : 'opacity-60 group-hover:opacity-100 border-transparent'}`}>
+<div class="flex items-center gap-3 bg-black/5 dark:bg-black/20 rounded-xl pl-1.5 pr-2.5 py-1.5 w-full transition-all border ${playing ? 'opacity-100 border-teal-500/50' : 'opacity-60 group-hover:opacity-100 border-transparent'}">
 	<audio
 		bind:this={audio}
 		bind:volume={settings.audioVolume}
@@ -107,8 +107,7 @@
 			<span>{formatTime(currentTime)}</span>
 			
 			<div class="flex items-center gap-1.5 shrink-0 w-16 group/vol mx-2">
-				<Tooltip text={settings.audioVolume === 0 ? t('unmute') : t('mute')} position="top">
-					<button class="text-white/70 hover:text-white" onclick={() => settings.audioVolume = settings.audioVolume === 0 ? 1 : 0}>
+					<button class="text-white/70 hover:text-white" onclick={() => settings.audioVolume = settings.audioVolume === 0 ? 1 : 0} use:tooltip={{ text: settings.audioVolume === 0 ? t('unmute') : t('mute'), position: 'top' }}>
 						{#if settings.audioVolume === 0}
 							<Icon name="icon_9" class="w-3.5 h-3.5" />
 						{:else if settings.audioVolume < 0.5}
@@ -117,7 +116,6 @@
 							<Icon name="icon_11" class="w-3.5 h-3.5" />
 						{/if}
 					</button>
-				</Tooltip>
 				<input 
 					type="range" 
 					min="0" 

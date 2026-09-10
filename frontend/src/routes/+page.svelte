@@ -11,7 +11,7 @@
 	import InfoPopover from '$lib/components/InfoPopover.svelte';
 	import CommentPopover from '$lib/components/CommentPopover.svelte';
 	import Modal from '$lib/components/Modal.svelte';
-	import Tooltip from '$lib/components/Tooltip.svelte';
+	import { tooltip } from '$lib/actions/tooltip';
 	import ClearableInput from '$lib/components/ClearableInput.svelte';
 	import logo from '$lib/assets/logo.svg';
 	import favicon from '$lib/assets/favicon.svg';
@@ -154,30 +154,11 @@
 			return;
 		}
 
-		const x = event.clientX;
-		const y = event.clientY;
-		const endRadius = Math.hypot(
-			Math.max(x, window.innerWidth - x),
-			Math.max(y, window.innerHeight - y)
-		);
-
+		document.documentElement.classList.add('theme-transitioning');
 		// @ts-ignore
 		const transition = document.startViewTransition(() => toggle());
-
-		transition.ready.then(() => {
-			const clipPath = [
-				`circle(0px at ${x}px ${y}px)`,
-				`circle(${endRadius}px at ${x}px ${y}px)`
-			];
-			
-			document.documentElement.animate(
-				{ clipPath },
-				{
-					duration: 500,
-					easing: 'ease-in-out',
-					pseudoElement: '::view-transition-new(root)'
-				}
-			);
+		transition.finished.finally(() => {
+			document.documentElement.classList.remove('theme-transitioning');
 		});
 	}
 
@@ -319,24 +300,24 @@
 									<!-- Status Bar -->
 									<div class="flex flex-col w-full lg:w-auto min-w-[280px] sm:min-w-[300px] max-w-[600px] border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-700/50 pb-3 lg:pb-0 lg:pr-6 gap-1.5">
 										<div class="h-4 flex flex-wrap justify-center lg:justify-start items-center gap-3 sm:gap-5 text-[11px] font-medium text-slate-600 dark:text-slate-400 leading-none">
-											<Tooltip text={t('answered')}><span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-500 mb-[1px]"></span>{t('statAns')}: {store.callSummary.answered_count}</span></Tooltip>
-											<Tooltip text={t('noAnswer')}><span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-blue-500 mb-[1px]"></span>{t('statNoA')}: {store.callSummary.no_answer_count}</span></Tooltip>
-											<Tooltip text={t('busy')}><span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-orange-500 mb-[1px]"></span>{t('statBsy')}: {store.callSummary.busy_count}</span></Tooltip>
-											<Tooltip text={t('failed')}><span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-red-500 mb-[1px]"></span>{t('statFld')}: {store.callSummary.failed_count}</span></Tooltip>
+											<span class="flex items-center gap-1.5 cursor-default" use:tooltip={{ text: t('answered'), position: 'top' }}><span class="w-1.5 h-1.5 rounded-full bg-teal-500 mb-[1px]"></span>{t('statAns')}: {store.callSummary.answered_count}</span>
+											<span class="flex items-center gap-1.5 cursor-default" use:tooltip={{ text: t('noAnswer'), position: 'top' }}><span class="w-1.5 h-1.5 rounded-full bg-blue-500 mb-[1px]"></span>{t('statNoA')}: {store.callSummary.no_answer_count}</span>
+											<span class="flex items-center gap-1.5 cursor-default" use:tooltip={{ text: t('busy'), position: 'top' }}><span class="w-1.5 h-1.5 rounded-full bg-orange-500 mb-[1px]"></span>{t('statBsy')}: {store.callSummary.busy_count}</span>
+											<span class="flex items-center gap-1.5 cursor-default" use:tooltip={{ text: t('failed'), position: 'top' }}><span class="w-1.5 h-1.5 rounded-full bg-red-500 mb-[1px]"></span>{t('statFld')}: {store.callSummary.failed_count}</span>
 										</div>
 										<div class="h-5 flex items-end pb-[3px] mt-0.5">
 											<div class="flex h-2 w-full rounded-full overflow-hidden bg-slate-200 dark:bg-slate-700 gap-[1px]">
 												{#if store.callSummary.answered_count > 0}
-													<Tooltip text={`${t('answered')}: ${store.callSummary.answered_count}`} wrapperClass="h-full transition-all" wrapperStyle={`width: ${(store.callSummary.answered_count / store.totalSummaryCalls) * 100}%`}><div class="bg-teal-500 h-full w-full"></div></Tooltip>
+													<div use:tooltip={{ text: `${t('answered')}: ${store.callSummary.answered_count}`, position: 'top' }} class="h-full transition-all bg-teal-500" style={`width: ${(store.callSummary.answered_count / store.totalSummaryCalls) * 100}%`}></div>
 												{/if}
 												{#if store.callSummary.no_answer_count > 0}
-													<Tooltip text={`${t('noAnswer')}: ${store.callSummary.no_answer_count}`} wrapperClass="h-full transition-all" wrapperStyle={`width: ${(store.callSummary.no_answer_count / store.totalSummaryCalls) * 100}%`}><div class="bg-blue-500 h-full w-full"></div></Tooltip>
+													<div use:tooltip={{ text: `${t('noAnswer')}: ${store.callSummary.no_answer_count}`, position: 'top' }} class="h-full transition-all bg-blue-500" style={`width: ${(store.callSummary.no_answer_count / store.totalSummaryCalls) * 100}%`}></div>
 												{/if}
 												{#if store.callSummary.busy_count > 0}
-													<Tooltip text={`${t('busy')}: ${store.callSummary.busy_count}`} wrapperClass="h-full transition-all" wrapperStyle={`width: ${(store.callSummary.busy_count / store.totalSummaryCalls) * 100}%`}><div class="bg-orange-500 h-full w-full"></div></Tooltip>
+													<div use:tooltip={{ text: `${t('busy')}: ${store.callSummary.busy_count}`, position: 'top' }} class="h-full transition-all bg-orange-500" style={`width: ${(store.callSummary.busy_count / store.totalSummaryCalls) * 100}%`}></div>
 												{/if}
 												{#if store.callSummary.failed_count > 0}
-													<Tooltip text={`${t('failed')}: ${store.callSummary.failed_count}`} wrapperClass="h-full transition-all" wrapperStyle={`width: ${(store.callSummary.failed_count / store.totalSummaryCalls) * 100}%`}><div class="bg-red-500 h-full w-full"></div></Tooltip>
+													<div use:tooltip={{ text: `${t('failed')}: ${store.callSummary.failed_count}`, position: 'top' }} class="h-full transition-all bg-red-500" style={`width: ${(store.callSummary.failed_count / store.totalSummaryCalls) * 100}%`}></div>
 												{/if}
 											</div>
 										</div>
@@ -367,11 +348,11 @@
 									<!-- Talk Time -->
 									<div class="flex flex-col items-center lg:items-start">
 										<div class="h-4 flex items-center">
-											<Tooltip text={t('avgTotalTime')}><span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 leading-none">{t('avgTotalTime')}</span></Tooltip>
+											<span use:tooltip={{ text: t('avgTotalTime'), position: 'top' }} class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 leading-none cursor-default">{t('avgTotalTime')}</span>
 										</div>
 										<div class="h-5 flex items-end mt-0.5 gap-1.5">
 											<span class="text-sm font-semibold text-slate-800 dark:text-slate-200 leading-none">{formatTime(store.acdSeconds)}</span>
-											<Tooltip text={t('totalTalkTimeTooltip')}><span class="text-sm font-semibold text-slate-800 dark:text-slate-200 leading-none">/ {formatTime(store.callSummary.total_talk_time)}</span></Tooltip>
+											<span use:tooltip={{ text: t('totalTalkTimeTooltip'), position: 'top' }} class="text-sm font-semibold text-slate-800 dark:text-slate-200 leading-none cursor-default">/ {formatTime(store.callSummary.total_talk_time)}</span>
 										</div>
 									</div>
 								</div>

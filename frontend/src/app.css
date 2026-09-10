@@ -148,8 +148,11 @@
 /* View Transitions for Theme Toggle */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
+  animation-duration: 0.3s;
+}
+
+.theme-transitioning * {
+  transition: none !important;
 }
 
 /* Faster skeleton pulse */

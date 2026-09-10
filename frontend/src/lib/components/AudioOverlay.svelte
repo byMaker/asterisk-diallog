@@ -2,7 +2,7 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import { t } from '$lib/stores/i18n.svelte';
 	import AudioPlayer from '$lib/components/AudioPlayer.svelte';
-	import Tooltip from '$lib/components/Tooltip.svelte';
+	import { tooltip } from '$lib/actions/tooltip';
 
 	let { 
 		activeAudioCall = $bindable<any | null>(null), 
@@ -37,16 +37,13 @@
 		</div>
 
 		<div class="flex items-center sm:gap-1 absolute top-2 right-2 sm:static sm:top-auto sm:right-auto">
-			<Tooltip text={t('downloadAudio')} position="bottom">
-				<a href={`/api/audio/${activeAudioCall.filename.split('/').map(encodeURIComponent).join('/')}?download=true`} download aria-label={t('downloadAudio')} class="w-8 h-8 flex items-center justify-center rounded-lg text-white hover:bg-white/20 transition-colors drop-shadow-sm">
-					<Icon name="icon_6" class="w-5 h-5 sm:w-4 sm:h-4" />
-				</a>
-			</Tooltip>
-			<Tooltip text={t('closePlayer')} position="bottom">
-				<button class="w-8 h-8 flex items-center justify-center rounded-lg text-white hover:bg-white/20 transition-colors drop-shadow-sm" onclick={() => activeAudioCall = null} aria-label={t('close')}>
-					<Icon name="icon_1" class="w-5 h-5 sm:w-4 sm:h-4" />
-				</button>
-			</Tooltip>
+			<a href={`/api/audio/${activeAudioCall.filename.split('/').map(encodeURIComponent).join('/')}?download=true`} download aria-label={t('downloadAudio')} class="w-8 h-8 flex items-center justify-center rounded-lg text-white hover:bg-white/20 transition-colors drop-shadow-sm" use:tooltip={{ text: t('downloadAudio'), position: 'bottom' }}>
+				<Icon name="icon_6" class="w-5 h-5 sm:w-4 sm:h-4" />
+			</a>
+			<button class="w-8 h-8 flex items-center justify-center rounded-lg text-white hover:bg-white/20 transition-colors drop-shadow-sm" onclick={() => activeAudioCall = null} aria-label={t('close')} use:tooltip={{ text: t('closePlayer'), position: 'bottom' }}>
+				<Icon name="icon_1" class="w-5 h-5 sm:w-4 sm:h-4" />
+			</button>
 		</div>
 	</div>
 {/if}
+

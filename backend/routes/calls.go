@@ -107,6 +107,7 @@ func DeleteCall(c *gin.Context) {
 func GetDBStats(c *gin.Context) {
 	var stats struct {
 		TotalRecords    int64      `json:"total_records"`
+		TotalCalls      int64      `json:"total_calls"`
 		FilteredRecords *int64     `json:"filtered_records,omitempty"`
 		FirstRecord     *time.Time `json:"first_record"`
 		LastRecord      *time.Time `json:"last_record"`
@@ -114,10 +115,29 @@ func GetDBStats(c *gin.Context) {
 		TotalTalkTime   int64      `json:"total_talk_time"`
 	}
 
-	if err := database.DB.Model(&models.CDR{}).Select("COUNT(id) as total_records, MIN(calldate) as first_record, MAX(calldate) as last_record, SUM(CASE WHEN filename != '' AND filename != 'none' THEN 1 ELSE 0 END) as audio_records, SUM(billsec) as total_talk_time").Scan(&stats).Error; err != nil {
+	if err := database.DB.Model(&models.CDR{}).Select("COUNT(id) as total_records, MIN(calldate) as first_record, MAX(calldate) as last_record, SUM(CASE WHEN filename != '' AND filename != 'none' THEN 1 ELSE 0 END) as audio_records").Scan(&stats).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
+
+	var agg struct {
+		TotalCalls    int64 `json:"total_calls"`
+		TotalTalkTime int64 `json:"total_talk_time"`
+	}
+	query := `
+		SELECT 
+			COUNT(*) as total_calls, 
+			SUM(max_billsec) as total_talk_time 
+		FROM (
+			SELECT 
+				MAX(billsec) as max_billsec 
+			FROM cdr 
+			GROUP BY CASE WHEN linkedid != '' THEN linkedid ELSE CAST(id AS CHAR) END
+		) as sub
+	`
+	database.DB.Raw(query).Scan(&agg)
+	stats.TotalCalls = agg.TotalCalls
+	stats.TotalTalkTime = agg.TotalTalkTime
 	
 	if globalDateFrom := c.Query("global_date_from"); globalDateFrom != "" {
 		var filteredCount int64
@@ -259,10 +279,10 @@ func GetCalls(c *gin.Context) {
 			SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(lastapp, '') ORDER BY calldate DESC, id DESC SEPARATOR '|'), '|', 1) as lastapp,
 			SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(remoteip, '') ORDER BY calldate ASC, id ASC SEPARATOR '|'), '|', 1) as remoteip,
 			(MAX(UNIX_TIMESTAMP(calldate) + duration) - MIN(UNIX_TIMESTAMP(calldate))) as duration,
-			SUM(billsec) as billsec,
+			MAX(billsec) as billsec,
 			GROUP_CONCAT(disposition ORDER BY calldate ASC SEPARATOR ' -> ') as disposition,
 			COUNT(id) as legs_count,
-			SUM(CASE WHEN filename != '' AND filename != 'none' THEN 1 ELSE 0 END) as recordings_count,
+			COUNT(DISTINCT NULLIF(NULLIF(filename, ''), 'none')) as recordings_count,
 			SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(userfield, '') ORDER BY calldate DESC, id DESC SEPARATOR '|'), '|', 1) as userfield,
 			SUBSTRING_INDEX(GROUP_CONCAT(filename ORDER BY CASE WHEN filename != '' AND filename != 'none' THEN 0 ELSE 1 END, calldate ASC SEPARATOR '|'), '|', 1) as filename`
 		

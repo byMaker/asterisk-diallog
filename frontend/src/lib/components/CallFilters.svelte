@@ -4,7 +4,7 @@
 	import DateTimePicker from '$lib/components/DateTimePicker.svelte';
 	import ClearableInput from '$lib/components/ClearableInput.svelte';
 	import Select from '$lib/components/Select.svelte';
-	import Tooltip from '$lib/components/Tooltip.svelte';
+	import { tooltip } from '$lib/actions/tooltip';
 	import Modal from '$lib/components/Modal.svelte';
 	import { onMount, onDestroy } from 'svelte';
 	import type { SearchPreset } from '$lib/components/SettingsModal.svelte';
@@ -121,15 +121,13 @@
 	<div class="grid grid-cols-2 md:grid-cols-4 2xl:grid-cols-7 gap-3 items-end overflow-visible">
 		<div class="form-group col-span-2 flex items-center gap-1.5">
 			<div class="relative flex-1 min-w-0">
-				<DateTimePicker class={`form-input w-full pl-3 pr-10 ${getHighlightClass(filterDateFrom, appliedFilters.dateFrom)}`} bind:value={filterDateFrom} placeholder={t('fromDate')} {dateFormat} />
+				<DateTimePicker class="form-input w-full pl-3 pr-10 ${getHighlightClass(filterDateFrom, appliedFilters.dateFrom)}" bind:value={filterDateFrom} placeholder={t('fromDate')} {dateFormat} />
 			</div>
 			
 			<div class="relative flex items-center justify-center shrink-0" bind:this={datePresetDropdownRef}>
-				<Tooltip text={t('datePresets')} position="top">
-					<button type="button" class="px-1.5 py-1 flex items-center justify-center rounded-md bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 transition-colors w-10 sm:w-11 shrink-0" onclick={() => isDatePresetDropdownOpen = !isDatePresetDropdownOpen} aria-label={t('datePresets')}>
+					<button type="button" class="px-1.5 py-1 flex items-center justify-center rounded-md bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 transition-colors w-10 sm:w-11 shrink-0" onclick={() => isDatePresetDropdownOpen = !isDatePresetDropdownOpen} aria-label={t('datePresets')} use:tooltip={{ text: t('datePresets'), position: 'top' }}>
 						<Icon name="icon_12" class="w-4 h-4" />
 					</button>
-				</Tooltip>
 				{#if isDatePresetDropdownOpen}
 					{#if innerWidth < 640}
 						<Modal bind:isOpen={isDatePresetDropdownOpen} title={t('datePresets')} overflowVisible={false}>
@@ -172,19 +170,17 @@
 			</div>
 
 			<div class="relative flex-1 min-w-0">
-				<DateTimePicker class={`form-input w-full pl-3 pr-10 ${getHighlightClass(filterDateTo, appliedFilters.dateTo)}`} bind:value={filterDateTo} placeholder={t('toDate')} {dateFormat} />
+				<DateTimePicker class="form-input w-full pl-3 pr-10 ${getHighlightClass(filterDateTo, appliedFilters.dateTo)}" bind:value={filterDateTo} placeholder={t('toDate')} {dateFormat} />
 			</div>
 		</div>
 		<div class="form-group col-span-2 flex items-center gap-1.5">
-			<ClearableInput class={`form-input flex-1 min-w-0 ${getHighlightClass(filterSrc, appliedFilters.src)}`} bind:value={filterSrc} placeholder={t('source')} />
+			<ClearableInput class="form-input flex-1 min-w-0 ${getHighlightClass(filterSrc, appliedFilters.src)}" bind:value={filterSrc} placeholder={t('source')} />
 			
-			<Tooltip text={t('toggleLogic')}>
-				<button type="button" class="px-2 py-1 text-[10px] sm:text-xs font-bold rounded-md bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 transition-colors w-10 sm:w-11 shrink-0 text-center" onclick={() => filterSrcDstOp = filterSrcDstOp === 'and' ? 'or' : 'and'} aria-label={t('toggleLogic')}>
+				<button type="button" class="px-2 py-1 text-[10px] sm:text-xs font-bold rounded-md bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 transition-colors w-10 sm:w-11 shrink-0 text-center" onclick={() => filterSrcDstOp = filterSrcDstOp === 'and' ? 'or' : 'and'} aria-label={t('toggleLogic')} use:tooltip={{ text: t('toggleLogic'), position: 'top' }}>
 					{filterSrcDstOp === 'and' ? t('opAnd') : t('opOr')}
 				</button>
-			</Tooltip>
 
-			<ClearableInput class={`form-input flex-1 min-w-0 ${getHighlightClass(filterDst, appliedFilters.dst)}`} bind:value={filterDst} placeholder={t('destination')} />
+			<ClearableInput class="form-input flex-1 min-w-0 ${getHighlightClass(filterDst, appliedFilters.dst)}" bind:value={filterDst} placeholder={t('destination')} />
 		</div>
 		<div class="form-group relative">
 			<Select 
@@ -201,16 +197,14 @@
 			/>
 		</div>
 		<div class="form-group">
-			<ClearableInput class={`form-input ${getHighlightClass(filterSearch, appliedFilters.search)}`} bind:value={filterSearch} placeholder={t('additionalDetails')} />
+			<ClearableInput class="form-input ${getHighlightClass(filterSearch, appliedFilters.search)}" bind:value={filterSearch} placeholder={t('additionalDetails')} />
 		</div>
 		<div class="flex gap-2 justify-end w-full col-span-2 md:col-span-2 2xl:col-span-1 2xl:col-start-7">
 			<!-- Search Help -->
 			<div class="relative flex" bind:this={searchHelpRef}>
-				<Tooltip text={t('searchHelpTitle')} position="bottom">
-					<button type="button" class="btn-ghost w-8 h-8 !p-0 flex items-center justify-center shrink-0 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-400 transition-colors" aria-label={t('searchHelp')} onclick={() => isSearchHelpOpen = !isSearchHelpOpen}>
+					<button type="button" class="btn-ghost w-8 h-8 !p-0 flex items-center justify-center shrink-0 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-400 transition-colors" aria-label={t('searchHelp')} onclick={() => isSearchHelpOpen = !isSearchHelpOpen} use:tooltip={{ text: t('searchHelpTitle'), position: 'bottom' }}>
 						<Icon name="icon_18" class="w-4 h-4" />
 					</button>
-				</Tooltip>
 				{#if isSearchHelpOpen}
 					{#if innerWidth < 640}
 						<Modal bind:isOpen={isSearchHelpOpen} title={t('searchHelpTitle')} overflowVisible={false}>
@@ -269,11 +263,9 @@
 
 			<!-- Presets Dropdown -->
 			<div class="relative flex" bind:this={presetDropdownRef}>
-				<Tooltip text={t('savedPresets')} position="bottom">
-					<button type="button" class={`btn-ghost w-8 h-8 !p-0 flex items-center justify-center shrink-0 rounded-lg transition-colors ${activePresetId ? 'bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 hover:bg-teal-100 dark:hover:bg-teal-900/50' : 'hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-400'}`} aria-label={t('presets')} onclick={() => isPresetDropdownOpen = !isPresetDropdownOpen}>
+					<button type="button" class="btn-ghost w-8 h-8 !p-0 flex items-center justify-center shrink-0 rounded-lg transition-colors ${activePresetId ? 'bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 hover:bg-teal-100 dark:hover:bg-teal-900/50' : 'hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-400'}" aria-label={t('presets')} onclick={() => isPresetDropdownOpen = !isPresetDropdownOpen} use:tooltip={{ text: t('savedPresets'), position: 'bottom' }}>
 						<Icon name="icon_19" class="w-4 h-4" />
 					</button>
-				</Tooltip>
 				{#if isPresetDropdownOpen}
 					{#if innerWidth < 640}
 						<Modal bind:isOpen={isPresetDropdownOpen} title={t('savedPresets')} overflowVisible={false}>
@@ -289,7 +281,7 @@
 														<Icon name="icon_20" class="w-5 h-5 text-teal-500" />
 													{/if}
 												</div>
-												<span class={`font-medium truncate ${activePresetId === preset.id ? 'text-teal-600 dark:text-teal-400' : 'text-slate-700 dark:text-slate-200'}`}>{preset.name}</span>
+												<span class="font-medium truncate ${activePresetId === preset.id ? 'text-teal-600 dark:text-teal-400' : 'text-slate-700 dark:text-slate-200'}">{preset.name}</span>
 											</button>
 										{/each}
 									{/if}
@@ -318,11 +310,9 @@
 						<div class="absolute left-0 sm:left-auto right-auto sm:right-0 top-full mt-1 w-64 bg-white dark:bg-[#18181b] border border-slate-200 dark:border-[#27272a] rounded-xl shadow-lg z-50 overflow-hidden flex flex-col max-h-[400px]">
 							<div class="px-4 py-3 bg-slate-50 dark:bg-[#1f1f22] border-b border-slate-100 dark:border-[#27272a] flex items-center justify-between">
 								<span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">{t('savedPresets')}</span>
-								<Tooltip text={t('managePresets')}>
-									<button type="button" class="p-1 -mr-1 text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors rounded-lg hover:bg-slate-200/50 dark:hover:bg-[#27272a]" onclick={() => { openManagePresets(); isPresetDropdownOpen = false; }} aria-label={t('managePresets')}>
+									<button type="button" class="p-1 -mr-1 text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors rounded-lg hover:bg-slate-200/50 dark:hover:bg-[#27272a]" onclick={() => { openManagePresets(); isPresetDropdownOpen = false; }} aria-label={t('managePresets')} use:tooltip={{ text: t('managePresets'), position: 'top' }}>
 										<Icon name="icon_22" class="w-4 h-4" />
 									</button>
-								</Tooltip>
 							</div>
 							<div class="overflow-y-auto flex-1 p-1 space-y-1">
 								{#if searchPresets.length === 0}
@@ -335,7 +325,7 @@
 													<Icon name="icon_20" class="w-3.5 h-3.5 text-teal-500" />
 												{/if}
 											</div>
-											<span class={`font-medium truncate ${activePresetId === preset.id ? 'text-teal-600 dark:text-teal-400' : 'text-slate-700 dark:text-slate-200'}`}>{preset.name}</span>
+											<span class="font-medium truncate ${activePresetId === preset.id ? 'text-teal-600 dark:text-teal-400' : 'text-slate-700 dark:text-slate-200'}">{preset.name}</span>
 										</button>
 									{/each}
 								{/if}
@@ -357,11 +347,9 @@
 				{/if}
 			</div>
 
-			<Tooltip text={t('reset')} position="bottom">
-				<button type="button" class={`btn-ghost w-8 h-8 !p-0 flex items-center justify-center shrink-0 rounded-lg transition-colors ${hasActiveFilters ? 'bg-red-50 dark:bg-red-900/20 text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/40' : 'hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'}`} aria-label={t('clearFilters')} onclick={clearFilters}>
+				<button type="button" class="btn-ghost w-8 h-8 !p-0 flex items-center justify-center shrink-0 rounded-lg transition-colors ${hasActiveFilters ? 'bg-red-50 dark:bg-red-900/20 text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/40' : 'hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'}" aria-label={t('clearFilters')} onclick={clearFilters} use:tooltip={{ text: t('reset'), position: 'bottom' }}>
 					<Icon name="icon_23" class="w-4 h-4" />
 				</button>
-			</Tooltip>
 			<button type="submit" class="btn-primary flex-1 max-w-none md:max-w-[120px]">
 				<Icon name="icon_24" class="w-4 h-4" />
 				{t('search')}
