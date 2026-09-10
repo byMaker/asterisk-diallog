@@ -293,7 +293,7 @@
 			</div>
 			<div class="flex bg-slate-100 dark:bg-[#1f1f22] p-1 rounded-lg">
 					<button 
-						class="p-1.5 rounded-md transition-colors ${settings.analyticsLayoutMode === 'grid' ? 'bg-white dark:bg-[#27272a] shadow-sm text-teal-600 dark:text-teal-400' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}"
+						class="p-1.5 rounded-md transition-colors {settings.analyticsLayoutMode === 'grid' ? 'bg-white dark:bg-[#27272a] shadow-sm text-teal-600 dark:text-teal-400' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}"
 						onclick={() => settings.analyticsLayoutMode = 'grid'}
 						aria-label={t('gridLayout')}
 						use:tooltip={{ text: t('gridLayout'), position: 'top' }}
@@ -301,7 +301,7 @@
 						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
 					</button>
 					<button 
-						class="p-1.5 rounded-md transition-colors ${settings.analyticsLayoutMode === 'column' ? 'bg-white dark:bg-[#27272a] shadow-sm text-teal-600 dark:text-teal-400' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}"
+						class="p-1.5 rounded-md transition-colors {settings.analyticsLayoutMode === 'column' ? 'bg-white dark:bg-[#27272a] shadow-sm text-teal-600 dark:text-teal-400' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}"
 						onclick={() => settings.analyticsLayoutMode = 'column'}
 						aria-label={t('singleColumnLayout')}
 						use:tooltip={{ text: t('singleColumnLayout'), position: 'top' }}
@@ -321,17 +321,17 @@
 	{:else if loading}
 		<div class="flex flex-col gap-8">
 			<!-- Top row Skeleton -->
-			<div class="grid grid-cols-1 ${settings.analyticsLayoutMode === 'grid' ? 'lg:grid-cols-3' : ''} gap-6">
-				<div class="${settings.analyticsLayoutMode === 'grid' ? 'h-80 lg:col-span-2' : 'h-[500px]'} border border-slate-200 dark:border-[#27272a] rounded-lg bg-slate-100 dark:bg-[#18181b] shadow-sm animate-pulse"></div>
-				<div class="${settings.analyticsLayoutMode === 'grid' ? 'h-80' : 'h-[400px]'} border border-slate-200 dark:border-[#27272a] rounded-lg bg-slate-100 dark:bg-[#18181b] shadow-sm animate-pulse"></div>
+			<div class="grid grid-cols-1 {settings.analyticsLayoutMode === 'grid' ? 'lg:grid-cols-3' : ''} gap-6">
+				<div class="{settings.analyticsLayoutMode === 'grid' ? 'h-80 lg:col-span-2' : 'h-[500px]'} border border-slate-200 dark:border-[#27272a] rounded-lg bg-slate-100 dark:bg-[#18181b] shadow-sm animate-pulse"></div>
+				<div class="{settings.analyticsLayoutMode === 'grid' ? 'h-80' : 'h-[400px]'} border border-slate-200 dark:border-[#27272a] rounded-lg bg-slate-100 dark:bg-[#18181b] shadow-sm animate-pulse"></div>
 			</div>
 			
 			<!-- Bottom rows Skeleton -->
-			<div class="grid grid-cols-1 ${settings.analyticsLayoutMode === 'grid' ? 'lg:grid-cols-2' : ''} gap-6">
-				<div class="${settings.analyticsLayoutMode === 'grid' ? 'h-80' : 'h-[500px]'} border border-slate-200 dark:border-[#27272a] rounded-lg bg-slate-100 dark:bg-[#18181b] shadow-sm animate-pulse"></div>
-				<div class="${settings.analyticsLayoutMode === 'grid' ? 'h-80' : 'h-[500px]'} border border-slate-200 dark:border-[#27272a] rounded-lg bg-slate-100 dark:bg-[#18181b] shadow-sm animate-pulse"></div>
-				<div class="${settings.analyticsLayoutMode === 'grid' ? 'h-80' : 'h-[500px]'} border border-slate-200 dark:border-[#27272a] rounded-lg bg-slate-100 dark:bg-[#18181b] shadow-sm animate-pulse"></div>
-				<div class="${settings.analyticsLayoutMode === 'grid' ? 'h-80' : 'h-[500px]'} border border-slate-200 dark:border-[#27272a] rounded-lg bg-slate-100 dark:bg-[#18181b] shadow-sm animate-pulse"></div>
+			<div class="grid grid-cols-1 {settings.analyticsLayoutMode === 'grid' ? 'lg:grid-cols-2' : ''} gap-6">
+				<div class="{settings.analyticsLayoutMode === 'grid' ? 'h-80' : 'h-[500px]'} border border-slate-200 dark:border-[#27272a] rounded-lg bg-slate-100 dark:bg-[#18181b] shadow-sm animate-pulse"></div>
+				<div class="{settings.analyticsLayoutMode === 'grid' ? 'h-80' : 'h-[500px]'} border border-slate-200 dark:border-[#27272a] rounded-lg bg-slate-100 dark:bg-[#18181b] shadow-sm animate-pulse"></div>
+				<div class="{settings.analyticsLayoutMode === 'grid' ? 'h-80' : 'h-[500px]'} border border-slate-200 dark:border-[#27272a] rounded-lg bg-slate-100 dark:bg-[#18181b] shadow-sm animate-pulse"></div>
+				<div class="{settings.analyticsLayoutMode === 'grid' ? 'h-80' : 'h-[500px]'} border border-slate-200 dark:border-[#27272a] rounded-lg bg-slate-100 dark:bg-[#18181b] shadow-sm animate-pulse"></div>
 			</div>
 		</div>
 	{:else if stats.length === 0}
@@ -339,56 +339,56 @@
 	{:else if stats.length > 0}
 		<div class="flex flex-col gap-8">
 			<!-- Top row: Volume and Doughnut -->
-			<div class="grid grid-cols-1 ${settings.analyticsLayoutMode === 'grid' ? 'lg:grid-cols-3' : ''} gap-6">
-				<div class="${settings.analyticsLayoutMode === 'grid' ? 'h-80 lg:col-span-2' : 'h-[500px]'} border border-slate-200 dark:border-[#374151] rounded-lg p-4 bg-white dark:bg-[#18181b] shadow-sm">
+			<div class="grid grid-cols-1 {settings.analyticsLayoutMode === 'grid' ? 'lg:grid-cols-3' : ''} gap-6">
+				<div class="{settings.analyticsLayoutMode === 'grid' ? 'h-80 lg:col-span-2' : 'h-[500px]'} border border-slate-200 dark:border-[#374151] rounded-lg p-4 bg-white dark:bg-[#18181b] shadow-sm">
 					<div class="flex items-center gap-2 mb-2">
 						<h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">{t('callVolumeAndSuccess')}</h3>
 						<ChartInfo title={t('callVolumeAndSuccess')} description={t('infoVolume')} />
 					</div>
-					<div class="h-[calc(100%-2rem)]"><canvas class="cursor-grab active:cursor-grabbing" bind:this={volumeChartCanvas}></canvas></div>
+					<div class="relative w-full h-[calc(100%-2rem)]"><canvas class="cursor-grab active:cursor-grabbing" bind:this={volumeChartCanvas}></canvas></div>
 				</div>
-				<div class="${settings.analyticsLayoutMode === 'grid' ? 'h-80' : 'h-[500px]'} border border-slate-200 dark:border-[#374151] rounded-lg p-4 bg-white dark:bg-[#18181b] shadow-sm">
+				<div class="{settings.analyticsLayoutMode === 'grid' ? 'h-80' : 'h-[500px]'} border border-slate-200 dark:border-[#374151] rounded-lg p-4 bg-white dark:bg-[#18181b] shadow-sm">
 					<div class="flex items-center gap-2 mb-2">
 						<h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">{t('overallDispositions')}</h3>
 						<ChartInfo title={t('overallDispositions')} description={t('infoDispo')} />
 					</div>
-					<div class="h-[calc(100%-2rem)]"><canvas bind:this={dispositionChartCanvas}></canvas></div>
+					<div class="relative w-full h-[calc(100%-2rem)]"><canvas bind:this={dispositionChartCanvas}></canvas></div>
 				</div>
 			</div>
 
 			<!-- Middle row: Line Charts (ACD and Concurrent) -->
-			<div class="grid grid-cols-1 ${settings.analyticsLayoutMode === 'grid' ? 'lg:grid-cols-2' : ''} gap-6">
-				<div class="${settings.analyticsLayoutMode === 'grid' ? 'h-72' : 'h-[400px]'} border border-slate-200 dark:border-[#374151] rounded-lg p-4 bg-white dark:bg-[#18181b] shadow-sm">
+			<div class="grid grid-cols-1 {settings.analyticsLayoutMode === 'grid' ? 'lg:grid-cols-2' : ''} gap-6">
+				<div class="{settings.analyticsLayoutMode === 'grid' ? 'h-72' : 'h-[400px]'} border border-slate-200 dark:border-[#374151] rounded-lg p-4 bg-white dark:bg-[#18181b] shadow-sm">
 					<div class="flex items-center gap-2 mb-2">
 						<h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">{t('averageCallDuration')}</h3>
 						<ChartInfo title={t('averageCallDuration')} description={t('infoAcd')} />
 					</div>
-					<div class="h-[calc(100%-2rem)]"><canvas class="cursor-grab active:cursor-grabbing" bind:this={acdChartCanvas}></canvas></div>
+					<div class="relative w-full h-[calc(100%-2rem)]"><canvas class="cursor-grab active:cursor-grabbing" bind:this={acdChartCanvas}></canvas></div>
 				</div>
-				<div class="${settings.analyticsLayoutMode === 'grid' ? 'h-72' : 'h-[400px]'} border border-slate-200 dark:border-[#374151] rounded-lg p-4 bg-white dark:bg-[#18181b] shadow-sm">
+				<div class="{settings.analyticsLayoutMode === 'grid' ? 'h-72' : 'h-[400px]'} border border-slate-200 dark:border-[#374151] rounded-lg p-4 bg-white dark:bg-[#18181b] shadow-sm">
 					<div class="flex items-center gap-2 mb-2">
 						<h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">{t('peakConcurrentCalls')}</h3>
 						<ChartInfo title={t('peakConcurrentCalls')} description={t('infoConcurrent')} />
 					</div>
-					<div class="h-[calc(100%-2rem)]"><canvas class="cursor-grab active:cursor-grabbing" bind:this={concurrentChartCanvas}></canvas></div>
+					<div class="relative w-full h-[calc(100%-2rem)]"><canvas class="cursor-grab active:cursor-grabbing" bind:this={concurrentChartCanvas}></canvas></div>
 				</div>
 			</div>
 
 			<!-- Bottom row: Top 10s -->
-			<div class="grid grid-cols-1 ${settings.analyticsLayoutMode === 'grid' ? 'lg:grid-cols-2' : ''} gap-6">
-				<div class="${settings.analyticsLayoutMode === 'grid' ? 'h-[400px]' : 'h-[500px]'} border border-slate-200 dark:border-[#374151] rounded-lg p-4 bg-white dark:bg-[#18181b] shadow-sm">
+			<div class="grid grid-cols-1 {settings.analyticsLayoutMode === 'grid' ? 'lg:grid-cols-2' : ''} gap-6">
+				<div class="{settings.analyticsLayoutMode === 'grid' ? 'h-[400px]' : 'h-[500px]'} border border-slate-200 dark:border-[#374151] rounded-lg p-4 bg-white dark:bg-[#18181b] shadow-sm">
 					<div class="flex items-center gap-2 mb-2">
 						<h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">{t('topActiveExtensions')}</h3>
 						<ChartInfo title={t('topActiveExtensions')} description={t('infoSources')} />
 					</div>
-					<div class="h-[calc(100%-2rem)]"><canvas bind:this={sourcesChartCanvas}></canvas></div>
+					<div class="relative w-full h-[calc(100%-2rem)]"><canvas bind:this={sourcesChartCanvas}></canvas></div>
 				</div>
-				<div class="${settings.analyticsLayoutMode === 'grid' ? 'h-[400px]' : 'h-[500px]'} border border-slate-200 dark:border-[#374151] rounded-lg p-4 bg-white dark:bg-[#18181b] shadow-sm">
+				<div class="{settings.analyticsLayoutMode === 'grid' ? 'h-[400px]' : 'h-[500px]'} border border-slate-200 dark:border-[#374151] rounded-lg p-4 bg-white dark:bg-[#18181b] shadow-sm">
 					<div class="flex items-center gap-2 mb-2">
 						<h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">{t('topMostDialed')}</h3>
 						<ChartInfo title={t('topMostDialed')} description={t('infoDest')} />
 					</div>
-					<div class="h-[calc(100%-2rem)]"><canvas bind:this={destinationsChartCanvas}></canvas></div>
+					<div class="relative w-full h-[calc(100%-2rem)]"><canvas bind:this={destinationsChartCanvas}></canvas></div>
 				</div>
 			</div>
 		</div>
