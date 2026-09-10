@@ -340,7 +340,7 @@
 								{:else if call.legs && call.legs.length > 0}
 									<div class="p-3 px-4 sm:px-8 shadow-[inset_0_3px_6px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_3px_6px_rgba(0,0,0,0.2)] flex flex-col items-start w-full gap-2.5">
 										{#each call.legs as leg (leg.id)}
-											{@render callLegRow(leg)}
+											{@render callLegRow(leg, call)}
 										{/each}
 									</div>
 
@@ -354,7 +354,7 @@
 					{/if}
 				{/each}
 
-				{#snippet callLegRow(leg: any)}
+				{#snippet callLegRow(leg: any, parentCall: any)}
 					{@const ldt = formatDateTime(leg.calldate)}
 					{@const legCallerId = formatCallerId(leg.clid, leg.src)}
 					<div class="grid grid-cols-1 lg:grid-cols-[200px_1fr_170px] gap-3 lg:gap-4 py-3 lg:py-2 px-5 rounded-2xl lg:rounded-full border border-slate-200/60 dark:border-[#374151]/50 bg-white dark:bg-[#27272a] hover:border-slate-300 dark:hover:border-slate-600 transition-colors w-[calc(100cqw-2rem)] sm:w-[calc(100cqw-4rem)] lg:w-full max-w-6xl sticky left-4 sm:left-8">
@@ -456,7 +456,7 @@
 								{formatTime(leg.billsec)}
 							</div>
 
-							{#if leg.filename && leg.filename !== 'none' && call.recordings_count > 1}
+							{#if leg.filename && leg.filename !== 'none' && parentCall.recordings_count > 1}
 								<button 
 									class="cursor-pointer flex items-center justify-center w-7 h-7 rounded-lg shrink-0 transition-all shadow-sm {activeAudioCall?.id === leg.id ? 'bg-teal-500 text-white border-0' : 'bg-transparent border border-blue-400/60 dark:border-blue-700 text-blue-500 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:border-blue-500 dark:hover:border-blue-500'}" 
 									aria-label={t('playAudio')}
