@@ -122,7 +122,7 @@ func TestBuildFilterQuery(t *testing.T) {
 		{
 			name: "Multiple Dispositions",
 			params: CallFilterParams{Disposition: "AUTOANSWER, NO ANSWER"},
-			expectedSQL:  "SELECT * FROM `cdr` WHERE ((disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL)) OR disposition = ?)",
+			expectedSQL:  "SELECT * FROM `cdr` WHERE ((disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) AND LOWER(lastapp) NOT IN ('hangup', 'queue', 'appqueue')) OR disposition = ?)",
 			expectedArgs: 1,
 		},
 		{

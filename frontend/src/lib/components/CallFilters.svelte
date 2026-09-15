@@ -174,13 +174,13 @@
 			</div>
 		</div>
 		<div class="form-group col-span-2 flex items-center gap-1.5">
-			<ClearableInput class="form-input flex-1 min-w-0 ${getHighlightClass(filterSrc, appliedFilters.src)}" bind:value={filterSrc} placeholder={t('source')} />
+			<ClearableInput class="form-input flex-1 min-w-0 {getHighlightClass(filterSrc, appliedFilters.src)}" bind:value={filterSrc} placeholder={t('source')} />
 			
 				<button type="button" class="px-2 py-1 text-[10px] sm:text-xs font-bold rounded-md bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 transition-colors w-10 sm:w-11 shrink-0 text-center" onclick={() => filterSrcDstOp = filterSrcDstOp === 'and' ? 'or' : 'and'} aria-label={t('toggleLogic')} use:tooltip={{ text: t('toggleLogic'), position: 'top' }}>
 					{filterSrcDstOp === 'and' ? t('opAnd') : t('opOr')}
 				</button>
 
-			<ClearableInput class="form-input flex-1 min-w-0 ${getHighlightClass(filterDst, appliedFilters.dst)}" bind:value={filterDst} placeholder={t('destination')} />
+			<ClearableInput class="form-input flex-1 min-w-0 {getHighlightClass(filterDst, appliedFilters.dst)}" bind:value={filterDst} placeholder={t('destination')} />
 		</div>
 		<div class="form-group relative">
 			<Select 
@@ -194,12 +194,12 @@
 					{ value: 'BUSY', label: t('busy'), iconName: 'icon_16', iconClass: 'text-amber-500 w-4 h-4' },
 					{ value: 'FAILED', label: t('failed'), iconName: 'icon_17', iconClass: 'text-red-500 w-4 h-4' }
 				]} 
-				class="w-full sm:w-[220px] ${getHighlightClass(filterStatus, appliedFilters.status)}"
+				class="w-full sm:w-[220px] {getHighlightClass(filterStatus, appliedFilters.status)}"
 				multiple={true}
 			/>
 		</div>
 		<div class="form-group">
-			<ClearableInput class="form-input ${getHighlightClass(filterSearch, appliedFilters.search)}" bind:value={filterSearch} placeholder={t('additionalDetails')} />
+			<ClearableInput class="form-input {getHighlightClass(filterSearch, appliedFilters.search)}" bind:value={filterSearch} placeholder={t('additionalDetails')} />
 		</div>
 		<div class="flex gap-2 justify-end w-full col-span-2 md:col-span-2 2xl:col-span-1 2xl:col-start-7">
 			<!-- Search Help -->

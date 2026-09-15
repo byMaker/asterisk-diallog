@@ -9,7 +9,7 @@ func TestAppVersion(t *testing.T) {
 		t.Error("AppVersion should not be empty")
 	}
 
-	expected := "1.8.0"
+	expected := "1.8.2"
 	if AppVersion != expected {
 		t.Errorf("Expected version %s, but got %s", expected, AppVersion)
 	}

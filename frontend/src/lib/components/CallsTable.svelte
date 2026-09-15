@@ -189,28 +189,33 @@
 						</div>
 					</td>
 				</tr>
-			{:else}
-				{#each calls as call (call.id)}
-					{@const dt = formatDateTime(call.calldate)}
-					{@const status = call.business_status || call.disposition}
-					{@const isAnswered = status.includes('ANSWERED')}
-					{@const isAutoAnswer = status.includes('AUTOANSWER')}
-					{@const isNoAnswer = status.includes('NO ANSWER')}
-					{@const isBusy = status.includes('BUSY')}
-					{@const formattedCallerId = formatCallerId(call.clid, call.src)}
-					{@const translatedDisp = translateDisposition(status)}
-					{@const statusBg = isAnswered ? 'bg-green-50 dark:bg-[#1a3321] sm:bg-transparent sm:dark:bg-transparent' :
-										   isAutoAnswer ? 'bg-blue-50 dark:bg-[#1d283c] sm:bg-transparent sm:dark:bg-transparent' :
-										   isNoAnswer ? 'bg-slate-50 dark:bg-[#1f2937] sm:bg-transparent sm:dark:bg-transparent' :
-										   isBusy ? 'bg-amber-50 dark:bg-[#332512] sm:bg-transparent sm:dark:bg-transparent' :
-										   'bg-red-50 dark:bg-[#381f21] sm:bg-transparent sm:dark:bg-transparent'}
-					{@const badgeBg = isAnswered ? 'bg-green-500' :
-											isAutoAnswer ? 'bg-blue-500' :
-											isNoAnswer ? 'bg-slate-400' :
-											isBusy ? 'bg-amber-500' :
-											'bg-red-500'}
-					<tr class="table-row group">
+			{/if}
+		</tbody>
+		
+		{#if !loading && calls.length > 0}
+			{#each calls as call (call.id)}
+				{@const dt = formatDateTime(call.calldate)}
+				{@const status = call.business_status || call.disposition}
+				{@const isAnswered = status.includes('ANSWERED')}
+				{@const isAutoAnswer = status.includes('AUTOANSWER')}
+				{@const isNoAnswer = status.includes('NO ANSWER')}
+				{@const isBusy = status.includes('BUSY')}
+				{@const formattedCallerId = formatCallerId(call.clid, call.src)}
+				{@const translatedDisp = translateDisposition(status)}
+				{@const statusBg = isAnswered ? 'bg-green-50 dark:bg-[#1a3321] sm:bg-transparent sm:dark:bg-transparent' :
+									   isAutoAnswer ? 'bg-blue-50 dark:bg-[#1d283c] sm:bg-transparent sm:dark:bg-transparent' :
+									   isNoAnswer ? 'bg-slate-50 dark:bg-[#1f2937] sm:bg-transparent sm:dark:bg-transparent' :
+									   isBusy ? 'bg-amber-50 dark:bg-[#332512] sm:bg-transparent sm:dark:bg-transparent' :
+									   'bg-red-50 dark:bg-[#381f21] sm:bg-transparent sm:dark:bg-transparent'}
+				{@const badgeBg = isAnswered ? 'bg-green-500' :
+										isAutoAnswer ? 'bg-blue-500' :
+										isNoAnswer ? 'bg-slate-400' :
+										isBusy ? 'bg-amber-500' :
+										'bg-red-500'}
+				<tbody class="group border-b border-slate-100 dark:border-[#374151]/50 last:border-b-0">
+					<tr class="table-row transition-colors group-hover:bg-slate-50/80 dark:group-hover:bg-[#1f1f22]">
 						<td class="table-td sticky left-0 z-10 !border-r-0 shadow-[inset_-1px_0_0_0_#e2e8f0] dark:shadow-[inset_-1px_0_0_0_#27272a] transition-colors group-hover:bg-slate-50 dark:group-hover:bg-[#1f1f22] sm:bg-white sm:dark:bg-[#18181b] {statusBg}">
+							<div class="absolute left-0 top-0 bottom-0 w-[3px] {badgeBg} opacity-0 group-hover:opacity-100 transition-opacity"></div>
 							<div class="flex items-center gap-2">
 								<div>
 									<div class="font-bold text-slate-900 dark:text-white">{dt.date}</div>
@@ -352,7 +357,8 @@
 					
 					{#if call.expanded}
 						<tr>
-							<td colspan="100" class="p-0 border-b border-slate-100 dark:border-[#374151]/50 bg-slate-100/60 dark:bg-black/20">
+							<td colspan="100" class="p-0 bg-slate-50/50 dark:bg-black/20 transition-colors duration-200 group-hover:bg-slate-100/80 dark:group-hover:bg-black/40 relative">
+								<div class="absolute left-0 top-0 bottom-0 w-[3px] {badgeBg} opacity-0 group-hover:opacity-100 transition-opacity z-20"></div>
 									{#if call.loading_legs}
 									<div class="py-8 px-4 sm:px-8 shadow-[inset_0_3px_6px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_3px_6px_rgba(0,0,0,0.2)] flex justify-center items-center gap-2 text-sm text-slate-500">
 										<Icon name="icon_36" class="animate-spin h-4 w-4 text-teal-500" />
@@ -373,7 +379,9 @@
 							</td>
 						</tr>
 					{/if}
-				{/each}
+				</tbody>
+			{/each}
+		{/if}
 
 				{#snippet callLegRow(leg: any, parentCall: any)}
 					{@const ldt = formatDateTime(leg.calldate)}
@@ -500,18 +508,23 @@
 									{/if}
 								</button>
 							{/if}
-							{#if leg.disposition.includes('ANSWERED')}
-								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-teal-50 border-teal-200 text-teal-700 dark:bg-[#173030] dark:border-[#173030] dark:text-teal-400 transition-all duration-200 hover:scale-105 hover:shadow-sm hover:brightness-105 cursor-default">
+							{#if leg.disposition.includes('ANSWERED') && leg.dstchannel}
+								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-green-50 border-green-200 text-green-700 dark:bg-green-900/30 dark:border-green-900/30 dark:text-green-400 transition-all duration-200 hover:scale-105 hover:shadow-sm hover:brightness-105 cursor-default">
 									<Icon name="icon_42" class="-mt-[1px] w-3 h-3" />
 									<span class="mt-[1px]">{translateDisposition(leg.disposition)}</span>
 								</span>
-							{:else if leg.disposition.includes('NO ANSWER')}
+							{:else if leg.disposition.includes('ANSWERED') && !leg.dstchannel}
 								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-blue-50 border-blue-200 text-blue-700 dark:bg-blue-900/30 dark:border-blue-900/30 dark:text-blue-400 transition-all duration-200 hover:scale-105 hover:shadow-sm hover:brightness-105 cursor-default">
+									<Icon name="icon_73" class="-mt-[1px] w-3 h-3" />
+									<span class="mt-[1px]">{translateDisposition('AUTOANSWER')}</span>
+								</span>
+							{:else if leg.disposition.includes('NO ANSWER')}
+								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-slate-50 border-slate-200 text-slate-600 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-400 transition-all duration-200 hover:scale-105 hover:shadow-sm hover:brightness-105 cursor-default">
 									<Icon name="icon_43" class="-mt-[1px] w-3 h-3" />
 									<span class="mt-[1px]">{translateDisposition(leg.disposition)}</span>
 								</span>
 							{:else if leg.disposition.includes('BUSY')}
-								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-orange-50 border-orange-200 text-orange-700 dark:bg-orange-900/30 dark:border-orange-900/30 dark:text-orange-400 transition-all duration-200 hover:scale-105 hover:shadow-sm hover:brightness-105 cursor-default">
+								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-900/30 dark:border-amber-900/30 dark:text-amber-400 transition-all duration-200 hover:scale-105 hover:shadow-sm hover:brightness-105 cursor-default">
 									<Icon name="icon_44" class="-mt-[1px] w-3 h-3" />
 									<span class="mt-[1px]">{translateDisposition(leg.disposition)}</span>
 								</span>
@@ -525,7 +538,5 @@
 						
 					</div>
 				{/snippet}
-			{/if}
-		</tbody>
 	</table>
 </div>

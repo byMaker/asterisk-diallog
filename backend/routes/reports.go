@@ -101,7 +101,10 @@ func GetStats(c *gin.Context) {
 			if len(group) == 1 {
 				singleCall := group[0]
 				if singleCall.Disposition == "ANSWERED" && singleCall.Dstchannel == "" {
-					singleCall.Disposition = "AUTOANSWER"
+					lastapp := strings.ToLower(singleCall.Lastapp)
+					if lastapp != "hangup" && lastapp != "queue" && lastapp != "appqueue" {
+						singleCall.Disposition = "AUTOANSWER"
+					}
 				}
 				aggregatedCalls = append(aggregatedCalls, singleCall)
 				continue
@@ -129,7 +132,10 @@ func GetStats(c *gin.Context) {
 				
 				if c.Disposition == "ANSWERED" {
 					if c.Dstchannel == "" && disposition != "ANSWERED" {
-						disposition = "AUTOANSWER"
+						lastapp := strings.ToLower(c.Lastapp)
+						if lastapp != "hangup" && lastapp != "queue" && lastapp != "appqueue" {
+							disposition = "AUTOANSWER"
+						}
 					} else if c.Dstchannel != "" {
 						disposition = "ANSWERED"
 					}

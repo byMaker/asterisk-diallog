@@ -208,7 +208,7 @@ func GetCalls(c *gin.Context) {
 			SUM(billsec) as total_billsec,
 			CASE 
 				WHEN SUM(CASE WHEN disposition = 'ANSWERED' AND dstchannel != '' THEN 1 ELSE 0 END) > 0 THEN 'ANSWERED'
-				WHEN SUM(CASE WHEN disposition = 'ANSWERED' THEN 1 ELSE 0 END) > 0 THEN 'AUTOANSWER'
+				WHEN SUM(CASE WHEN disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) AND LOWER(lastapp) NOT IN ('hangup', 'queue', 'appqueue') THEN 1 ELSE 0 END) > 0 THEN 'AUTOANSWER'
 				WHEN SUM(CASE WHEN disposition = 'BUSY' THEN 1 ELSE 0 END) > 0 THEN 'BUSY'
 				WHEN SUM(CASE WHEN disposition = 'FAILED' THEN 1 ELSE 0 END) > 0 THEN 'FAILED'
 				ELSE 'NO ANSWER'
@@ -290,7 +290,7 @@ func GetCalls(c *gin.Context) {
 			COUNT(DISTINCT NULLIF(NULLIF(filename, ''), 'none')) as recordings_count,
 			CASE 
 				WHEN SUM(CASE WHEN disposition = 'ANSWERED' AND dstchannel != '' THEN 1 ELSE 0 END) > 0 THEN 'ANSWERED'
-				WHEN SUM(CASE WHEN disposition = 'ANSWERED' THEN 1 ELSE 0 END) > 0 THEN 'AUTOANSWER'
+				WHEN SUM(CASE WHEN disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) AND LOWER(lastapp) NOT IN ('hangup', 'queue', 'appqueue') THEN 1 ELSE 0 END) > 0 THEN 'AUTOANSWER'
 				WHEN SUM(CASE WHEN disposition = 'BUSY' THEN 1 ELSE 0 END) > 0 THEN 'BUSY'
 				WHEN SUM(CASE WHEN disposition = 'FAILED' THEN 1 ELSE 0 END) > 0 THEN 'FAILED'
 				ELSE 'NO ANSWER'
@@ -303,7 +303,7 @@ func GetCalls(c *gin.Context) {
 			return
 		}
 	} else {
-		query = services.BuildFilterQuery(params).Select("cdr.*, CASE WHEN disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) THEN 'AUTOANSWER' ELSE disposition END as business_status")
+		query = services.BuildFilterQuery(params).Select("cdr.*, CASE WHEN disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) AND LOWER(lastapp) NOT IN ('hangup', 'queue', 'appqueue') THEN 'AUTOANSWER' ELSE disposition END as business_status")
 		if err := query.Order(orderClause).Offset(offset).Limit(limit).Find(&calls).Error; err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 			return

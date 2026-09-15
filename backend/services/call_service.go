@@ -101,15 +101,28 @@ func BuildFilterQuery(params CallFilterParams) *gorm.DB {
 			status = strings.TrimSpace(status)
 			if status == "AUTOANSWER" {
 				if params.GroupByLinkedid {
-					conditions = append(conditions, "(disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) AND linkedid NOT IN (SELECT linkedid FROM cdr c2 WHERE c2.linkedid != '' AND c2.disposition = 'ANSWERED' AND c2.dstchannel != ''))")
+					conditions = append(conditions, "(disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) AND LOWER(lastapp) NOT IN ('hangup', 'queue', 'appqueue') AND linkedid NOT IN (SELECT linkedid FROM cdr c2 WHERE c2.linkedid != '' AND c2.disposition = 'ANSWERED' AND c2.dstchannel != ''))")
 				} else {
-					conditions = append(conditions, "(disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL))")
+					conditions = append(conditions, "(disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) AND LOWER(lastapp) NOT IN ('hangup', 'queue', 'appqueue'))")
 				}
 			} else if status == "ANSWERED" {
 				conditions = append(conditions, "(disposition = 'ANSWERED' AND dstchannel != '')")
 			} else if status != "" {
-				conditions = append(conditions, "disposition = ?")
-				args = append(args, status)
+				if params.GroupByLinkedid {
+					if status == "BUSY" {
+						conditions = append(conditions, "(disposition = 'BUSY' AND linkedid NOT IN (SELECT linkedid FROM cdr c2 WHERE c2.linkedid != '' AND c2.disposition = 'ANSWERED'))")
+					} else if status == "FAILED" {
+						conditions = append(conditions, "(disposition = 'FAILED' AND linkedid NOT IN (SELECT linkedid FROM cdr c2 WHERE c2.linkedid != '' AND c2.disposition IN ('ANSWERED', 'BUSY')))")
+					} else if status == "NO ANSWER" {
+						conditions = append(conditions, "(disposition = 'NO ANSWER' AND linkedid NOT IN (SELECT linkedid FROM cdr c2 WHERE c2.linkedid != '' AND c2.disposition IN ('ANSWERED', 'BUSY', 'FAILED')))")
+					} else {
+						conditions = append(conditions, "disposition = ?")
+						args = append(args, status)
+					}
+				} else {
+					conditions = append(conditions, "disposition = ?")
+					args = append(args, status)
+				}
 			}
 		}
 
