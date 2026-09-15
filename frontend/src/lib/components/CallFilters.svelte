@@ -184,16 +184,18 @@
 		</div>
 		<div class="form-group relative">
 			<Select 
-				class={getHighlightClass(filterStatus, appliedFilters.status)}
 				title={t('colStatus')}
 				bind:value={filterStatus} 
 				options={[
-					{ value: '', label: t('allStatuses'), icon: '<Icon name="icon_13" class="text-slate-400 w-4 h-4" />' },
-					{ value: 'ANSWERED', label: t('answered'), icon: '<Icon name="icon_14" class="text-teal-500 w-4 h-4" />' },
-					{ value: 'NO ANSWER', label: t('noAnswer'), icon: '<Icon name="icon_15" class="text-blue-500 w-4 h-4" />' },
-					{ value: 'BUSY', label: t('busy'), icon: '<Icon name="icon_16" class="text-orange-500 w-4 h-4" />' },
-					{ value: 'FAILED', label: t('failed'), icon: '<Icon name="icon_17" class="text-red-500 w-4 h-4" />' }
+					{ value: '', label: t('allStatuses'), iconName: 'icon_13', iconClass: 'text-slate-400 w-4 h-4' },
+					{ value: 'ANSWERED', label: t('answered'), iconName: 'icon_14', iconClass: 'text-green-500 w-4 h-4' },
+					{ value: 'AUTOANSWER', label: t('autoAnswer'), iconName: 'icon_73', iconClass: 'text-blue-500 w-4 h-4' },
+					{ value: 'NO ANSWER', label: t('noAnswer'), iconName: 'icon_15', iconClass: 'text-slate-400 w-4 h-4' },
+					{ value: 'BUSY', label: t('busy'), iconName: 'icon_16', iconClass: 'text-amber-500 w-4 h-4' },
+					{ value: 'FAILED', label: t('failed'), iconName: 'icon_17', iconClass: 'text-red-500 w-4 h-4' }
 				]} 
+				class="w-full sm:w-[220px] ${getHighlightClass(filterStatus, appliedFilters.status)}"
+				multiple={true}
 			/>
 		</div>
 		<div class="form-group">
@@ -228,6 +230,12 @@
 										<p class="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">{t('searchHelpLogicOr')}</p>
 									</div>
 								</div>
+								<div class="pt-3 pb-3 px-4 border-t border-slate-100 dark:border-[#27272a]">
+									<h4 class="font-semibold text-slate-800 dark:text-slate-100 mb-2">{t('searchHelpNegationTitle')}</h4>
+									<div class="space-y-2">
+										<p class="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">{t('searchHelpNegation')}</p>
+									</div>
+								</div>
 							</div>
 						</Modal>
 					{:else}
@@ -253,6 +261,12 @@
 									<div class="space-y-1.5">
 										<p class="text-[11px] leading-relaxed">{t('searchHelpLogicAnd')}</p>
 										<p class="text-[11px] leading-relaxed">{t('searchHelpLogicOr')}</p>
+									</div>
+								</div>
+								<div class="pt-2 border-t border-slate-100 dark:border-[#27272a]">
+									<h4 class="font-semibold text-slate-800 dark:text-slate-100 mb-1.5">{t('searchHelpNegationTitle')}</h4>
+									<div class="space-y-1.5">
+										<p class="text-[11px] font-mono leading-relaxed">{t('searchHelpNegation')}</p>
 									</div>
 								</div>
 							</div>
@@ -290,7 +304,7 @@
 									<div class="flex flex-col gap-2">
 										{#if searchPresets.length >= 10}
 											<div class="px-4 py-2 text-sm text-center text-slate-500">
-												Maximum 10 presets limit reached
+																		{t('presetsLimitReached')}
 											</div>
 										{:else}
 											<button type="button" class="w-full text-center justify-center px-4 py-3 text-base rounded-xl text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-500/10 hover:bg-teal-100 dark:hover:bg-teal-500/20 font-semibold transition-colors flex items-center gap-2" onclick={() => { openCreatePreset(); isPresetDropdownOpen = false; }}>
@@ -333,7 +347,7 @@
 							<div class="border-t border-slate-100 dark:border-[#27272a] p-1">
 								{#if searchPresets.length >= 10}
 									<div class="px-3 py-2 text-xs text-center text-slate-500">
-										Maximum 10 presets limit reached
+																{t('presetsLimitReached')}
 									</div>
 								{:else}
 									<button type="button" class="w-full text-left px-3 py-2 text-sm rounded-lg text-teal-600 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-500/10 font-medium transition-colors flex items-center gap-2" onclick={() => { openCreatePreset(); isPresetDropdownOpen = false; }}>

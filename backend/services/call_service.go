@@ -34,22 +34,42 @@ func getPatternCondition(fields []string, input string) (string, []interface{}) 
 	
 	pattern := input
 	isLike := false
-	if strings.Contains(input, "*") || strings.Contains(input, "?") {
-		pattern = strings.ReplaceAll(input, "*", "%")
+	isNegated := false
+
+	if strings.HasPrefix(input, "!") {
+		isNegated = true
+		pattern = strings.TrimPrefix(input, "!")
+	}
+
+	if strings.Contains(pattern, "*") || strings.Contains(pattern, "?") {
+		pattern = strings.ReplaceAll(pattern, "*", "%")
 		pattern = strings.ReplaceAll(pattern, "?", "_")
 		isLike = true
 	}
 
 	for _, field := range fields {
-		if isLike {
-			sqlParts = append(sqlParts, field+" LIKE ?")
+		if isNegated {
+			if isLike {
+				sqlParts = append(sqlParts, field+" NOT LIKE ?")
+			} else {
+				sqlParts = append(sqlParts, field+" != ?")
+			}
 		} else {
-			sqlParts = append(sqlParts, field+" = ?")
+			if isLike {
+				sqlParts = append(sqlParts, field+" LIKE ?")
+			} else {
+				sqlParts = append(sqlParts, field+" = ?")
+			}
 		}
 		args = append(args, pattern)
 	}
 	
-	return "(" + strings.Join(sqlParts, " OR ") + ")", args
+	joiner := " OR "
+	if isNegated {
+		joiner = " AND "
+	}
+
+	return "(" + strings.Join(sqlParts, joiner) + ")", args
 }
 
 func BuildFilterQuery(params CallFilterParams) *gorm.DB {
@@ -73,7 +93,29 @@ func BuildFilterQuery(params CallFilterParams) *gorm.DB {
 		}
 	}
 	if params.Disposition != "" {
-		query = query.Where("disposition = ?", params.Disposition)
+		statuses := strings.Split(params.Disposition, ",")
+		var conditions []string
+		var args []interface{}
+
+		for _, status := range statuses {
+			status = strings.TrimSpace(status)
+			if status == "AUTOANSWER" {
+				if params.GroupByLinkedid {
+					conditions = append(conditions, "(disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) AND linkedid NOT IN (SELECT linkedid FROM cdr c2 WHERE c2.linkedid != '' AND c2.disposition = 'ANSWERED' AND c2.dstchannel != ''))")
+				} else {
+					conditions = append(conditions, "(disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL))")
+				}
+			} else if status == "ANSWERED" {
+				conditions = append(conditions, "(disposition = 'ANSWERED' AND dstchannel != '')")
+			} else if status != "" {
+				conditions = append(conditions, "disposition = ?")
+				args = append(args, status)
+			}
+		}
+
+		if len(conditions) > 0 {
+			query = query.Where("("+strings.Join(conditions, " OR ")+")", args...)
+		}
 	}
 	if params.DateFrom != "" {
 		if params.Timezone != "" {
@@ -106,9 +148,15 @@ func BuildFilterQuery(params CallFilterParams) *gorm.DB {
 		}
 	}
 	if params.Search != "" {
-		searchTerm := "%" + params.Search + "%"
-		query = query.Where("dcontext LIKE ? OR lastapp LIKE ? OR channel LIKE ? OR dstchannel LIKE ? OR remoteip LIKE ? OR comment LIKE ?",
-			searchTerm, searchTerm, searchTerm, searchTerm, searchTerm, searchTerm)
+		if strings.HasPrefix(params.Search, "!") {
+			searchTerm := "%" + strings.TrimPrefix(params.Search, "!") + "%"
+			query = query.Where("dcontext NOT LIKE ? AND lastapp NOT LIKE ? AND remoteip NOT LIKE ? AND (comment NOT LIKE ? OR comment IS NULL)",
+				searchTerm, searchTerm, searchTerm, searchTerm)
+		} else {
+			searchTerm := "%" + params.Search + "%"
+			query = query.Where("dcontext LIKE ? OR lastapp LIKE ? OR remoteip LIKE ? OR comment LIKE ?",
+				searchTerm, searchTerm, searchTerm, searchTerm)
+		}
 	}
 
 	if params.HideDuplicates {

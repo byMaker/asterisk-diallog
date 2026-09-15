@@ -420,14 +420,16 @@
 
 					<div class="flex items-center justify-between pt-2">
 						<div>
-							<label for="show-tech-details" class="text-xs font-semibold text-slate-800 dark:text-slate-200">{t('showTechnicalDetails')}</label>
-							<p class="text-[10px] text-slate-500 mt-0.5">{t('showTechDesc')}</p>
+							<label for="show-tech-details" class="text-xs font-semibold text-slate-800 dark:text-slate-200">{t('showTechDetails')}</label>
+							<p class="text-[10px] text-slate-500 mt-0.5">{t('showTechDetailsDesc')}</p>
 						</div>
 						<label class="relative inline-flex items-center cursor-pointer ml-3">
 							<input type="checkbox" id="show-tech-details" class="sr-only peer" bind:checked={showTechDetails}>
 							<div class="w-9 h-5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-teal-500 dark:peer-focus:ring-teal-800 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-slate-600 peer-checked:bg-teal-500"></div>
 						</label>
 					</div>
+
+
 
 				</div>
 			</div>

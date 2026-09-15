@@ -300,21 +300,25 @@
 									<!-- Status Bar -->
 									<div class="flex flex-col w-full lg:w-auto min-w-[280px] sm:min-w-[300px] max-w-[600px] border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-700/50 pb-3 lg:pb-0 lg:pr-6 gap-1.5">
 										<div class="h-4 flex flex-wrap justify-center lg:justify-start items-center gap-3 sm:gap-5 text-[11px] font-medium text-slate-600 dark:text-slate-400 leading-none">
-											<span class="flex items-center gap-1.5 cursor-default" use:tooltip={{ text: t('answered'), position: 'top' }}><span class="w-1.5 h-1.5 rounded-full bg-teal-500 mb-[1px]"></span>{t('statAns')}: {store.callSummary.answered_count}</span>
-											<span class="flex items-center gap-1.5 cursor-default" use:tooltip={{ text: t('noAnswer'), position: 'top' }}><span class="w-1.5 h-1.5 rounded-full bg-blue-500 mb-[1px]"></span>{t('statNoA')}: {store.callSummary.no_answer_count}</span>
-											<span class="flex items-center gap-1.5 cursor-default" use:tooltip={{ text: t('busy'), position: 'top' }}><span class="w-1.5 h-1.5 rounded-full bg-orange-500 mb-[1px]"></span>{t('statBsy')}: {store.callSummary.busy_count}</span>
+											<span class="flex items-center gap-1.5 cursor-default" use:tooltip={{ text: t('answered'), position: 'top' }}><span class="w-1.5 h-1.5 rounded-full bg-green-500 mb-[1px]"></span>{t('statAns')}: {store.callSummary.answered_count}</span>
+											<span class="flex items-center gap-1.5 cursor-default" use:tooltip={{ text: t('autoAnswer'), position: 'top' }}><span class="w-1.5 h-1.5 rounded-full bg-blue-500 mb-[1px]"></span>{t('statAutoAns')}: {store.callSummary.auto_answer_count || 0}</span>
+											<span class="flex items-center gap-1.5 cursor-default" use:tooltip={{ text: t('noAnswer'), position: 'top' }}><span class="w-1.5 h-1.5 rounded-full bg-slate-400 mb-[1px]"></span>{t('statNoA')}: {store.callSummary.no_answer_count}</span>
+											<span class="flex items-center gap-1.5 cursor-default" use:tooltip={{ text: t('busy'), position: 'top' }}><span class="w-1.5 h-1.5 rounded-full bg-amber-500 mb-[1px]"></span>{t('statBsy')}: {store.callSummary.busy_count}</span>
 											<span class="flex items-center gap-1.5 cursor-default" use:tooltip={{ text: t('failed'), position: 'top' }}><span class="w-1.5 h-1.5 rounded-full bg-red-500 mb-[1px]"></span>{t('statFld')}: {store.callSummary.failed_count}</span>
 										</div>
 										<div class="h-5 flex items-end pb-[3px] mt-0.5">
 											<div class="flex h-2 w-full rounded-full overflow-hidden bg-slate-200 dark:bg-slate-700 gap-[1px]">
 												{#if store.callSummary.answered_count > 0}
-													<div use:tooltip={{ text: `${t('answered')}: ${store.callSummary.answered_count}`, position: 'top' }} class="h-full transition-all bg-teal-500" style={`width: ${(store.callSummary.answered_count / store.totalSummaryCalls) * 100}%`}></div>
+													<div use:tooltip={{ text: `${t('answered')}: ${store.callSummary.answered_count}`, position: 'top' }} class="h-full transition-all bg-green-500" style={`width: ${(store.callSummary.answered_count / store.totalSummaryCalls) * 100}%`}></div>
+												{/if}
+												{#if store.callSummary.auto_answer_count > 0}
+													<div use:tooltip={{ text: `${t('autoAnswer')}: ${store.callSummary.auto_answer_count}`, position: 'top' }} class="h-full transition-all bg-blue-500" style={`width: ${(store.callSummary.auto_answer_count / store.totalSummaryCalls) * 100}%`}></div>
 												{/if}
 												{#if store.callSummary.no_answer_count > 0}
-													<div use:tooltip={{ text: `${t('noAnswer')}: ${store.callSummary.no_answer_count}`, position: 'top' }} class="h-full transition-all bg-blue-500" style={`width: ${(store.callSummary.no_answer_count / store.totalSummaryCalls) * 100}%`}></div>
+													<div use:tooltip={{ text: `${t('noAnswer')}: ${store.callSummary.no_answer_count}`, position: 'top' }} class="h-full transition-all bg-slate-400" style={`width: ${(store.callSummary.no_answer_count / store.totalSummaryCalls) * 100}%`}></div>
 												{/if}
 												{#if store.callSummary.busy_count > 0}
-													<div use:tooltip={{ text: `${t('busy')}: ${store.callSummary.busy_count}`, position: 'top' }} class="h-full transition-all bg-orange-500" style={`width: ${(store.callSummary.busy_count / store.totalSummaryCalls) * 100}%`}></div>
+													<div use:tooltip={{ text: `${t('busy')}: ${store.callSummary.busy_count}`, position: 'top' }} class="h-full transition-all bg-amber-500" style={`width: ${(store.callSummary.busy_count / store.totalSummaryCalls) * 100}%`}></div>
 												{/if}
 												{#if store.callSummary.failed_count > 0}
 													<div use:tooltip={{ text: `${t('failed')}: ${store.callSummary.failed_count}`, position: 'top' }} class="h-full transition-all bg-red-500" style={`width: ${(store.callSummary.failed_count / store.totalSummaryCalls) * 100}%`}></div>

@@ -50,7 +50,7 @@ export class CallsStore {
 	// Derived state
 	get totalSummaryCalls() {
 		return this.callSummary 
-			? this.callSummary.answered_count + this.callSummary.no_answer_count + this.callSummary.busy_count + this.callSummary.failed_count 
+			? this.callSummary.answered_count + (this.callSummary.auto_answer_count || 0) + this.callSummary.no_answer_count + this.callSummary.busy_count + this.callSummary.failed_count 
 			: 0;
 	}
 

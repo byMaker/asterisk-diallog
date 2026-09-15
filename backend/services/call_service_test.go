@@ -116,8 +116,14 @@ func TestBuildFilterQuery(t *testing.T) {
 		{
 			name: "Wildcards and Disposition",
 			params: CallFilterParams{Src: "10*", Disposition: "ANSWERED"},
-			expectedSQL:  "SELECT * FROM `cdr` WHERE ((src LIKE ? OR channel LIKE ?)) AND disposition = ?",
-			expectedArgs: 3,
+			expectedSQL:  "SELECT * FROM `cdr` WHERE ((src LIKE ? OR channel LIKE ?)) AND (((disposition = 'ANSWERED' AND dstchannel != '')))",
+			expectedArgs: 2,
+		},
+		{
+			name: "Multiple Dispositions",
+			params: CallFilterParams{Disposition: "AUTOANSWER, NO ANSWER"},
+			expectedSQL:  "SELECT * FROM `cdr` WHERE ((disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL)) OR disposition = ?)",
+			expectedArgs: 1,
 		},
 		{
 			name: "Hide Duplicates",

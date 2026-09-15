@@ -191,11 +191,12 @@ func GetCalls(c *gin.Context) {
 	}
 
 	var summary struct {
-		AnsweredCount int64 `json:"answered_count"`
-		NoAnswerCount int64 `json:"no_answer_count"`
-		BusyCount     int64 `json:"busy_count"`
-		FailedCount   int64 `json:"failed_count"`
-		TotalTalkTime int64 `json:"total_talk_time"`
+		AnsweredCount   int64 `json:"answered_count"`
+		AutoAnswerCount int64 `json:"auto_answer_count"`
+		NoAnswerCount   int64 `json:"no_answer_count"`
+		BusyCount       int64 `json:"busy_count"`
+		FailedCount     int64 `json:"failed_count"`
+		TotalTalkTime   int64 `json:"total_talk_time"`
 	}
 
 	if params.GroupByLinkedid {
@@ -206,7 +207,8 @@ func GetCalls(c *gin.Context) {
 			Select(`
 			SUM(billsec) as total_billsec,
 			CASE 
-				WHEN SUM(CASE WHEN disposition = 'ANSWERED' THEN 1 ELSE 0 END) > 0 THEN 'ANSWERED'
+				WHEN SUM(CASE WHEN disposition = 'ANSWERED' AND dstchannel != '' THEN 1 ELSE 0 END) > 0 THEN 'ANSWERED'
+				WHEN SUM(CASE WHEN disposition = 'ANSWERED' THEN 1 ELSE 0 END) > 0 THEN 'AUTOANSWER'
 				WHEN SUM(CASE WHEN disposition = 'BUSY' THEN 1 ELSE 0 END) > 0 THEN 'BUSY'
 				WHEN SUM(CASE WHEN disposition = 'FAILED' THEN 1 ELSE 0 END) > 0 THEN 'FAILED'
 				ELSE 'NO ANSWER'
@@ -215,6 +217,7 @@ func GetCalls(c *gin.Context) {
 
 		if err := database.DB.Table("(?) as grouped_cdr", subQuery).Select(`
 			COALESCE(SUM(CASE WHEN final_disp = 'ANSWERED' THEN 1 ELSE 0 END), 0) as answered_count,
+			COALESCE(SUM(CASE WHEN final_disp = 'AUTOANSWER' THEN 1 ELSE 0 END), 0) as auto_answer_count,
 			COALESCE(SUM(CASE WHEN final_disp = 'NO ANSWER' THEN 1 ELSE 0 END), 0) as no_answer_count,
 			COALESCE(SUM(CASE WHEN final_disp = 'BUSY' THEN 1 ELSE 0 END), 0) as busy_count,
 			COALESCE(SUM(CASE WHEN final_disp = 'FAILED' THEN 1 ELSE 0 END), 0) as failed_count,
@@ -225,7 +228,8 @@ func GetCalls(c *gin.Context) {
 		}
 	} else {
 		if err := services.BuildFilterQuery(params).Select(`
-			COALESCE(SUM(CASE WHEN disposition = 'ANSWERED' THEN 1 ELSE 0 END), 0) as answered_count,
+			COALESCE(SUM(CASE WHEN disposition = 'ANSWERED' AND dstchannel != '' THEN 1 ELSE 0 END), 0) as answered_count,
+			COALESCE(SUM(CASE WHEN disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) THEN 1 ELSE 0 END), 0) as auto_answer_count,
 			COALESCE(SUM(CASE WHEN disposition = 'NO ANSWER' THEN 1 ELSE 0 END), 0) as no_answer_count,
 			COALESCE(SUM(CASE WHEN disposition = 'BUSY' THEN 1 ELSE 0 END), 0) as busy_count,
 			COALESCE(SUM(CASE WHEN disposition = 'FAILED' THEN 1 ELSE 0 END), 0) as failed_count,
@@ -272,17 +276,25 @@ func GetCalls(c *gin.Context) {
 			linkedid,
 			MIN(calldate) as calldate,
 			SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(src, '') ORDER BY calldate ASC, id ASC SEPARATOR '|'), '|', 1) as src,
-			SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(dst, '') ORDER BY CASE WHEN LENGTH(dst) BETWEEN 1 AND 5 THEN 0 ELSE 1 END, calldate DESC, id DESC SEPARATOR '|'), '|', 1) as dst,
+			SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(dst, '') ORDER BY calldate ASC, id ASC SEPARATOR '|'), '|', 1) as dst,
 			SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(dcontext, '') ORDER BY calldate ASC, id ASC SEPARATOR '|'), '|', 1) as dcontext,
 			SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(channel, '') ORDER BY calldate ASC, id ASC SEPARATOR '|'), '|', 1) as channel,
-			SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(dstchannel, '') ORDER BY calldate DESC, id DESC SEPARATOR '|'), '|', 1) as dstchannel,
+			SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(dstchannel, '') ORDER BY calldate ASC, id ASC SEPARATOR '|'), '|', 1) as dstchannel,
 			SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(lastapp, '') ORDER BY calldate DESC, id DESC SEPARATOR '|'), '|', 1) as lastapp,
 			SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(remoteip, '') ORDER BY calldate ASC, id ASC SEPARATOR '|'), '|', 1) as remoteip,
-			(MAX(UNIX_TIMESTAMP(calldate) + duration) - MIN(UNIX_TIMESTAMP(calldate))) as duration,
+			(CAST(SUBSTRING_INDEX(GROUP_CONCAT(duration - billsec ORDER BY calldate ASC, id ASC SEPARATOR '|'), '|', 1) AS SIGNED) + MAX(billsec)) as duration,
 			MAX(billsec) as billsec,
 			GROUP_CONCAT(disposition ORDER BY calldate ASC SEPARATOR ' -> ') as disposition,
 			COUNT(id) as legs_count,
+			COUNT(DISTINCT NULLIF(dst, '')) as unique_dst_count,
 			COUNT(DISTINCT NULLIF(NULLIF(filename, ''), 'none')) as recordings_count,
+			CASE 
+				WHEN SUM(CASE WHEN disposition = 'ANSWERED' AND dstchannel != '' THEN 1 ELSE 0 END) > 0 THEN 'ANSWERED'
+				WHEN SUM(CASE WHEN disposition = 'ANSWERED' THEN 1 ELSE 0 END) > 0 THEN 'AUTOANSWER'
+				WHEN SUM(CASE WHEN disposition = 'BUSY' THEN 1 ELSE 0 END) > 0 THEN 'BUSY'
+				WHEN SUM(CASE WHEN disposition = 'FAILED' THEN 1 ELSE 0 END) > 0 THEN 'FAILED'
+				ELSE 'NO ANSWER'
+			END as business_status,
 			SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(userfield, '') ORDER BY calldate DESC, id DESC SEPARATOR '|'), '|', 1) as userfield,
 			SUBSTRING_INDEX(GROUP_CONCAT(filename ORDER BY CASE WHEN filename != '' AND filename != 'none' THEN 0 ELSE 1 END, calldate ASC SEPARATOR '|'), '|', 1) as filename`
 		
@@ -291,7 +303,7 @@ func GetCalls(c *gin.Context) {
 			return
 		}
 	} else {
-		query = services.BuildFilterQuery(params)
+		query = services.BuildFilterQuery(params).Select("cdr.*, CASE WHEN disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) THEN 'AUTOANSWER' ELSE disposition END as business_status")
 		if err := query.Order(orderClause).Offset(offset).Limit(limit).Find(&calls).Error; err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 			return

@@ -81,6 +81,7 @@
 
 	function translateDisposition(disp: string): string {
 		if (disp.includes('ANSWERED')) return t('answered');
+		if (disp.includes('AUTOANSWER')) return t('autoAnswer');
 		if (disp.includes('NO ANSWER')) return t('noAnswer');
 		if (disp.includes('BUSY')) return t('busy');
 		if (disp.includes('FAILED')) return t('failed');
@@ -191,18 +192,22 @@
 			{:else}
 				{#each calls as call (call.id)}
 					{@const dt = formatDateTime(call.calldate)}
-					{@const isAnswered = call.disposition.includes('ANSWERED')}
-					{@const isNoAnswer = call.disposition.includes('NO ANSWER')}
-					{@const isBusy = call.disposition.includes('BUSY')}
+					{@const status = call.business_status || call.disposition}
+					{@const isAnswered = status.includes('ANSWERED')}
+					{@const isAutoAnswer = status.includes('AUTOANSWER')}
+					{@const isNoAnswer = status.includes('NO ANSWER')}
+					{@const isBusy = status.includes('BUSY')}
 					{@const formattedCallerId = formatCallerId(call.clid, call.src)}
-					{@const translatedDisp = translateDisposition(call.disposition)}
-					{@const statusBg = isAnswered ? 'bg-teal-50 dark:bg-[#173030] sm:bg-transparent sm:dark:bg-transparent' :
-										   isNoAnswer ? 'bg-blue-50 dark:bg-[#1d283c] sm:bg-transparent sm:dark:bg-transparent' :
-										   isBusy ? 'bg-orange-50 dark:bg-[#3a261a] sm:bg-transparent sm:dark:bg-transparent' :
+					{@const translatedDisp = translateDisposition(status)}
+					{@const statusBg = isAnswered ? 'bg-green-50 dark:bg-[#1a3321] sm:bg-transparent sm:dark:bg-transparent' :
+										   isAutoAnswer ? 'bg-blue-50 dark:bg-[#1d283c] sm:bg-transparent sm:dark:bg-transparent' :
+										   isNoAnswer ? 'bg-slate-50 dark:bg-[#1f2937] sm:bg-transparent sm:dark:bg-transparent' :
+										   isBusy ? 'bg-amber-50 dark:bg-[#332512] sm:bg-transparent sm:dark:bg-transparent' :
 										   'bg-red-50 dark:bg-[#381f21] sm:bg-transparent sm:dark:bg-transparent'}
-					{@const badgeBg = isAnswered ? 'bg-teal-500' :
-											isNoAnswer ? 'bg-blue-500' :
-											isBusy ? 'bg-orange-500' :
+					{@const badgeBg = isAnswered ? 'bg-green-500' :
+											isAutoAnswer ? 'bg-blue-500' :
+											isNoAnswer ? 'bg-slate-400' :
+											isBusy ? 'bg-amber-500' :
 											'bg-red-500'}
 					<tr class="table-row group">
 						<td class="table-td sticky left-0 z-10 !border-r-0 shadow-[inset_-1px_0_0_0_#e2e8f0] dark:shadow-[inset_-1px_0_0_0_#27272a] transition-colors group-hover:bg-slate-50 dark:group-hover:bg-[#1f1f22] sm:bg-white sm:dark:bg-[#18181b] {statusBg}">
@@ -214,9 +219,8 @@
 								{#if call.legs_count && call.legs_count > 1}
 									<div class="flex items-center gap-1.5 ml-1">
 										<button 
-											class="flex items-center gap-0.5 pl-2 pr-1 h-5 text-xs font-bold text-white {badgeBg} rounded-full transition-all hover:brightness-110 shadow-sm"
+											class="flex items-center gap-0.5 pl-2 pr-1 h-5 text-xs font-bold text-white {badgeBg} rounded-full transition-all duration-200 hover:scale-105 hover:shadow-md hover:brightness-110 shadow-sm"
 											onclick={(e) => { e.stopPropagation(); toggleExpand(call); }}
-											title="{call.legs_count} {t('steps')}"
 										>
 											<span style="padding-top: 1px;" class="leading-none">{call.legs_count}</span>
 											<Icon name="icon_27" class="w-3.5 h-3.5 transition-transform duration-200 {call.expanded ? 'rotate-180' : ''}" />
@@ -228,11 +232,13 @@
 						<td class="table-td hidden sm:table-cell w-20 text-center">
 							<div class="relative flex justify-center items-center group w-full h-full" use:tooltip={{ text: translatedDisp, position: 'top' }}>
 								{#if isAnswered}
-									<Icon name="icon_14" class="text-teal-500 w-[18px] h-[18px]" />
+									<Icon name="icon_14" class="text-green-500 w-[18px] h-[18px]" />
+								{:else if isAutoAnswer}
+									<Icon name="icon_73" class="text-blue-500 w-[18px] h-[18px]" />
 								{:else if isNoAnswer}
-									<Icon name="icon_15" class="text-blue-500 w-[18px] h-[18px]" />
+									<Icon name="icon_15" class="text-slate-400 w-[18px] h-[18px]" />
 								{:else if isBusy}
-									<Icon name="icon_16" class="text-orange-500 w-[18px] h-[18px]" />
+									<Icon name="icon_16" class="text-amber-500 w-[18px] h-[18px]" />
 								{:else}
 									<Icon name="icon_17" class="text-red-500 w-[18px] h-[18px]" />
 								{/if}
@@ -248,28 +254,43 @@
 									</div>
 								{/if}
 							</div>
-							{#if showTechDetails && call.channel}
+							{#if call.channel}
 								<div class="text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-1" title="{t('incomingChannel')}: {call.channel}">
-									<Icon name="icon_29" class="w-3 h-3 inline-block opacity-70 -mt-0.5" />
+									<Icon name="icon_29" class="w-2.5 h-2.5 inline-block mr-0.5 align-text-bottom opacity-70" />
 									{formatChannel(call.channel)}
 								</div>
 							{/if}
 						</td>
 						<td class="table-td">
-							<div class="font-medium text-slate-800 dark:text-slate-200">
-								{call.dst}
+							<div class="font-medium text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+								<span>{call.dst}</span>
+								{#if call.unique_dst_count && call.unique_dst_count > 1}
+									<span class="inline-flex items-center justify-center px-1.5 min-w-[20px] h-5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-bold ring-1 ring-inset ring-slate-200 dark:ring-[#374151]" title="{t('uniqueDestinations') || 'Уникальных назначений'}">
+										{call.unique_dst_count}
+									</span>
+								{/if}
 							</div>
-							{#if showTechDetails && call.dstchannel}
+							{#if call.dstchannel}
 								<div class="text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-1" title="{t('outgoingChannel')}: {call.dstchannel}">
-									<Icon name="icon_29" class="w-3 h-3 inline-block opacity-70 -mt-0.5" />
+									<Icon name="icon_29" class="w-2.5 h-2.5 inline-block mr-0.5 align-text-bottom opacity-70" />
 									{formatChannel(call.dstchannel)}
 								</div>
 							{/if}
 						</td>
 						<td class="table-td font-medium text-slate-800 dark:text-slate-200 hidden xl:table-cell">{call.dcontext}</td>
 						
-						<td class="table-td text-slate-900 dark:text-slate-100 font-medium hidden lg:table-cell">{formatTime(Math.max(0, call.duration - call.billsec))}</td>
-						<td class="table-td text-slate-900 dark:text-slate-100 font-medium">{formatTime(call.billsec)}</td>
+						<td class="table-td text-slate-900 dark:text-slate-100 font-medium hidden lg:table-cell">
+							{formatTime(Math.max(0, call.duration - call.billsec))}
+						</td>
+						<td class="table-td text-slate-900 dark:text-slate-100 font-medium">
+							{#if call.legs_count && call.legs_count > 1}
+								<div class="flex items-center text-slate-400 dark:text-slate-500" title={t('duration')}>
+									<Icon name="icon_41" class="w-4 h-4 opacity-70" />
+								</div>
+							{:else}
+								{formatTime(call.billsec)}
+							{/if}
+						</td>
 						
 						<td class="table-td font-medium text-slate-800 dark:text-slate-200 hidden lg:table-cell">{call.lastapp || '-'}</td>
 						<!-- removed channel columns -->
@@ -421,9 +442,9 @@
 									</div>
 								{/if}
 								{#if leg.channel}
-									<div class="text-[11px] text-slate-400 dark:text-slate-500 flex items-center gap-1.5 mt-0.5" title={leg.channel}>
-										{leg.channel.split('-')[0]}
-										<Icon name="icon_29" class="w-3 h-3 opacity-60" />
+									<div class="text-[11px] text-slate-400 dark:text-slate-500 flex items-center justify-end gap-1.5 mt-0.5" title={leg.channel}>
+										<span class="truncate max-w-[140px]">{formatChannel(leg.channel)}</span>
+										<Icon name="icon_29" class="w-3 h-3 opacity-70" />
 									</div>
 								{/if}
 							</div>
@@ -440,20 +461,28 @@
 								{:else}
 									<span class="font-medium italic text-slate-500 dark:text-slate-400 text-[13px]">{getReadableDestination(leg)}</span>
 								{/if}
-								{#if leg.dstchannel}
-									<div class="text-[11px] text-slate-400 dark:text-slate-500 flex items-center gap-1.5 mt-0.5" title={leg.dstchannel}>
-										<Icon name="icon_29" class="w-3 h-3 opacity-60" />
-										{leg.dstchannel.split('-')[0]}
-									</div>
-								{/if}
+									{#if leg.dstchannel}
+										<div class="text-[11px] text-slate-400 dark:text-slate-500 flex items-center gap-1.5 mt-0.5" title={leg.dstchannel}>
+											<Icon name="icon_29" class="w-3 h-3 opacity-70" />
+											<span class="truncate max-w-[140px]">{formatChannel(leg.dstchannel)}</span>
+										</div>
+									{/if}
 							</div>
 						</div>
 
 						<!-- Right: Duration, Audio & Status -->
 						<div class="flex items-center gap-5 justify-between lg:justify-end min-w-[140px] pt-2 lg:pt-0 border-t border-slate-100 dark:border-[#374151]/50 lg:border-t-0">
-							<div class="text-slate-600 dark:text-slate-400 font-medium text-[13px] flex items-center gap-1.5" title={t('duration')}>
-								<Icon name="icon_41" class="opacity-70 w-3.5 h-3.5" />
-								{formatTime(leg.billsec)}
+							<div class="flex items-center gap-3">
+								{#if leg.duration - leg.billsec > 0}
+									<div class="text-slate-600 dark:text-slate-400 font-medium text-[13px] flex items-center gap-1.5" title={t('colWait')}>
+										<Icon name="icon_72" class="opacity-70 w-3.5 h-3.5" />
+										{formatTime(leg.duration - leg.billsec)}
+									</div>
+								{/if}
+								<div class="text-slate-600 dark:text-slate-400 font-medium text-[13px] flex items-center gap-1.5" title={t('duration')}>
+									<Icon name="icon_41" class="opacity-70 w-3.5 h-3.5" />
+									{formatTime(leg.billsec)}
+								</div>
 							</div>
 
 							{#if leg.filename && leg.filename !== 'none' && parentCall.recordings_count > 1}
@@ -472,22 +501,22 @@
 								</button>
 							{/if}
 							{#if leg.disposition.includes('ANSWERED')}
-								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-teal-50 border-teal-200 text-teal-700 dark:bg-[#173030] dark:border-[#173030] dark:text-teal-400">
+								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-teal-50 border-teal-200 text-teal-700 dark:bg-[#173030] dark:border-[#173030] dark:text-teal-400 transition-all duration-200 hover:scale-105 hover:shadow-sm hover:brightness-105 cursor-default">
 									<Icon name="icon_42" class="-mt-[1px] w-3 h-3" />
 									<span class="mt-[1px]">{translateDisposition(leg.disposition)}</span>
 								</span>
 							{:else if leg.disposition.includes('NO ANSWER')}
-								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-blue-50 border-blue-200 text-blue-700 dark:bg-blue-900/30 dark:border-blue-900/30 dark:text-blue-400">
+								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-blue-50 border-blue-200 text-blue-700 dark:bg-blue-900/30 dark:border-blue-900/30 dark:text-blue-400 transition-all duration-200 hover:scale-105 hover:shadow-sm hover:brightness-105 cursor-default">
 									<Icon name="icon_43" class="-mt-[1px] w-3 h-3" />
 									<span class="mt-[1px]">{translateDisposition(leg.disposition)}</span>
 								</span>
 							{:else if leg.disposition.includes('BUSY')}
-								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-orange-50 border-orange-200 text-orange-700 dark:bg-orange-900/30 dark:border-orange-900/30 dark:text-orange-400">
+								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-orange-50 border-orange-200 text-orange-700 dark:bg-orange-900/30 dark:border-orange-900/30 dark:text-orange-400 transition-all duration-200 hover:scale-105 hover:shadow-sm hover:brightness-105 cursor-default">
 									<Icon name="icon_44" class="-mt-[1px] w-3 h-3" />
 									<span class="mt-[1px]">{translateDisposition(leg.disposition)}</span>
 								</span>
 							{:else}
-								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-red-50 border-red-200 text-red-700 dark:bg-red-900/30 dark:border-red-900/30 dark:text-red-400">
+								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-red-50 border-red-200 text-red-700 dark:bg-red-900/30 dark:border-red-900/30 dark:text-red-400 transition-all duration-200 hover:scale-105 hover:shadow-sm hover:brightness-105 cursor-default">
 									<Icon name="icon_45" class="-mt-[1px] w-3 h-3" />
 									<span class="mt-[1px]">{translateDisposition(leg.disposition)}</span>
 								</span>

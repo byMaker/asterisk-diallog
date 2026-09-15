@@ -22,6 +22,9 @@ export interface CallRecord {
 	hidden_filename?: string;
 	min_size_limit?: number;
 	legs_count?: number;
+	recordings_count?: number;
+	unique_dst_count?: number;
+	business_status?: string;
 	linkedid?: string;
 	expanded?: boolean;
 	legs?: CallRecord[];
@@ -30,6 +33,7 @@ export interface CallRecord {
 
 export interface CallSummary {
 	answered_count: number;
+	auto_answer_count: number;
 	no_answer_count: number;
 	busy_count: number;
 	failed_count: number;

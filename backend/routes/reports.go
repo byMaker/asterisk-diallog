@@ -17,10 +17,11 @@ type StatResult struct {
 	GroupLabel    string `json:"group_label"`
 	TotalCalls    int    `json:"total_calls"`
 	TotalBillsec  int    `json:"total_billsec"`
-	MaxConcurrent int    `json:"max_concurrent"`
-	AnsweredCalls int    `json:"answered_calls"`
-	NoAnswerCalls int    `json:"no_answer_calls"`
-	BusyCalls     int    `json:"busy_calls"`
+	MaxConcurrent   int    `json:"max_concurrent"`
+	AnsweredCalls   int    `json:"answered_calls"`
+	AutoAnswerCalls int    `json:"auto_answer_calls"`
+	NoAnswerCalls   int    `json:"no_answer_calls"`
+	BusyCalls       int    `json:"busy_calls"`
 	FailedCalls   int    `json:"failed_calls"`
 }
 
@@ -30,9 +31,10 @@ type TopItem struct {
 }
 
 type DispositionSummary struct {
-	Answered int `json:"answered"`
-	NoAnswer int `json:"no_answer"`
-	Busy     int `json:"busy"`
+	Answered   int `json:"answered"`
+	AutoAnswer int `json:"auto_answer"`
+	NoAnswer   int `json:"no_answer"`
+	Busy       int `json:"busy"`
 	Failed   int `json:"failed"`
 }
 
@@ -97,7 +99,11 @@ func GetStats(c *gin.Context) {
 		var aggregatedCalls []models.CDR
 		for _, group := range grouped {
 			if len(group) == 1 {
-				aggregatedCalls = append(aggregatedCalls, group[0])
+				singleCall := group[0]
+				if singleCall.Disposition == "ANSWERED" && singleCall.Dstchannel == "" {
+					singleCall.Disposition = "AUTOANSWER"
+				}
+				aggregatedCalls = append(aggregatedCalls, singleCall)
 				continue
 			}
 
@@ -122,10 +128,14 @@ func GetStats(c *gin.Context) {
 				totalBillsec += c.Billsec
 				
 				if c.Disposition == "ANSWERED" {
-					disposition = "ANSWERED"
-				} else if c.Disposition == "BUSY" && disposition != "ANSWERED" {
+					if c.Dstchannel == "" && disposition != "ANSWERED" {
+						disposition = "AUTOANSWER"
+					} else if c.Dstchannel != "" {
+						disposition = "ANSWERED"
+					}
+				} else if c.Disposition == "BUSY" && disposition != "ANSWERED" && disposition != "AUTOANSWER" {
 					disposition = "BUSY"
-				} else if c.Disposition == "FAILED" && disposition != "ANSWERED" && disposition != "BUSY" {
+				} else if c.Disposition == "FAILED" && disposition != "ANSWERED" && disposition != "AUTOANSWER" && disposition != "BUSY" {
 					disposition = "FAILED"
 				}
 			}
@@ -172,8 +182,16 @@ func GetStats(c *gin.Context) {
 
 		switch call.Disposition {
 		case "ANSWERED":
-			groups[groupKey].AnsweredCalls++
-			globalDisp.Answered++
+			if !params.GroupByLinkedid && call.Dstchannel == "" {
+				groups[groupKey].AutoAnswerCalls++
+				globalDisp.AutoAnswer++
+			} else {
+				groups[groupKey].AnsweredCalls++
+				globalDisp.Answered++
+			}
+		case "AUTOANSWER":
+			groups[groupKey].AutoAnswerCalls++
+			globalDisp.AutoAnswer++
 		case "NO ANSWER":
 			groups[groupKey].NoAnswerCalls++
 			globalDisp.NoAnswer++

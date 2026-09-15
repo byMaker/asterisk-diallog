@@ -9,7 +9,7 @@ export const dictionaries = {
 		records: 'Log',
 		analytics: 'Analytics',
 		refreshData: 'Refresh Data',
-		exportCsv: 'Export CSV',
+		exportCsv: 'Export CSV (without aggregation)',
 		exportData: 'Export Data',
 		exportFilteredData: 'Export Filtered Data',
 		exportAllData: 'Export All Data',
@@ -25,7 +25,7 @@ export const dictionaries = {
 		destination: 'Destination',
 		disposition: 'Disposition',
 		allStatuses: 'All Statuses',
-		additionalDetails: 'Technical details & notes',
+		additionalDetails: 'Context, App, IP, Notes',
 		opAnd: 'AND',
 		opOr: 'OR',
 		toggleLogic: 'Toggle Search Logic (AND/OR)',
@@ -47,6 +47,7 @@ export const dictionaries = {
 
 		// Dispositions
 		answered: 'Answered',
+		autoAnswer: 'Auto-Answer',
 		noAnswer: 'No Answer',
 		busy: 'Busy',
 		failed: 'Failed',
@@ -105,6 +106,7 @@ export const dictionaries = {
 		showing: 'Showing',
 		of: 'of',
 		statAns: 'Ans',
+		statAutoAns: 'Auto',
 		statNoA: 'NoA',
 		statBsy: 'Bsy',
 		statFld: 'Fld',
@@ -128,6 +130,7 @@ export const dictionaries = {
 		callDuration: 'Call Duration',
 		searchHelp: 'Search Help',
 		managePresets: 'Manage Presets',
+		presetsLimitReached: 'Maximum 10 presets reached',
 		clearFilters: 'Clear Filters',
 		playAudio: 'Play Audio',
 		prevPage: 'Previous Page',
@@ -218,8 +221,8 @@ export const dictionaries = {
 		displayOptions: 'Display Options',
 		complexCallAudio: 'Audio inside (expand)',
 		callDetails: 'Call details',
-		showTechnicalDetails: 'Show Technical Details',
-		showTechDesc: 'Display an info icon with extra CDR fields (channel, app, etc).',
+		showTechDetails: 'Show Tech Details',
+		showTechDetailsDesc: 'Display Asterisk contexts, detailed call channels, and server IPs in the table.',
 		allowRecordDeletion: 'Allow Record Deletion',
 		allowDelDesc: 'Enable the ability to permanently delete call records and audio.',
 		hideDuplicates: 'Hide Duplicates',
@@ -238,7 +241,7 @@ export const dictionaries = {
 		aggTabDescBody: 'Call Aggregation groups related call legs into a single, unified history. Transfers, forwards, and dial attempts are collapsed together based on their shared LinkedID. This makes your call history cleaner and easier to understand. Note: This feature is currently experimental.',
 
 		groupLinkedCalls: 'Group Linked Calls (Experimental)',
-		groupLinkedCallsDesc: 'Groups related call legs, such as transfers and forwards, into a single unified history based on their shared LinkedID. This makes your call list cleaner and easier to read. Searching will match against all participants of the unified call. Note: This feature is experimental.',
+		groupLinkedCallsDesc: 'Groups related call legs, such as transfers and forwards, into a single unified history based on their shared LinkedID. Searching will return the entire unified call if any single leg matches your query. Note: This feature is experimental.',
 		aggregationActiveIndicator: 'Aggregation',
 
 		// Delete Modal
@@ -252,7 +255,7 @@ export const dictionaries = {
 		// DB Stats
 		dbStats: 'Database',
 		totalRecords: 'Total Records',
-		totalCalls: 'Total Calls (aggregated)',
+		totalCalls: 'Total Calls',
 		firstCallDate: 'First Call',
 		lastCallDate: 'Last Call',
 		audioRecords: 'Audio Recordings',
@@ -265,7 +268,7 @@ export const dictionaries = {
 
 		// Popovers
 		searchHelpTitle: 'Search Syntax Guide',
-		searchHelpAppliesTo: 'Wildcards (* and ?) only apply to "Source" and "Destination" fields.',
+		searchHelpAppliesTo: 'Wildcards (* and ?) apply to "Source" and "Destination" fields (including their channels).',
 		searchHelpExact: '10 — Exact match (only "10")',
 		searchHelpAny: '*10* — Contains "10" anywhere',
 		searchHelpStarts: '10* — Starts with "10"',
@@ -274,7 +277,9 @@ export const dictionaries = {
 		searchHelpTwo: '10?? — Exactly 2 chars after (e.g. 1055)',
 		searchHelpLogicTitle: 'AND / OR Logic',
 		searchHelpLogicAnd: 'AND — Call must match BOTH Source and Destination.',
-		searchHelpLogicOr: 'OR — Call must match EITHER Source or Destination.',
+		searchHelpLogicOr: 'OR — Call must match either Source or Destination.',
+		searchHelpNegationTitle: 'Exclusion (!)',
+		searchHelpNegation: '!100 — Exclude matching calls (works in all fields)',
 		addNote: 'Add a note...',
 		save: 'Save',
 		saved: 'Saved!',
@@ -286,7 +291,7 @@ export const dictionaries = {
 		presetUpdated: 'Preset updated',
 		presetCreated: 'Preset created',
 		noteSaved: 'Note saved successfully',
-		commentSaved: 'Comment saved successfully',
+		commentSaved: 'Note saved',
 		recordDeleted: 'Record deleted successfully',
 
 		// Errors
@@ -313,7 +318,7 @@ export const dictionaries = {
 		records: 'Журнал',
 		analytics: 'Аналитика',
 		refreshData: 'Обновить данные',
-		exportCsv: 'Экспорт CSV',
+		exportCsv: 'Экспорт CSV (без агрегации)',
 		exportData: 'Экспорт данных',
 		exportFilteredData: 'Экспорт с фильтрами',
 		exportAllData: 'Экспорт всех данных',
@@ -329,7 +334,7 @@ export const dictionaries = {
 		destination: 'Куда',
 		disposition: 'Статус',
 		allStatuses: 'Все статусы',
-		additionalDetails: 'Технические детали и заметки',
+		additionalDetails: 'Контекст, Приложение, IP и Заметки',
 		opAnd: 'И',
 		opOr: 'ИЛИ',
 		toggleLogic: 'Переключить логику поиска (И/ИЛИ)',
@@ -351,6 +356,7 @@ export const dictionaries = {
 
 		// Dispositions
 		answered: 'Отвечен',
+		autoAnswer: 'Автоответ',
 		noAnswer: 'Нет ответа',
 		busy: 'Занято',
 		failed: 'Ошибка',
@@ -409,6 +415,7 @@ export const dictionaries = {
 		showing: 'Показано',
 		of: 'из',
 		statAns: 'Отв',
+		statAutoAns: 'Авт',
 		statNoA: 'Нет',
 		statBsy: 'Зан',
 		statFld: 'Ошб',
@@ -432,6 +439,7 @@ export const dictionaries = {
 		callDuration: 'Длительность звонка',
 		searchHelp: 'Справка по поиску',
 		managePresets: 'Управление фильтрами',
+		presetsLimitReached: 'Достигнут лимит в 10 пресетов',
 		clearFilters: 'Очистить фильтры',
 		playAudio: 'Воспроизвести аудио',
 		prevPage: 'Предыдущая страница',
@@ -522,8 +530,8 @@ export const dictionaries = {
 		convertTzDesc: 'Влияет на отображение времени в таблице, работу фильтров по датам и графики аналитики. Если включено — используется локальное время вашего браузера. Отключите, чтобы видеть и искать данные по серверному времени.',
 		displayOptions: 'Отображение',
 		complexCallAudio: 'Записи внутри (раскройте)',
-		showTechnicalDetails: 'Показывать технические детали',
-		showTechDesc: 'Показывать иконку "i" с дополнительными полями CDR (channel, app и т.д.).',
+		showTechDetails: 'Показывать доп. детали',
+		showTechDetailsDesc: 'Отображать контексты Asterisk, названия каналов и IP адреса в таблице.',
 		allowRecordDeletion: 'Разрешить удаление',
 		allowDelDesc: 'Включает возможность безвозвратно удалять записи звонков и аудиофайлы.',
 		hideDuplicates: 'Скрыть дубликаты',
@@ -542,7 +550,7 @@ export const dictionaries = {
 		aggTabDescBody: 'Агрегация вызовов объединяет связанные плечи звонка (Call Legs) в единую историю. Трансферы, переадресации и промежуточные попытки дозвона группируются вместе на основе общего идентификатора (LinkedID). Это делает историю звонков чище и понятнее. Важно: Функция находится в статусе экспериментальной.',
 
 		groupLinkedCalls: 'Группировать сложные вызовы (Экспериментальная функция)',
-		groupLinkedCallsDesc: 'Объединяет связанные плечи звонка (Call Legs), такие как трансферы и переадресации, в единую историю на основе общего LinkedID. Это делает список вызовов чище и понятнее. Поиск при этом применяется ко всем участникам сложного звонка. Важно: функция экспериментальная.',
+		groupLinkedCallsDesc: 'Объединяет связанные плечи звонка (трансферы, переадресации) в единую историю по LinkedID. При поиске фильтры применяются ко всем участникам: если хотя бы одно плечо совпадает с запросом, будет показан весь звонок целиком. Важно: функция экспериментальная.',
 		aggregationActiveIndicator: 'Агрегация',
 
 		// Delete Modal
@@ -556,7 +564,7 @@ export const dictionaries = {
 		// DB Stats
 		dbStats: 'База данных',
 		totalRecords: 'Всего записей',
-		totalCalls: 'Всего звонков (агрегированных)',
+		totalCalls: 'Всего звонков',
 		firstCallDate: 'Первый звонок',
 		lastCallDate: 'Последний звонок',
 		audioRecords: 'Аудиозаписей',
@@ -569,7 +577,7 @@ export const dictionaries = {
 
 		// Popovers
 		searchHelpTitle: 'Справка по поиску',
-		searchHelpAppliesTo: 'Шаблоны (* и ?) работают только для полей "Откуда" и "Куда".',
+		searchHelpAppliesTo: 'Шаблоны (* и ?) работают для полей "Откуда" и "Куда" (включая их каналы).',
 		searchHelpExact: '10 — Точное совпадение',
 		searchHelpAny: '*10* — Содержит "10" где угодно',
 		searchHelpStarts: '10* — Начинается с "10"',
@@ -578,7 +586,9 @@ export const dictionaries = {
 		searchHelpTwo: '10?? — Ровно 2 символа после (напр. 1055)',
 		searchHelpLogicTitle: 'Логика И / ИЛИ',
 		searchHelpLogicAnd: 'И — Звонок должен совпадать и по Откуда, и по Куда.',
-		searchHelpLogicOr: 'ИЛИ — Звонок может совпадать или по Откуда, или по Куда.',
+		searchHelpLogicOr: 'ИЛИ — Звонок должен совпадать хотя бы по одному из полей.',
+		searchHelpNegationTitle: 'Исключение (!)',
+		searchHelpNegation: '!100 — Исключить совпадающие звонки (работает во всех полях поиска)',
 		addNote: 'Добавить заметку...',
 		save: 'Сохранить',
 		saved: 'Сохранено!',
@@ -590,7 +600,7 @@ export const dictionaries = {
 		presetUpdated: 'Пресет обновлен',
 		presetCreated: 'Пресет создан',
 		noteSaved: 'Заметка успешно сохранена',
-		commentSaved: 'Комментарий успешно сохранен',
+		commentSaved: 'Заметка сохранена',
 		recordDeleted: 'Запись успешно удалена',
 
 		// Errors

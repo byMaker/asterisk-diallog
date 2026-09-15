@@ -8,27 +8,45 @@
 		value = $bindable(''),
 		options = [],
 		class: className = '',
-		title = undefined
+		title = undefined,
+		multiple = false
 	} = $props<{
 		value?: string;
 		options: { value: string; label: string; icon?: string; iconName?: string; iconClass?: string }[];
 		class?: string;
 		title?: string;
+		multiple?: boolean;
 	}>();
 
 	let isOpen = $state(false);
 	let containerRef = $state<HTMLDivElement | null>(null);
 	let innerWidth = $state(1024);
 
+	let selectedValues = $derived(multiple ? value.split(',').filter(Boolean) : [value]);
 	let selectedOption = $derived(options.find((o: any) => o.value === value));
+	let selectedOptions = $derived(options.filter((o: any) => selectedValues.includes(o.value)));
 
 	function toggle() {
 		isOpen = !isOpen;
 	}
 
 	function select(v: string) {
-		value = v;
-		isOpen = false;
+		if (multiple) {
+			if (v === '') {
+				value = '';
+			} else {
+				let vals = value.split(',').filter(Boolean);
+				if (vals.includes(v)) {
+					vals = vals.filter(x => x !== v);
+				} else {
+					vals.push(v);
+				}
+				value = vals.join(',');
+			}
+		} else {
+			value = v;
+			isOpen = false;
+		}
 	}
 
 	function handleClickOutside(event: MouseEvent) {
@@ -54,16 +72,20 @@
 		aria-expanded={isOpen}
 	>
 		<div class="flex items-center min-w-0 truncate {value === '' && !options.find((o: any) => o.value === '') ? 'text-slate-400 dark:text-slate-500' : ''}">
-			{#if selectedOption?.iconName}
-				<span class="mr-2 flex items-center shrink-0">
-					<Icon name={selectedOption.iconName} class={selectedOption.iconClass} />
-				</span>
-			{:else if selectedOption?.icon}
-				<span class="mr-2 flex items-center shrink-0">
-					{@html selectedOption.icon}
-				</span>
+			{#if multiple && value !== ''}
+				<span class="block truncate">{selectedOptions.filter(o => o.value !== '').map(o => o.label).join(', ')}</span>
+			{:else}
+				{#if selectedOption?.iconName}
+					<span class="mr-2 flex items-center shrink-0">
+						<Icon name={selectedOption.iconName} class={selectedOption.iconClass} />
+					</span>
+				{:else if selectedOption?.icon}
+					<span class="mr-2 flex items-center shrink-0">
+						{@html selectedOption.icon}
+					</span>
+				{/if}
+				<span class="block truncate">{selectedOption?.label.replace('Status: ', '') || 'Select...'}</span>
 			{/if}
-			<span class="block truncate">{selectedOption?.label.replace('Status: ', '') || 'Select...'}</span>
 		</div>
 		<Icon name="icon_53" class="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500 transition-transform duration-200 {isOpen ? 'rotate-180' : ''}" />
 	</button>
@@ -76,9 +98,9 @@
 						<!-- svelte-ignore a11y_click_events_have_key_events -->
 						<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 						<li
-							class="relative flex items-center cursor-pointer select-none py-3 px-3 rounded-lg hover:bg-slate-50 dark:hover:bg-[#374151] text-slate-900 dark:text-slate-100 {value === option.value ? 'bg-teal-50 dark:bg-teal-900/20 text-teal-700 dark:text-teal-400 font-medium' : ''}"
+							class="relative flex items-center cursor-pointer select-none py-3 px-3 rounded-lg hover:bg-slate-50 dark:hover:bg-[#374151] text-slate-900 dark:text-slate-100 {(multiple ? (value === '' && option.value === '') || selectedValues.includes(option.value) : value === option.value) ? 'bg-teal-50 dark:bg-teal-900/20 text-teal-700 dark:text-teal-400 font-medium' : ''}"
 							role="option"
-							aria-selected={value === option.value}
+							aria-selected={multiple ? (value === '' && option.value === '') || selectedValues.includes(option.value) : value === option.value}
 							onclick={() => select(option.value)}
 						>
 							{#if option.iconName}
@@ -91,7 +113,7 @@
 								</span>
 							{/if}
 							<span class="block truncate">{option.label}</span>
-							{#if value === option.value}
+							{#if multiple ? (value === '' && option.value === '') || selectedValues.includes(option.value) : value === option.value}
 								<span class="absolute inset-y-0 right-0 flex items-center pr-3 text-teal-600 dark:text-teal-400">
 									<Icon name="icon_54" class="h-5 w-5" />
 								</span>
@@ -109,9 +131,9 @@
 					<!-- svelte-ignore a11y_click_events_have_key_events -->
 					<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 					<li
-						class="relative flex items-center cursor-pointer select-none py-2 px-3 hover:bg-slate-50 dark:hover:bg-[#374151] text-slate-900 dark:text-slate-100 {value === option.value ? 'bg-teal-50 dark:bg-teal-900/20 text-teal-700 dark:text-teal-400 font-medium' : ''}"
+						class="relative flex items-center cursor-pointer select-none py-2 px-3 hover:bg-slate-50 dark:hover:bg-[#374151] text-slate-900 dark:text-slate-100 {(multiple ? (value === '' && option.value === '') || selectedValues.includes(option.value) : value === option.value) ? 'bg-teal-50 dark:bg-teal-900/20 text-teal-700 dark:text-teal-400 font-medium' : ''}"
 						role="option"
-						aria-selected={value === option.value}
+						aria-selected={multiple ? (value === '' && option.value === '') || selectedValues.includes(option.value) : value === option.value}
 						onclick={() => select(option.value)}
 					>
 						{#if option.iconName}
@@ -124,7 +146,7 @@
 							</span>
 						{/if}
 						<span class="block truncate">{option.label}</span>
-						{#if value === option.value}
+						{#if multiple ? (value === '' && option.value === '') || selectedValues.includes(option.value) : value === option.value}
 							<span class="absolute inset-y-0 right-0 flex items-center pr-3 text-teal-600 dark:text-teal-400">
 								<Icon name="icon_54" class="h-4 w-4" />
 							</span>

@@ -24,7 +24,7 @@
 	let stats = $derived(statsResponse.timeline || []);
 	let topSources = $derived(statsResponse.top_sources || []);
 	let topDestinations = $derived(statsResponse.top_destinations || []);
-	let disposition = $derived(statsResponse.disposition || {answered: 0, no_answer: 0, busy: 0, failed: 0});
+	let disposition = $derived(statsResponse.disposition || {answered: 0, auto_answer: 0, no_answer: 0, busy: 0, failed: 0});
 
 	let isZoomed = $state(false);
 
@@ -115,9 +115,10 @@
 				data: {
 					labels: stats.map((s: any) => s.group_label),
 					datasets: [
-						{ label: t('answered'), data: stats.map((s: any) => s.answered_calls), backgroundColor: '#10b981', stack: 'Stack 0' },
-						{ label: t('noAnswer'), data: stats.map((s: any) => s.no_answer_calls), backgroundColor: '#f59e0b', stack: 'Stack 0' },
-						{ label: t('busy'), data: stats.map((s: any) => s.busy_calls), backgroundColor: '#3b82f6', stack: 'Stack 0' },
+						{ label: t('answered'), data: stats.map((s: any) => s.answered_calls), backgroundColor: '#22c55e', stack: 'Stack 0' },
+						{ label: t('autoAnswer'), data: stats.map((s: any) => s.auto_answer_calls), backgroundColor: '#3b82f6', stack: 'Stack 0' },
+						{ label: t('noAnswer'), data: stats.map((s: any) => s.no_answer_calls), backgroundColor: '#94a3b8', stack: 'Stack 0' },
+						{ label: t('busy'), data: stats.map((s: any) => s.busy_calls), backgroundColor: '#f59e0b', stack: 'Stack 0' },
 						{ label: t('failed'), data: stats.map((s: any) => s.failed_calls), backgroundColor: '#ef4444', stack: 'Stack 0' }
 					]
 				},
@@ -151,10 +152,10 @@
 			dispositionChart = new Chart(dispositionChartCanvas, {
 				type: 'doughnut',
 				data: {
-					labels: [t('answered'), t('noAnswer'), t('busy'), t('failed')],
+					labels: [t('answered'), t('autoAnswer'), t('noAnswer'), t('busy'), t('failed')],
 					datasets: [{
-						data: [disposition.answered, disposition.no_answer, disposition.busy, disposition.failed],
-						backgroundColor: ['#10b981', '#f59e0b', '#3b82f6', '#ef4444'],
+						data: [disposition.answered, disposition.auto_answer, disposition.no_answer, disposition.busy, disposition.failed],
+						backgroundColor: ['#22c55e', '#3b82f6', '#94a3b8', '#f59e0b', '#ef4444'],
 						borderWidth: 0
 					}]
 				},
