@@ -270,7 +270,7 @@
 							<div class="font-medium text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
 								<span>{call.dst}</span>
 								{#if call.unique_dst_count && call.unique_dst_count > 1}
-									<span class="inline-flex items-center justify-center px-1.5 min-w-[20px] h-5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-bold ring-1 ring-inset ring-slate-200 dark:ring-[#374151]" title="{t('uniqueDestinations') || 'Уникальных назначений'}">
+									<span class="inline-flex items-center justify-center px-1.5 min-w-[20px] h-5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-bold ring-1 ring-inset ring-slate-200 dark:ring-[#374151] cursor-default" use:tooltip={{ text: t('uniqueDestinations'), position: 'top' }}>
 										{call.unique_dst_count}
 									</span>
 								{/if}
@@ -509,27 +509,27 @@
 								</button>
 							{/if}
 							{#if leg.disposition.includes('ANSWERED') && leg.dstchannel}
-								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-green-50 border-green-200 text-green-700 dark:bg-green-900/30 dark:border-green-900/30 dark:text-green-400 transition-all duration-200 hover:scale-105 hover:shadow-sm hover:brightness-105 cursor-default">
+								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-green-50 border-green-200 text-green-700 dark:bg-green-900/30 dark:border-green-900/30 dark:text-green-400 cursor-default">
 									<Icon name="icon_42" class="-mt-[1px] w-3 h-3" />
 									<span class="mt-[1px]">{translateDisposition(leg.disposition)}</span>
 								</span>
 							{:else if leg.disposition.includes('ANSWERED') && !leg.dstchannel}
-								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-blue-50 border-blue-200 text-blue-700 dark:bg-blue-900/30 dark:border-blue-900/30 dark:text-blue-400 transition-all duration-200 hover:scale-105 hover:shadow-sm hover:brightness-105 cursor-default">
+								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-blue-50 border-blue-200 text-blue-700 dark:bg-blue-900/30 dark:border-blue-900/30 dark:text-blue-400 cursor-default">
 									<Icon name="icon_73" class="-mt-[1px] w-3 h-3" />
 									<span class="mt-[1px]">{translateDisposition('AUTOANSWER')}</span>
 								</span>
 							{:else if leg.disposition.includes('NO ANSWER')}
-								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-slate-50 border-slate-200 text-slate-600 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-400 transition-all duration-200 hover:scale-105 hover:shadow-sm hover:brightness-105 cursor-default">
+								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-slate-50 border-slate-200 text-slate-600 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-400 cursor-default">
 									<Icon name="icon_43" class="-mt-[1px] w-3 h-3" />
 									<span class="mt-[1px]">{translateDisposition(leg.disposition)}</span>
 								</span>
 							{:else if leg.disposition.includes('BUSY')}
-								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-900/30 dark:border-amber-900/30 dark:text-amber-400 transition-all duration-200 hover:scale-105 hover:shadow-sm hover:brightness-105 cursor-default">
+								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-900/30 dark:border-amber-900/30 dark:text-amber-400 cursor-default">
 									<Icon name="icon_44" class="-mt-[1px] w-3 h-3" />
 									<span class="mt-[1px]">{translateDisposition(leg.disposition)}</span>
 								</span>
 							{:else}
-								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-red-50 border-red-200 text-red-700 dark:bg-red-900/30 dark:border-red-900/30 dark:text-red-400 transition-all duration-200 hover:scale-105 hover:shadow-sm hover:brightness-105 cursor-default">
+								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-red-50 border-red-200 text-red-700 dark:bg-red-900/30 dark:border-red-900/30 dark:text-red-400 cursor-default">
 									<Icon name="icon_45" class="-mt-[1px] w-3 h-3" />
 									<span class="mt-[1px]">{translateDisposition(leg.disposition)}</span>
 								</span>

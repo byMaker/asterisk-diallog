@@ -128,16 +128,17 @@ func GetStats(c *gin.Context) {
 				if cEnd.After(end) {
 					end = cEnd
 				}
-				totalBillsec += c.Billsec
 				
 				if c.Disposition == "ANSWERED" {
 					if c.Dstchannel == "" && disposition != "ANSWERED" {
 						lastapp := strings.ToLower(c.Lastapp)
 						if lastapp != "hangup" && lastapp != "queue" && lastapp != "appqueue" {
 							disposition = "AUTOANSWER"
+							totalBillsec += c.Billsec
 						}
 					} else if c.Dstchannel != "" {
 						disposition = "ANSWERED"
+						totalBillsec += c.Billsec
 					}
 				} else if c.Disposition == "BUSY" && disposition != "ANSWERED" && disposition != "AUTOANSWER" {
 					disposition = "BUSY"

@@ -18,7 +18,7 @@ Conceived, designed, and manually orchestrated by me, with **Gemini 3.1 Pro** se
 
 ## Key Features
 
-- **(Experimental Killer Feature) Smart Call Aggregation**: Intelligently groups multi-leg calls (transfers, queues, ring groups) via `linkedid` into a single, comprehensive timeline view, showing the overarching call status. The aggregation logic smartly identifies whether a call was answered by a human or ended at an IVR/Queue (**Autoanswer**), even filtering out mixed calls from autoanswer statistics.
+- **(Experimental Killer Feature) Smart Call Aggregation**: Intelligently groups multi-leg calls (transfers, queues, ring groups) via `linkedid` into a single, comprehensive timeline view, showing the overarching call status. The aggregation logic smartly identifies whether a call was answered by a human or ended at an IVR/Voicemail (**Autoanswer**), specifically excluding dropped queue calls to keep your analytics clean and accurate.
 - **Modern & Responsive UI**: A beautiful, high-density dashboard built with Svelte 5 and Tailwind CSS, fully supporting Dark/Light modes.
 - **Advanced Filtering & Search**: Filter call records by date ranges, source, destination, call status (including multi-select for multiple statuses), and perform global text searches across call notes, channels, and filenames.
 - **Rich Analytics Dashboard**: Deep dive into your telephony data with visual charts for call volumes, Average Call Duration (ACD), Answer Seizure Ratio (ASR), and peak concurrent calls.

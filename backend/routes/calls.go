@@ -205,7 +205,11 @@ func GetCalls(c *gin.Context) {
 		subQuery := database.DB.Model(&models.CDR{}).
 			Where("IF(linkedid = '' OR linkedid IS NULL, CAST(id AS CHAR), linkedid) IN (?)", matchingGroupsQuery).
 			Select(`
-			SUM(billsec) as total_billsec,
+			SUM(CASE 
+				WHEN disposition = 'ANSWERED' AND dstchannel != '' THEN billsec 
+				WHEN disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) AND LOWER(lastapp) NOT IN ('hangup', 'queue', 'appqueue') THEN billsec 
+				ELSE 0 
+			END) as total_billsec,
 			CASE 
 				WHEN SUM(CASE WHEN disposition = 'ANSWERED' AND dstchannel != '' THEN 1 ELSE 0 END) > 0 THEN 'ANSWERED'
 				WHEN SUM(CASE WHEN disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) AND LOWER(lastapp) NOT IN ('hangup', 'queue', 'appqueue') THEN 1 ELSE 0 END) > 0 THEN 'AUTOANSWER'
@@ -229,11 +233,15 @@ func GetCalls(c *gin.Context) {
 	} else {
 		if err := services.BuildFilterQuery(params).Select(`
 			COALESCE(SUM(CASE WHEN disposition = 'ANSWERED' AND dstchannel != '' THEN 1 ELSE 0 END), 0) as answered_count,
-			COALESCE(SUM(CASE WHEN disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) THEN 1 ELSE 0 END), 0) as auto_answer_count,
-			COALESCE(SUM(CASE WHEN disposition = 'NO ANSWER' THEN 1 ELSE 0 END), 0) as no_answer_count,
+			COALESCE(SUM(CASE WHEN disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) AND LOWER(lastapp) NOT IN ('hangup', 'queue', 'appqueue') THEN 1 ELSE 0 END), 0) as auto_answer_count,
 			COALESCE(SUM(CASE WHEN disposition = 'BUSY' THEN 1 ELSE 0 END), 0) as busy_count,
 			COALESCE(SUM(CASE WHEN disposition = 'FAILED' THEN 1 ELSE 0 END), 0) as failed_count,
-			COALESCE(SUM(billsec), 0) as total_talk_time
+			COALESCE(SUM(CASE WHEN disposition = 'NO ANSWER' OR (disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) AND LOWER(lastapp) IN ('hangup', 'queue', 'appqueue')) THEN 1 ELSE 0 END), 0) as no_answer_count,
+			COALESCE(SUM(CASE 
+				WHEN disposition = 'ANSWERED' AND dstchannel != '' THEN billsec 
+				WHEN disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) AND LOWER(lastapp) NOT IN ('hangup', 'queue', 'appqueue') THEN billsec 
+				ELSE 0 
+			END), 0) as total_talk_time
 		`).Scan(&summary).Error; err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 			return
@@ -283,7 +291,11 @@ func GetCalls(c *gin.Context) {
 			SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(lastapp, '') ORDER BY calldate DESC, id DESC SEPARATOR '|'), '|', 1) as lastapp,
 			SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(remoteip, '') ORDER BY calldate ASC, id ASC SEPARATOR '|'), '|', 1) as remoteip,
 			(CAST(SUBSTRING_INDEX(GROUP_CONCAT(duration - billsec ORDER BY calldate ASC, id ASC SEPARATOR '|'), '|', 1) AS SIGNED) + MAX(billsec)) as duration,
-			MAX(billsec) as billsec,
+			SUM(CASE 
+				WHEN disposition = 'ANSWERED' AND dstchannel != '' THEN billsec 
+				WHEN disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) AND LOWER(lastapp) NOT IN ('hangup', 'queue', 'appqueue') THEN billsec 
+				ELSE 0 
+			END) as billsec,
 			GROUP_CONCAT(disposition ORDER BY calldate ASC SEPARATOR ' -> ') as disposition,
 			COUNT(id) as legs_count,
 			COUNT(DISTINCT NULLIF(dst, '')) as unique_dst_count,
@@ -303,7 +315,12 @@ func GetCalls(c *gin.Context) {
 			return
 		}
 	} else {
-		query = services.BuildFilterQuery(params).Select("cdr.*, CASE WHEN disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) AND LOWER(lastapp) NOT IN ('hangup', 'queue', 'appqueue') THEN 'AUTOANSWER' ELSE disposition END as business_status")
+		query = services.BuildFilterQuery(params).Select(`cdr.*, CASE 
+				WHEN disposition = 'ANSWERED' AND dstchannel != '' THEN 'ANSWERED'
+				WHEN disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) AND LOWER(lastapp) NOT IN ('hangup', 'queue', 'appqueue') THEN 'AUTOANSWER'
+				WHEN disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) AND LOWER(lastapp) IN ('hangup', 'queue', 'appqueue') THEN 'NO ANSWER'
+				ELSE disposition 
+			END as business_status`)
 		if err := query.Order(orderClause).Offset(offset).Limit(limit).Find(&calls).Error; err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 			return
@@ -377,7 +394,12 @@ func GetCallLegs(c *gin.Context) {
 	}
 
 	var legs []models.CDR
-	if err := database.DB.Where("linkedid = ?", linkedid).Order("calldate ASC").Find(&legs).Error; err != nil {
+	if err := database.DB.Select(`*, CASE 
+				WHEN disposition = 'ANSWERED' AND dstchannel != '' THEN 'ANSWERED'
+				WHEN disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) AND LOWER(lastapp) NOT IN ('hangup', 'queue', 'appqueue') THEN 'AUTOANSWER'
+				WHEN disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) AND LOWER(lastapp) IN ('hangup', 'queue', 'appqueue') THEN 'NO ANSWER'
+				ELSE disposition 
+			END as business_status`).Where("linkedid = ?", linkedid).Order("calldate ASC").Find(&legs).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}

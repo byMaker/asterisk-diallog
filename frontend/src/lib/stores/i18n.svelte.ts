@@ -122,6 +122,7 @@ export const dictionaries = {
 
 		// Table Columns
 		colDate: 'Date',
+		uniqueDestinations: 'Unique Destinations',
 		colStatus: 'Status',
 		colSource: 'Source',
 		colDest: 'Dest',
@@ -431,6 +432,7 @@ export const dictionaries = {
 
 		// Table Columns
 		colDate: 'Дата',
+		uniqueDestinations: 'Уникальных назначений',
 		colStatus: 'Статус',
 		colSource: 'Источник',
 		colDest: 'Назначение',
