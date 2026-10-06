@@ -34,6 +34,7 @@
 			altFormat: altFormat,
 			defaultDate: value,
 			disableMobile: true,
+			monthSelectorType: "static",
 			onChange: (selectedDates: any, dateStr: string) => {
 				value = dateStr;
 			}

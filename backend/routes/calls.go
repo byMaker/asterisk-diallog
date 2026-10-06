@@ -165,6 +165,12 @@ func GetCalls(c *gin.Context) {
 		GroupByLinkedid: c.Query("group_by_linkedid") == "true",
 	}
 
+	sttEnabled := c.Query("stt_enabled") == "true"
+	sttColumn := c.Query("stt_column")
+	if sttColumn == "" {
+		sttColumn = "transcript"
+	}
+
 	limitStr := c.Query("limit")
 	pageStr := c.Query("page")
 
@@ -310,17 +316,27 @@ func GetCalls(c *gin.Context) {
 			SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(userfield, '') ORDER BY calldate DESC, id DESC SEPARATOR '|'), '|', 1) as userfield,
 			SUBSTRING_INDEX(GROUP_CONCAT(filename ORDER BY CASE WHEN filename != '' AND filename != 'none' THEN 0 ELSE 1 END, calldate ASC SEPARATOR '|'), '|', 1) as filename`
 		
+		if sttEnabled {
+			aggSelect += `, SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(` + sttColumn + `, '') ORDER BY calldate DESC, id DESC SEPARATOR '|'), '|', 1) as transcript`
+		}
+
 		if err := query.Select(aggSelect).Group("IF(linkedid = '' OR linkedid IS NULL, CAST(id AS CHAR), linkedid)").Order(orderClause).Offset(offset).Limit(limit).Find(&calls).Error; err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 			return
 		}
 	} else {
-		query = services.BuildFilterQuery(params).Select(`cdr.*, CASE 
+		selectClause := `cdr.*, CASE 
 				WHEN disposition = 'ANSWERED' AND dstchannel != '' THEN 'ANSWERED'
 				WHEN disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) AND LOWER(lastapp) NOT IN ('hangup', 'queue', 'appqueue') THEN 'AUTOANSWER'
 				WHEN disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) AND LOWER(lastapp) IN ('hangup', 'queue', 'appqueue') THEN 'NO ANSWER'
 				ELSE disposition 
-			END as business_status`)
+			END as business_status`
+		
+		if sttEnabled {
+			selectClause += `, ` + sttColumn + ` as transcript`
+		}
+
+		query = services.BuildFilterQuery(params).Select(selectClause)
 		if err := query.Order(orderClause).Offset(offset).Limit(limit).Find(&calls).Error; err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 			return
@@ -394,12 +410,24 @@ func GetCallLegs(c *gin.Context) {
 	}
 
 	var legs []models.CDR
-	if err := database.DB.Select(`*, CASE 
+	sttEnabled := c.Query("stt_enabled") == "true"
+	sttColumn := c.Query("stt_column")
+	if sttColumn == "" {
+		sttColumn = "transcript"
+	}
+	
+	selectClause := `*, CASE 
 				WHEN disposition = 'ANSWERED' AND dstchannel != '' THEN 'ANSWERED'
 				WHEN disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) AND LOWER(lastapp) NOT IN ('hangup', 'queue', 'appqueue') THEN 'AUTOANSWER'
 				WHEN disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) AND LOWER(lastapp) IN ('hangup', 'queue', 'appqueue') THEN 'NO ANSWER'
 				ELSE disposition 
-			END as business_status`).Where("linkedid = ?", linkedid).Order("calldate ASC").Find(&legs).Error; err != nil {
+			END as business_status`
+			
+	if sttEnabled {
+		selectClause += `, ` + sttColumn + ` as transcript`
+	}
+
+	if err := database.DB.Select(selectClause).Where("linkedid = ?", linkedid).Order("calldate ASC").Find(&legs).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}

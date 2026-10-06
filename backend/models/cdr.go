@@ -39,6 +39,7 @@ type CDR struct {
 	RecordingsCount int      `json:"recordings_count,omitempty" gorm:"->"`
 	UniqueDstCount int       `json:"unique_dst_count,omitempty" gorm:"->"`
 	BusinessStatus string    `json:"business_status,omitempty" gorm:"->"`
+	Transcript     string    `json:"transcript,omitempty" gorm:"->"`
 }
 
 func (CDR) TableName() string {

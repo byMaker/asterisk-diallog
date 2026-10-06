@@ -6,11 +6,21 @@
 	import { tooltip } from '$lib/actions/tooltip';
 	import { settings } from '$lib/stores/settings.svelte';
 
-	let { src = '', autoPlay = false, playing = $bindable(false) } = $props<{ src: string, autoPlay?: boolean, playing?: boolean }>();
+	let { 
+		src = '', 
+		autoPlay = false, 
+		playing = $bindable(false),
+		currentTime = $bindable(0),
+		duration = $bindable(0)
+	} = $props<{ 
+		src: string, 
+		autoPlay?: boolean, 
+		playing?: boolean,
+		currentTime?: number,
+		duration?: number
+	}>();
 
 	let audio: HTMLAudioElement;
-	let duration = $state(0);
-	let currentTime = $state(0);
 	let seeking = $state(false);
 
 	$effect(() => {

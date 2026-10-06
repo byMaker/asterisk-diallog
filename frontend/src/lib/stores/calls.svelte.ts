@@ -13,6 +13,8 @@ export class CallsStore {
 	activeAudioCall = $state<CallRecord | null>(null);
 	globalAudioPlaying = $state(false);
 	isAudioModalOpen = $state(false);
+	showTranscript = $state(false);
+	autoPlay = $state(false);
 	
 	sortBy = $state(browser ? localStorage.getItem('sortBy') || 'calldate' : 'calldate');
 	sortDir = $state<'asc'|'desc'>(browser ? (localStorage.getItem('sortDir') as 'asc'|'desc') || 'desc' : 'desc');
@@ -94,6 +96,13 @@ export class CallsStore {
 			params.append('tz', Intl.DateTimeFormat().resolvedOptions().timeZone);
 		}
 		
+		if (settings.enableSTT) {
+			params.append('stt_enabled', 'true');
+			if (settings.sttColumnName) {
+				params.append('stt_column', settings.sttColumnName);
+			}
+		}
+		
 		params.append('limit', settings.itemsPerPage.toString());
 		params.append('page', this.currentPage.toString());
 		params.append('sort_by', this.sortBy);
@@ -166,14 +175,26 @@ export class CallsStore {
 		}
 	}
 
-	handlePlayAudio = async (call: CallRecord) => {
+	handlePlayAudio = async (call: CallRecord, withTranscript: boolean = false) => {
 		if (this.activeAudioCall?.id === call.id) {
-			this.globalAudioPlaying = !this.globalAudioPlaying;
+			if (withTranscript) {
+				if (this.showTranscript) {
+					this.activeAudioCall = null;
+					this.showTranscript = false;
+					this.globalAudioPlaying = false;
+				} else {
+					this.showTranscript = true;
+				}
+			} else {
+				this.globalAudioPlaying = !this.globalAudioPlaying;
+			}
 			return;
 		}
 
+		this.showTranscript = withTranscript;
 		this.activeAudioCall = call;
-		this.globalAudioPlaying = true;
+		this.autoPlay = !withTranscript;
+		this.globalAudioPlaying = !withTranscript;
 	}
 
 	handleSort = (column: string) => {

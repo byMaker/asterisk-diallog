@@ -19,7 +19,7 @@ import (
 var frontendFS embed.FS
 
 // AppVersion is the current version of the application
-const AppVersion = "1.8.4"
+const AppVersion = "1.8.5"
 
 func main() {
 	database.Connect()

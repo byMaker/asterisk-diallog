@@ -313,6 +313,9 @@ export const dictionaries = {
 		// Audio Player
 		downloadAudio: 'Download Audio',
 		closePlayer: 'Close Player',
+		showSTT: 'Show STT',
+		hideSTT: 'Hide STT',
+		playWithTranscript: 'Play with Transcript',
 	},
 	ru: {
 		// Navigation & Actions
@@ -623,6 +626,9 @@ export const dictionaries = {
 		// Audio Player
 		downloadAudio: 'Скачать аудио',
 		closePlayer: 'Закрыть плеер',
+		showSTT: 'Показать текст',
+		hideSTT: 'Скрыть текст',
+		playWithTranscript: 'Воспроизвести с текстом',
 	}
 };
 

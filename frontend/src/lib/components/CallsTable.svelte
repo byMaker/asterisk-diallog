@@ -42,7 +42,7 @@
 		formatTime: (seconds: number) => string;
 		formatChannel: (channel: string) => string;
 		deleteCall: (call: CallRecord) => void;
-		playAudio: (call: CallRecord) => void;
+		playAudio: (call: CallRecord, withTranscript?: boolean) => void;
 		addComment: (call: CallRecord) => void;
 	}>();
 
@@ -312,10 +312,37 @@
 									</div>
 								{:else}
 									<div class="flex items-center justify-center relative">
+										{#if settings.enableSTT && call.transcript}
+											<div class="flex items-center">
+												<button 
+													class="cursor-pointer flex items-center justify-center w-8 h-8 rounded-l-lg shrink-0 transition-all shadow-sm relative border-r-0 z-0 hover:z-20 focus:z-20 {activeAudioCall?.id === call.id ? 'bg-teal-500 text-white border-transparent' : 'bg-transparent border border-blue-400/60 dark:border-blue-700 text-blue-500 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30'}" 
+													aria-label={t('playAudio')}
+													use:tooltip={{ text: t('playAudio'), position: 'top' }}
+													onclick={(e) => { e.stopPropagation(); playAudio(call, false); }}
+												>
+													{#if activeAudioCall?.id === call.id && globalAudioPlaying}
+														<Icon name="icon_31" class="drop-shadow-sm w-4 h-4" />
+													{:else if activeAudioCall?.id === call.id}
+														<Icon name="icon_32" class="translate-x-[0.5px] drop-shadow-sm w-4 h-4" />
+													{:else}
+														<Icon name="icon_33" class="translate-x-[0.5px] w-4 h-4" />
+													{/if}
+												</button>
+												<button 
+													class="cursor-pointer flex items-center justify-center w-8 h-8 rounded-r-lg shrink-0 transition-all shadow-sm bg-transparent border border-teal-400/60 dark:border-teal-700 text-teal-500 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-900/30 z-10 hover:z-20 focus:z-20 relative" 
+													aria-label={t('playWithTranscript') || 'Play STT'}
+													use:tooltip={{ text: t('playWithTranscript'), position: 'top' }}
+													onclick={(e) => { e.stopPropagation(); playAudio(call, true); }}
+												>
+													<Icon name="icon_74" class="w-4 h-4" />
+												</button>
+											</div>
+										{:else}
 											<button 
-												class="cursor-pointer flex items-center justify-center w-8 h-8 rounded-lg shrink-0 transition-all shadow-sm {activeAudioCall?.id === call.id ? 'bg-teal-500 text-white border-0' : 'bg-transparent border border-blue-400/60 dark:border-blue-700 text-blue-500 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:border-blue-500 dark:hover:border-blue-500'}" 
+												class="cursor-pointer flex items-center justify-center w-8 h-8 rounded-lg shrink-0 transition-all shadow-sm {activeAudioCall?.id === call.id ? 'bg-teal-500 text-white border-transparent' : 'bg-transparent border border-blue-400/60 dark:border-blue-700 text-blue-500 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30'}" 
 												aria-label={t('playAudio')}
-												onclick={(e) => { e.stopPropagation(); playAudio(call); }}
+												use:tooltip={{ text: t('playAudio'), position: 'top' }}
+												onclick={(e) => { e.stopPropagation(); playAudio(call, false); }}
 											>
 												{#if activeAudioCall?.id === call.id && globalAudioPlaying}
 													<Icon name="icon_31" class="drop-shadow-sm w-4 h-4" />
@@ -325,6 +352,7 @@
 													<Icon name="icon_33" class="translate-x-[0.5px] w-4 h-4" />
 												{/if}
 											</button>
+										{/if}
 									</div>
 								{/if}
 							{:else}
@@ -494,19 +522,47 @@
 							</div>
 
 							{#if leg.filename && leg.filename !== 'none' && parentCall.recordings_count > 1}
-								<button 
-									class="cursor-pointer flex items-center justify-center w-7 h-7 rounded-lg shrink-0 transition-all shadow-sm {activeAudioCall?.id === leg.id ? 'bg-teal-500 text-white border-0' : 'bg-transparent border border-blue-400/60 dark:border-blue-700 text-blue-500 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:border-blue-500 dark:hover:border-blue-500'}" 
-									aria-label={t('playAudio')}
-									onclick={(e) => { e.stopPropagation(); playAudio(leg); }}
-								>
-									{#if activeAudioCall?.id === leg.id && globalAudioPlaying}
-										<Icon name="icon_31" class="drop-shadow-sm w-3.5 h-3.5" />
-									{:else if activeAudioCall?.id === leg.id}
-										<Icon name="icon_32" class="translate-x-[0.5px] drop-shadow-sm w-3.5 h-3.5" />
+								<div class="flex items-center">
+									{#if settings.enableSTT && leg.transcript}
+										<button 
+											class="cursor-pointer flex items-center justify-center w-7 h-7 rounded-l-lg shrink-0 transition-all shadow-sm relative border-r-0 z-0 hover:z-20 focus:z-20 {activeAudioCall?.id === leg.id ? 'bg-teal-500 text-white border-transparent' : 'bg-transparent border border-blue-400/60 dark:border-blue-700 text-blue-500 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30'}" 
+											aria-label={t('playAudio')}
+											use:tooltip={{ text: t('playAudio'), position: 'top' }}
+											onclick={(e) => { e.stopPropagation(); playAudio(leg, false); }}
+										>
+											{#if activeAudioCall?.id === leg.id && globalAudioPlaying}
+												<Icon name="icon_31" class="drop-shadow-sm w-3.5 h-3.5" />
+											{:else if activeAudioCall?.id === leg.id}
+												<Icon name="icon_32" class="translate-x-[0.5px] drop-shadow-sm w-3.5 h-3.5" />
+											{:else}
+												<Icon name="icon_33" class="translate-x-[0.5px] w-3.5 h-3.5" />
+											{/if}
+										</button>
+										<button 
+											class="cursor-pointer flex items-center justify-center w-7 h-7 rounded-r-lg shrink-0 transition-all shadow-sm bg-transparent border border-teal-400/60 dark:border-teal-700 text-teal-500 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-900/30 z-10 hover:z-20 focus:z-20 relative" 
+											aria-label={t('playWithTranscript') || 'Play STT'}
+											use:tooltip={{ text: t('playWithTranscript'), position: 'top' }}
+											onclick={(e) => { e.stopPropagation(); playAudio(leg, true); }}
+										>
+											<Icon name="icon_74" class="w-3.5 h-3.5" />
+										</button>
 									{:else}
-										<Icon name="icon_33" class="translate-x-[0.5px] w-3.5 h-3.5" />
+										<button 
+											class="cursor-pointer flex items-center justify-center w-7 h-7 rounded-lg shrink-0 transition-all shadow-sm {activeAudioCall?.id === leg.id ? 'bg-teal-500 text-white border-transparent' : 'bg-transparent border border-blue-400/60 dark:border-blue-700 text-blue-500 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30'}" 
+											aria-label={t('playAudio')}
+											use:tooltip={{ text: t('playAudio'), position: 'top' }}
+											onclick={(e) => { e.stopPropagation(); playAudio(leg, false); }}
+										>
+											{#if activeAudioCall?.id === leg.id && globalAudioPlaying}
+												<Icon name="icon_31" class="drop-shadow-sm w-3.5 h-3.5" />
+											{:else if activeAudioCall?.id === leg.id}
+												<Icon name="icon_32" class="translate-x-[0.5px] drop-shadow-sm w-3.5 h-3.5" />
+											{:else}
+												<Icon name="icon_33" class="translate-x-[0.5px] w-3.5 h-3.5" />
+											{/if}
+										</button>
 									{/if}
-								</button>
+								</div>
 							{/if}
 							{#if leg.disposition.includes('ANSWERED') && leg.dstchannel}
 								<span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border bg-green-50 border-green-200 text-green-700 dark:bg-green-900/30 dark:border-green-900/30 dark:text-green-400 cursor-default">

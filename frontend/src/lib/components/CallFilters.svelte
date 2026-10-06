@@ -194,7 +194,7 @@
 					{ value: 'BUSY', label: t('busy'), iconName: 'icon_16', iconClass: 'text-amber-500 w-4 h-4' },
 					{ value: 'FAILED', label: t('failed'), iconName: 'icon_17', iconClass: 'text-red-500 w-4 h-4' }
 				]} 
-				class="w-full sm:w-[220px] {getHighlightClass(filterStatus, appliedFilters.status)}"
+				class="w-full {getHighlightClass(filterStatus, appliedFilters.status)}"
 				multiple={true}
 			/>
 		</div>
