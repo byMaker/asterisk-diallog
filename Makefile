@@ -23,6 +23,10 @@ restart: down dev ## Restart development environment
 logs: ## Follow development container logs
 	$(COMPOSE_DEV) logs -f
 
+reload-mock: ## Reload mock/data_mocked.sql into running MySQL dev container
+	docker exec -i diallog_db mariadb -uasterisk -pasterisk ats < mock/data_mocked.sql
+	@echo "Reloaded mock/data_mocked.sql into diallog_db"
+
 # --- Quality & Testing (Isolated in Docker) ---
 
 test: test-backend test-frontend ## Run all backend and frontend checks and tests

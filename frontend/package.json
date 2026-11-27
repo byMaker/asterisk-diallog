@@ -13,8 +13,7 @@
 		"test": "vitest run",
 		"ci": "npm run check && npm run test",
 		"coverage": "vitest run --coverage",
-		"coverage:badge": "../scripts/update-coverage.sh",
-		"postversion": "node ../scripts/sync-version.js"
+		"coverage:badge": "../scripts/update-coverage.sh"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-auto": "^7.0.1",

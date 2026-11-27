@@ -22,7 +22,7 @@ Conceived, designed, and manually orchestrated by me, with **Gemini** serving as
 - **Modern & Responsive UI**: A beautiful, high-density dashboard built with Svelte 5 and Tailwind CSS, fully supporting Dark/Light modes.
 - **Advanced Filtering & Search**: Filter call records by date ranges, source, destination, call status (including multi-select for multiple statuses), and perform global text searches across call notes, channels, and filenames.
 - **Rich Analytics Dashboard**: Deep dive into your telephony data with visual charts for call volumes, Average Call Duration (ACD), Answer Seizure Ratio (ASR), and peak concurrent calls.
-- **Integrated Audio Player & STT Transcripts**: Listen to or download call recordings directly from the browser, with optional Speech-to-Text (STT) transcript display and synchronized auto-scrolling during playback.
+- **Integrated Audio Player & STT Viewer**: Listen to or download call recordings directly from the browser, with optional display of pre-transcribed Speech-to-Text (STT) call text and synchronized auto-scrolling during playback.
 - **Call Notes**: Easily add and save custom comments or notes to specific call records.
 - **Technical Details**: Instantly view underlying SIP channel data, original audio filenames, and precise timestamps.
 - **Internationalization (i18n)**: Out-of-the-box support for both English and Russian languages.
@@ -147,6 +147,10 @@ The application uses an `.env` file for configuration. Below is a detailed descr
 * `STT_COLUMN_NAME`: Optional column name in the `cdr` table storing Speech-to-Text call transcripts (defaults to `transcript`). Automatically disabled if the column does not exist in the database.
 * `ALLOW_DELETE`: Set to `true` or `false`. Globally enables or disables the ability for users to delete call records and associated audio files from the interface.
 * `MIN_AUDIO_SIZE_BYTES`: The minimum file size (in bytes) to consider an audio recording "valid" (e.g., `1000`). Files smaller than this are treated as empty/corrupted and the audio player will be hidden.
+
+> **Note on Speech-to-Text (STT):** Built-in speech recognition is **not included** in Asterisk DialLog to keep the single binary lightweight and dependency-free. The application only displays text already stored in the configured database column (`STT_COLUMN_NAME`). To populate transcripts automatically, set up a separate external worker that writes recognized text into your `cdr` table — for example:
+> * **Self-hosted local STT**: A post-call script (triggered via Asterisk `MixMonitor` command or a background daemon) running **faster-whisper**, **whisper.cpp**, or **Vosk**.
+> * **Cloud API / Automation**: A lightweight webhook or **n8n** workflow sending new recordings to **OpenAI Whisper**, **Deepgram**, or **Gemini Audio API** and updating the CDR row.
 
 ---
 
