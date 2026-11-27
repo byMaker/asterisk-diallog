@@ -16,7 +16,7 @@ if [ ! -f "$COVERAGE_JSON" ]; then
   exit 1
 fi
 
-PCT=$(node -e "console.log(Math.floor(require('./' + '$COVERAGE_JSON').total.lines.pct))")
+PCT=$(python3 -c "import json; print(int(json.load(open('$COVERAGE_JSON'))['total']['lines']['pct']))")
 
 # Update README.md
 cd ..

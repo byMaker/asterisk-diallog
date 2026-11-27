@@ -28,18 +28,14 @@ backend/frontend/build/*
 data/*
 !data/.gitkeep
 
-# Another App
-Asterisk-CDR-Viewer-Mod
-generate_demo.py
-demo_data.sql
-asterisk_demo_data.sql
-
 # Media
 recordings/
 
 # Tests
 coverage/
+frontend/coverage/
 
+# Local Agent & Dev Notes
 .agents/
 TODO.md
 deploy/
