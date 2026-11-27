@@ -3,10 +3,10 @@
 	import { t } from '$lib/stores/i18n.svelte';
 	import { onMount } from 'svelte';
 
-	let { title, description } = $props<{
+	let { title, description }: {
 		title: string;
 		description: string;
-	}>();
+	} = $props();
 
 	let isOpen = $state(false);
 	let popoverRef = $state<HTMLDivElement | null>(null);

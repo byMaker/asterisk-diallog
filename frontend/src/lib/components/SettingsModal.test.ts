@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import '@testing-library/jest-dom/vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 import SettingsModal from './SettingsModal.svelte';
 
@@ -11,6 +12,8 @@ vi.mock('$lib/stores/settings.svelte', () => ({
 		audioVolume: 1,
 		convertTimezone: true,
 		hideDuplicates: true,
+		groupCallsByLinkedId: true,
+		enableSTT: true,
 		globalDateLimitEnabled: false,
 		globalDateLimitDate: '',
 		itemsPerPage: 100,
@@ -20,7 +23,7 @@ vi.mock('$lib/stores/settings.svelte', () => ({
 
 vi.mock('$lib/api', () => ({
 	api: {
-		getSystemVersion: vi.fn().mockResolvedValue({ version: '1.5.2' })
+		getSystemVersion: vi.fn().mockResolvedValue({ version: '1.8.6' })
 	}
 }));
 

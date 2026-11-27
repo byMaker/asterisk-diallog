@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { icons } from './icons';
 
-	let { name, class: className = "w-5 h-5", ...rest } = $props<{
+	let { name, class: className = "w-5 h-5", ...rest }: {
 		name: string;
 		class?: string;
 		[key: string]: any;
-	}>();
+	} = $props();
 
 	let icon = $derived(icons[name] || null);
 </script>

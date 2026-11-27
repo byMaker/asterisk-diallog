@@ -27,7 +27,7 @@
 		applyDatePreset,
 		openCreatePreset,
 		openManagePresets
-	} = $props<{
+	}: {
 		filterDateFrom: string;
 		filterDateTo: string;
 		dateFormat: string;
@@ -45,7 +45,7 @@
 		applyDatePreset: (preset: string) => void;
 		openCreatePreset: () => void;
 		openManagePresets: () => void;
-	}>();
+	} = $props();
 
 	let isDatePresetDropdownOpen = $state(false);
 	let datePresetDropdownRef = $state<HTMLElement | null>(null);
@@ -121,7 +121,7 @@
 	<div class="grid grid-cols-2 md:grid-cols-4 2xl:grid-cols-7 gap-3 items-end overflow-visible">
 		<div class="form-group col-span-2 flex items-center gap-1.5">
 			<div class="relative flex-1 min-w-0">
-				<DateTimePicker class="form-input w-full pl-3 pr-10 ${getHighlightClass(filterDateFrom, appliedFilters.dateFrom)}" bind:value={filterDateFrom} placeholder={t('fromDate')} {dateFormat} />
+				<DateTimePicker class="form-input w-full pl-3 pr-10 {getHighlightClass(filterDateFrom, appliedFilters.dateFrom)}" bind:value={filterDateFrom} placeholder={t('fromDate')} {dateFormat} />
 			</div>
 			
 			<div class="relative flex items-center justify-center shrink-0" bind:this={datePresetDropdownRef}>
@@ -170,7 +170,7 @@
 			</div>
 
 			<div class="relative flex-1 min-w-0">
-				<DateTimePicker class="form-input w-full pl-3 pr-10 ${getHighlightClass(filterDateTo, appliedFilters.dateTo)}" bind:value={filterDateTo} placeholder={t('toDate')} {dateFormat} />
+				<DateTimePicker class="form-input w-full pl-3 pr-10 {getHighlightClass(filterDateTo, appliedFilters.dateTo)}" bind:value={filterDateTo} placeholder={t('toDate')} {dateFormat} />
 			</div>
 		</div>
 		<div class="form-group col-span-2 flex items-center gap-1.5">
@@ -277,7 +277,7 @@
 
 			<!-- Presets Dropdown -->
 			<div class="relative flex" bind:this={presetDropdownRef}>
-					<button type="button" class="btn-ghost w-8 h-8 !p-0 flex items-center justify-center shrink-0 rounded-lg transition-colors ${activePresetId ? 'bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 hover:bg-teal-100 dark:hover:bg-teal-900/50' : 'hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-400'}" aria-label={t('presets')} onclick={() => isPresetDropdownOpen = !isPresetDropdownOpen} use:tooltip={{ text: t('savedPresets'), position: 'bottom' }}>
+					<button type="button" class="btn-ghost w-8 h-8 !p-0 flex items-center justify-center shrink-0 rounded-lg transition-colors {activePresetId ? 'bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 hover:bg-teal-100 dark:hover:bg-teal-900/50' : 'hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-400'}" aria-label={t('presets')} onclick={() => isPresetDropdownOpen = !isPresetDropdownOpen} use:tooltip={{ text: t('savedPresets'), position: 'bottom' }}>
 						<Icon name="icon_19" class="w-4 h-4" />
 					</button>
 				{#if isPresetDropdownOpen}
@@ -295,7 +295,7 @@
 														<Icon name="icon_20" class="w-5 h-5 text-teal-500" />
 													{/if}
 												</div>
-												<span class="font-medium truncate ${activePresetId === preset.id ? 'text-teal-600 dark:text-teal-400' : 'text-slate-700 dark:text-slate-200'}">{preset.name}</span>
+												<span class="font-medium truncate {activePresetId === preset.id ? 'text-teal-600 dark:text-teal-400' : 'text-slate-700 dark:text-slate-200'}">{preset.name}</span>
 											</button>
 										{/each}
 									{/if}
@@ -339,7 +339,7 @@
 													<Icon name="icon_20" class="w-3.5 h-3.5 text-teal-500" />
 												{/if}
 											</div>
-											<span class="font-medium truncate ${activePresetId === preset.id ? 'text-teal-600 dark:text-teal-400' : 'text-slate-700 dark:text-slate-200'}">{preset.name}</span>
+											<span class="font-medium truncate {activePresetId === preset.id ? 'text-teal-600 dark:text-teal-400' : 'text-slate-700 dark:text-slate-200'}">{preset.name}</span>
 										</button>
 									{/each}
 								{/if}
@@ -361,7 +361,7 @@
 				{/if}
 			</div>
 
-				<button type="button" class="btn-ghost w-8 h-8 !p-0 flex items-center justify-center shrink-0 rounded-lg transition-colors ${hasActiveFilters ? 'bg-red-50 dark:bg-red-900/20 text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/40' : 'hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'}" aria-label={t('clearFilters')} onclick={clearFilters} use:tooltip={{ text: t('reset'), position: 'bottom' }}>
+				<button type="button" class="btn-ghost w-8 h-8 !p-0 flex items-center justify-center shrink-0 rounded-lg transition-colors {hasActiveFilters ? 'bg-red-50 dark:bg-red-900/20 text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/40' : 'hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'}" aria-label={t('clearFilters')} onclick={clearFilters} use:tooltip={{ text: t('reset'), position: 'bottom' }}>
 					<Icon name="icon_23" class="w-4 h-4" />
 				</button>
 			<button type="submit" class="btn-primary flex-1 max-w-none md:max-w-[120px]">

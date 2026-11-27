@@ -1,10 +1,8 @@
 <script lang="ts">
-	import { onMount, tick, untrack } from 'svelte';
-	import { browser } from '$app/environment';
+	import { untrack } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import { Chart, registerables } from 'chart.js';
 	import zoomPlugin from 'chartjs-plugin-zoom';
-	import type { CallRecord } from '$lib/types';
 	import Select from '$lib/components/Select.svelte';
 	import ChartInfo from '$lib/components/ChartInfo.svelte';
 	import { tooltip } from '$lib/actions/tooltip';
@@ -15,7 +13,7 @@
 
 	Chart.register(...registerables, zoomPlugin);
 
-	let { params, refreshCounter = 0 } = $props<{ params: string, refreshCounter?: number }>();
+	let { params, refreshCounter = 0 }: { params: string, refreshCounter?: number } = $props();
 
 	let loading = $state(true);
 	let error = $state<string | null>(null);
@@ -264,7 +262,7 @@
 			{#if isZoomed}
 				<div transition:fade={{duration: 200}}>
 						<button class="btn-ghost flex items-center gap-1.5 px-3 py-1.5 text-xs hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors font-medium shrink-0" onclick={resetAllZooms} use:tooltip={{ text: t('resetZoomTooltip'), position: 'bottom' }}>
-							<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+							<Icon name="icon_1" class="w-3.5 h-3.5" />
 							{t('resetZoomBtn')}
 						</button>
 				</div>
@@ -295,7 +293,7 @@
 						aria-label={t('gridLayout')}
 						use:tooltip={{ text: t('gridLayout'), position: 'top' }}
 					>
-						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+						<Icon name="icon_2" class="w-4 h-4" />
 					</button>
 					<button 
 						class="p-1.5 rounded-md transition-colors {settings.analyticsLayoutMode === 'column' ? 'bg-white dark:bg-[#27272a] shadow-sm text-teal-600 dark:text-teal-400' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}"
@@ -303,7 +301,7 @@
 						aria-label={t('singleColumnLayout')}
 						use:tooltip={{ text: t('singleColumnLayout'), position: 'top' }}
 					>
-						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+						<Icon name="icon_3" class="w-4 h-4" />
 					</button>
 			</div>
 		</div>

@@ -6,7 +6,6 @@
 import { tooltip } from '$lib/actions/tooltip';
 	import Modal from '$lib/components/Modal.svelte';
 	import logo from '$lib/assets/logo.svg';
-	import favicon from '$lib/assets/favicon.svg';
 	import { fade } from 'svelte/transition';
 	import { onMount } from 'svelte';
 	import { api } from '$lib/api';
@@ -16,12 +15,12 @@ import { tooltip } from '$lib/actions/tooltip';
 		refreshCounter = $bindable(),
 		toggleTheme,
 		openSettings
-	} = $props<{
+	}: {
 		activeTab: string;
 		refreshCounter: number;
 		toggleTheme: (e: MouseEvent) => void;
 		openSettings: () => void;
-	}>();
+	} = $props();
 
 	let isExportDropdownOpen = $state(false);
 	let exportDropdownRef: HTMLDivElement | undefined = $state();

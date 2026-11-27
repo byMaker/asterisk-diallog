@@ -54,6 +54,7 @@ export const dictionaries = {
 
 		// About
 		aboutApp: 'About',
+		aboutSubtitle: 'Modern Asterisk CDR Viewer',
 		aboutReimagining: 'This project is a modern reimagining of the classic Asterisk-CDR-Viewer-Mod.',
 		aboutIdeaText: 'The idea for this project was born out of necessity. The original viewer hasn\'t received updates in a long time, yet its core functionality remains incredibly relevant and highly demanded by system administrators today. I decided to bring this essential tool into the modern web era.',
 		githubRepo: 'GitHub Repository',
@@ -132,6 +133,7 @@ export const dictionaries = {
 		searchHelp: 'Search Help',
 		managePresets: 'Manage Presets',
 		presetsLimitReached: 'Maximum 10 presets reached',
+		presetAlreadyExists: 'Preset with this name already exists',
 		clearFilters: 'Clear Filters',
 		playAudio: 'Play Audio',
 		prevPage: 'Previous Page',
@@ -224,6 +226,8 @@ export const dictionaries = {
 		callDetails: 'Call details',
 		showTechDetails: 'Show Tech Details',
 		showTechDetailsDesc: 'Display Asterisk contexts, detailed call channels, and server IPs in the table.',
+		enableSTT: 'Display STT (Transcript)',
+		enableSTTDesc: 'Show recognized call transcript text when available in the database.',
 		allowRecordDeletion: 'Allow Record Deletion',
 		allowDelDesc: 'Enable the ability to permanently delete call records and audio.',
 		hideDuplicates: 'Hide Duplicates',
@@ -256,7 +260,6 @@ export const dictionaries = {
 		// DB Stats
 		dbStats: 'Database',
 		totalRecords: 'Total Records',
-		totalCalls: 'Total Calls',
 		firstCallDate: 'First Call',
 		lastCallDate: 'Last Call',
 		audioRecords: 'Audio Recordings',
@@ -367,13 +370,14 @@ export const dictionaries = {
 
 		// About
 		aboutApp: 'О приложении',
-		aboutReimagining: 'This project is a modern reimagining of the classic Asterisk-CDR-Viewer-Mod.',
-		aboutIdeaText: 'The idea for this project was born out of necessity. The original viewer hasn\'t received updates in a long time, yet its core functionality remains incredibly relevant and highly demanded by system administrators today. I decided to bring this essential tool into the modern web era.',
-		githubRepo: 'GitHub Repository',
-		originalRepo: 'Original Repository',
-		viewLicense: 'View License',
-		licenseTitle: 'AGPLv3 License',
-		close: 'Close',
+		aboutSubtitle: 'Современный просмотрщик Asterisk CDR',
+		aboutReimagining: 'Этот проект — современное переосмысление классического Asterisk-CDR-Viewer-Mod.',
+		aboutIdeaText: 'Идея этого проекта родилась из практической необходимости. Оригинальный просмотрщик давно не обновлялся, но его базовый функционал по-прежнему крайне актуален и востребован системными администраторами. Я решил перенести этот незаменимый инструмент в эпоху современного веба.',
+		githubRepo: 'Репозиторий GitHub',
+		originalRepo: 'Оригинальный репозиторий',
+		viewLicense: 'Лицензия',
+		licenseTitle: 'Лицензия AGPLv3',
+		close: 'Закрыть',
 
 		// Table Headers
 		date: 'Дата',
@@ -445,6 +449,7 @@ export const dictionaries = {
 		searchHelp: 'Справка по поиску',
 		managePresets: 'Управление фильтрами',
 		presetsLimitReached: 'Достигнут лимит в 10 пресетов',
+		presetAlreadyExists: 'Пресет с таким именем уже существует',
 		clearFilters: 'Очистить фильтры',
 		playAudio: 'Воспроизвести аудио',
 		prevPage: 'Предыдущая страница',
@@ -537,6 +542,8 @@ export const dictionaries = {
 		complexCallAudio: 'Записи внутри (раскройте)',
 		showTechDetails: 'Показывать доп. детали',
 		showTechDetailsDesc: 'Отображать контексты Asterisk, названия каналов и IP адреса в таблице.',
+		enableSTT: 'Отображать STT (Транскрипт)',
+		enableSTTDesc: 'Показывать текст распознанного звонка, если он есть в БД.',
 		allowRecordDeletion: 'Разрешить удаление',
 		allowDelDesc: 'Включает возможность безвозвратно удалять записи звонков и аудиофайлы.',
 		hideDuplicates: 'Скрыть дубликаты',
@@ -569,7 +576,6 @@ export const dictionaries = {
 		// DB Stats
 		dbStats: 'База данных',
 		totalRecords: 'Всего записей',
-		totalCalls: 'Всего звонков',
 		firstCallDate: 'Первый звонок',
 		lastCallDate: 'Последний звонок',
 		audioRecords: 'Аудиозаписей',

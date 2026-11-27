@@ -27,7 +27,7 @@
 		deleteCall,
 		playAudio,
 		addComment
-	} = $props<{
+	}: {
 		calls: CallRecord[];
 		loading: boolean;
 		sortBy: string;
@@ -44,7 +44,7 @@
 		deleteCall: (call: CallRecord) => void;
 		playAudio: (call: CallRecord, withTranscript?: boolean) => void;
 		addComment: (call: CallRecord) => void;
-	}>();
+	} = $props();
 
 	async function toggleExpand(call: CallRecord) {
 		call.expanded = !call.expanded;
@@ -55,7 +55,7 @@
 			}
 			call.loading_legs = true;
 			try {
-				const legs = await api.getCallLegs(call.linkedid);
+				const legs = await api.getCallLegs(call.linkedid, settings.enableSTT);
 				call.legs = legs;
 			} catch (e) {
 				console.error(e);
@@ -303,7 +303,7 @@
 						
 						<td class="table-td">
 							{#if call.filename && call.filename !== 'none'}
-								{#if call.recordings_count > 1}
+								{#if call.recordings_count && call.recordings_count > 1}
 									<div class="flex items-center justify-center">
 										<span class="inline-flex items-center justify-center gap-1.5 px-2.5 h-8 rounded-lg bg-transparent border border-blue-400/60 dark:border-blue-700 text-blue-500 dark:text-blue-400 shadow-sm" title={t('complexCallAudio') || 'Audio tracks'}>
 											<Icon name="icon_30" class="w-4 h-4 shrink-0" />

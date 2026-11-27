@@ -11,12 +11,12 @@
 		globalAudioPlaying = $bindable(false), 
 		formattedDate = '', 
 		formattedTime = '' 
-	} = $props<{
+	}: {
 		activeAudioCall?: any | null;
 		globalAudioPlaying?: boolean;
 		formattedDate?: string;
 		formattedTime?: string;
-	}>();
+	} = $props();
 
 	let transcriptContainer: HTMLDivElement | null = $state(null);
 	let currentTime = $state(0);
@@ -61,6 +61,7 @@
 			
 			{#if settings.enableSTT && store.showTranscript && activeAudioCall.transcript}
 				<div class="absolute bottom-[calc(100%+0.75rem)] left-0 w-full bg-blue-700 dark:bg-[#0B1120] border border-white/20 dark:border-white/5 rounded-2xl shadow-2xl dark:shadow-[0_0_50px_rgba(0,0,0,0.6)] flex flex-col transition-all animate-in slide-in-from-bottom-4 duration-300">
+					<!-- svelte-ignore a11y_no_static_element_interactions -->
 					<div 
 						bind:this={transcriptContainer}
 						onwheel={handleManualScroll}

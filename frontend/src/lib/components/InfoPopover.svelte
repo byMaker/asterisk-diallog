@@ -4,9 +4,9 @@
 	import Modal from './Modal.svelte';
 	import { t } from '$lib/stores/i18n.svelte';
 
-	let { call } = $props<{
+	let { call }: {
 		call: any;
-	}>();
+	} = $props();
 
 	let isOpen = $state(false);
 	let popoverRef = $state<HTMLDivElement | null>(null);

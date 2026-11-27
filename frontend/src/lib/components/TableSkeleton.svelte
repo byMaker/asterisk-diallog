@@ -1,9 +1,9 @@
 <script lang="ts">
-	let { rows = 10, showTechDetails = false, allowDelete = false } = $props<{
+	let { rows = 10, showTechDetails = false, allowDelete = false }: {
 		rows?: number;
 		showTechDetails?: boolean;
 		allowDelete?: boolean;
-	}>();
+	} = $props();
 </script>
 
 {#each Array(rows) as _, i}

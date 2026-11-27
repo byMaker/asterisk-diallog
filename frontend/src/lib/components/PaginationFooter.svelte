@@ -3,12 +3,12 @@
 	import { t } from '$lib/stores/i18n.svelte';
 	import { onMount, onDestroy } from 'svelte';
 
-	let { itemsPerPage = $bindable(100), currentPage = $bindable(1), totalCalls = 0, loadCalls } = $props<{
+	let { itemsPerPage = $bindable(100), currentPage = $bindable(1), totalCalls = 0, loadCalls }: {
 		itemsPerPage: number;
 		currentPage: number;
 		totalCalls: number;
 		loadCalls: () => void;
-	}>();
+	} = $props();
 
 	let isPaginationDropdownOpen = $state(false);
 	let paginationDropdownRef = $state<HTMLElement | null>(null);
@@ -52,7 +52,7 @@
 				onclick={() => isPaginationDropdownOpen = !isPaginationDropdownOpen}
 			>
 				{itemsPerPage}
-				<Icon name="icon_50" class="w-4 h-4 text-slate-400 transition-transform ${isPaginationDropdownOpen ? 'rotate-180' : ''}" />
+				<Icon name="icon_50" class="w-4 h-4 text-slate-400 transition-transform {isPaginationDropdownOpen ? 'rotate-180' : ''}" />
 			</button>
 			{#if isPaginationDropdownOpen}
 				<ul class="absolute right-0 bottom-full mb-1 w-full min-w-[70px] bg-white dark:bg-[#18181b] border border-slate-200 dark:border-[#27272a] rounded-lg shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] py-1 z-50 overflow-hidden">

@@ -2,7 +2,6 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import { addToast } from '$lib/stores/toast.svelte.js';
 	import { t } from '$lib/stores/i18n.svelte';
-	import { browser } from '$app/environment';
 	import { tooltip } from '$lib/actions/tooltip';
 	import { settings } from '$lib/stores/settings.svelte';
 
@@ -12,13 +11,13 @@
 		playing = $bindable(false),
 		currentTime = $bindable(0),
 		duration = $bindable(0)
-	} = $props<{ 
+	}: { 
 		src: string, 
 		autoPlay?: boolean, 
 		playing?: boolean,
 		currentTime?: number,
 		duration?: number
-	}>();
+	} = $props();
 
 	let audio: HTMLAudioElement;
 	let seeking = $state(false);
@@ -65,7 +64,7 @@
 	}
 </script>
 
-<div class="flex items-center gap-3 bg-black/5 dark:bg-black/20 rounded-xl pl-1.5 pr-2.5 py-1.5 w-full transition-all border ${playing ? 'opacity-100 border-teal-500/50' : 'opacity-60 group-hover:opacity-100 border-transparent'}">
+<div class="flex items-center gap-3 bg-black/5 dark:bg-black/20 rounded-xl pl-1.5 pr-2.5 py-1.5 w-full transition-all border {playing ? 'opacity-100 border-teal-500/50' : 'opacity-60 group-hover:opacity-100 border-transparent'}">
 	<audio
 		bind:this={audio}
 		bind:volume={settings.audioVolume}

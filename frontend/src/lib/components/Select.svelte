@@ -10,13 +10,13 @@
 		class: className = '',
 		title = undefined,
 		multiple = false
-	} = $props<{
+	}: {
 		value?: string;
 		options: { value: string; label: string; icon?: string; iconName?: string; iconClass?: string }[];
 		class?: string;
 		title?: string;
 		multiple?: boolean;
-	}>();
+	} = $props();
 
 	let isOpen = $state(false);
 	let containerRef = $state<HTMLDivElement | null>(null);
@@ -84,7 +84,7 @@
 						{@html selectedOption.icon}
 					</span>
 				{/if}
-				<span class="block truncate">{selectedOption?.label.replace('Status: ', '') || 'Select...'}</span>
+				<span class="block truncate">{selectedOption?.label.replace('Status: ', '') || t('selectOption')}</span>
 			{/if}
 		</div>
 		<Icon name="icon_53" class="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500 transition-transform duration-200 {isOpen ? 'rotate-180' : ''}" />

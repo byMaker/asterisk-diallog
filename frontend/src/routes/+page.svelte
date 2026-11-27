@@ -1,20 +1,10 @@
 <script lang="ts">
 	import Icon from '$lib/components/Icon.svelte';
-	import { onMount, untrack } from 'svelte';
-	import { slide, fade } from 'svelte/transition';
-	import { browser } from '$app/environment';
+	import { onMount } from 'svelte';
 	import { addToast } from '$lib/stores/toast.svelte.js';
 	import Analytics from '$lib/components/Analytics.svelte';
-	import Select from '$lib/components/Select.svelte';
-	import DateTimePicker from '$lib/components/DateTimePicker.svelte';
-	import AudioPlayer from '$lib/components/AudioPlayer.svelte';
-	import InfoPopover from '$lib/components/InfoPopover.svelte';
-	import CommentPopover from '$lib/components/CommentPopover.svelte';
 	import Modal from '$lib/components/Modal.svelte';
 	import { tooltip } from '$lib/actions/tooltip';
-	import ClearableInput from '$lib/components/ClearableInput.svelte';
-	import logo from '$lib/assets/logo.svg';
-	import favicon from '$lib/assets/favicon.svg';
 	import SettingsModal from '$lib/components/SettingsModal.svelte';
 	import { t } from '$lib/stores/i18n.svelte';
 	import CallFilters from '$lib/components/CallFilters.svelte';
@@ -27,19 +17,9 @@
 	import { api } from '$lib/api';
 	import type { SearchPreset, CallRecord } from '$lib/types';
 
-	let isPaginationDropdownOpen = $state(false);
-	let paginationDropdownRef = $state<HTMLElement | null>(null);
 	let isSettingsModalOpen = $state(false);
-
-	let isPresetDropdownOpen = $state(false);
-	let presetDropdownRef = $state<HTMLElement | null>(null);
-	let isSearchHelpOpen = $state(false);
-	let searchHelpRef = $state<HTMLElement | null>(null);
 	let newPresetTemplate = $state<Partial<SearchPreset> | null>(null);
 	let settingsStartTab = $state<'general' | 'presets'>('general');
-
-	let isDatePresetDropdownOpen = $state(false);
-	let datePresetDropdownRef = $state<HTMLElement | null>(null);
 
 	function applyDatePreset(preset: string) {
 		let start = new Date();
@@ -86,11 +66,9 @@
 
 		store.filterDateFrom = toStr(start);
 		store.filterDateTo = toStr(end);
-		isDatePresetDropdownOpen = false;
 	}
 
 	function openCreatePreset() {
-		isPresetDropdownOpen = false;
 		settingsStartTab = 'presets';
 		newPresetTemplate = {
 			src: store.filterSrc,
@@ -103,7 +81,6 @@
 	}
 
 	function openManagePresets() {
-		isPresetDropdownOpen = false;
 		newPresetTemplate = null;
 		settingsStartTab = 'presets';
 		isSettingsModalOpen = true;
@@ -111,24 +88,12 @@
 	
 	let allowDelete = $state(false);
 	let isDeleteModalOpen = $state(false);
-	let callToDelete = $state<any>(null);
+	let callToDelete = $state<CallRecord | null>(null);
 	let deleteFileCheckbox = $state(false);
 
 	let topbarRef: ReturnType<typeof Topbar> | undefined = $state();
 
 	function handleWindowClick(e: MouseEvent) {
-		if (isPaginationDropdownOpen && paginationDropdownRef && !paginationDropdownRef.contains(e.target as Node)) {
-			isPaginationDropdownOpen = false;
-		}
-		if (isPresetDropdownOpen && presetDropdownRef && !presetDropdownRef.contains(e.target as Node)) {
-			isPresetDropdownOpen = false;
-		}
-		if (isDatePresetDropdownOpen && datePresetDropdownRef && !datePresetDropdownRef.contains(e.target as Node)) {
-			isDatePresetDropdownOpen = false;
-		}
-		if (isSearchHelpOpen && searchHelpRef && !searchHelpRef.contains(e.target as Node)) {
-			isSearchHelpOpen = false;
-		}
 		if (topbarRef && typeof topbarRef.handleWindowClick === 'function') {
 			topbarRef.handleWindowClick(e);
 		}
@@ -202,14 +167,7 @@
 		}
 	}
 
-	function handleKeyPress(e: KeyboardEvent) {
-		if (e.key === 'Enter') {
-			store.currentPage = 1;
-			store.loadCalls();
-		}
-	}
-
-	async function saveComment(call: any) {
+	async function saveComment(call: CallRecord) {
 		try {
 			await api.saveComment(call.id, call.comment);
 			
@@ -442,7 +400,7 @@
 					{#if callToDelete.hidden_filename}
 						<p class="text-xs text-amber-600 dark:text-amber-500 mt-2 ml-8 flex items-center gap-1.5">
 							<Icon name="icon_71" class="w-3.5 h-3.5 shrink-0" />
-							{(t('smallFileWarning') as string).replace('{size}', callToDelete.min_size_limit)}
+							{(t('smallFileWarning') as string).replace('{size}', String(callToDelete.min_size_limit ?? 0))}
 						</p>
 					{/if}
 				</div>

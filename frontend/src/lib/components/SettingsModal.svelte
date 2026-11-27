@@ -14,7 +14,6 @@
 	import Modal from './Modal.svelte';
 	import Select from './Select.svelte';
 	import { tooltip } from '$lib/actions/tooltip';
-	import { browser } from '$app/environment';
 	import { addToast } from '../stores/toast.svelte.ts';
 	import ClearableInput from './ClearableInput.svelte';
 	import { t, getLanguagePreference, setLanguagePreference, type PreferenceLocale } from '../stores/i18n.svelte.ts';
@@ -25,7 +24,7 @@
 	import { settings } from '../stores/settings.svelte.ts';
 	import { api } from '$lib/api';
 
-	let { isOpen = $bindable(false), dateFormat = $bindable(), convertTimezone = $bindable(true), showTechDetails = $bindable(false), onsave, onclose, presetTemplate = null, startTab = 'general' } = $props<{
+	let { isOpen = $bindable(false), dateFormat = $bindable(), convertTimezone = $bindable(true), showTechDetails = $bindable(false), onsave, onclose, presetTemplate = null, startTab = 'general' }: {
 		isOpen: boolean;
 		dateFormat: string;
 		convertTimezone: boolean;
@@ -34,7 +33,7 @@
 		onclose?: () => void;
 		presetTemplate?: Partial<SearchPreset> | null;
 		startTab?: 'general' | 'presets' | 'dbStats' | 'about' | 'aggregation';
-	}>();
+	} = $props();
 
 	let activeTab = $state<'general' | 'presets' | 'dbStats' | 'about' | 'aggregation'>('general');
 	let isLicenseModalOpen = $state(false);
@@ -63,12 +62,12 @@
 
 	let presetError = $derived.by(() => {
 		if (!editingPreset && settings.searchPresets.length >= 10) {
-			return 'Maximum 10 presets limit reached';
+			return t('presetsLimitReached');
 		}
 		const name = newPresetName.trim().toLowerCase();
 		if (name) {
 			const exists = settings.searchPresets.some(p => p.name.toLowerCase() === name && p.id !== editingPreset?.id);
-			if (exists) return 'Preset with this name already exists';
+			if (exists) return t('presetAlreadyExists');
 		}
 		return null;
 	});
@@ -80,10 +79,10 @@
 				activeTab = 'presets';
 				editingPreset = null;
 				newPresetName = '';
-				newPresetSrc = presetTemplate.src;
-				newPresetDst = presetTemplate.dst;
-				newPresetDisp = presetTemplate.disposition;
-				newPresetSearch = presetTemplate.search;
+				newPresetSrc = presetTemplate.src || '';
+				newPresetDst = presetTemplate.dst || '';
+				newPresetDisp = presetTemplate.disposition || '';
+				newPresetSearch = presetTemplate.search || '';
 				newPresetSrcDstOp = presetTemplate.srcDstOp || 'and';
 			} else {
 				activeTab = startTab;
@@ -432,21 +431,14 @@
 					<div class="pt-2 border-t border-slate-100 dark:border-slate-800 mt-2">
 						<div class="flex items-center justify-between">
 							<div>
-								<label for="enable-stt" class="text-xs font-semibold text-slate-800 dark:text-slate-200">Отображать STT (Транскрипт)</label>
-								<p class="text-[10px] text-slate-500 mt-0.5">Показывать текст распознанного звонка, если он есть в БД</p>
+								<label for="enable-stt" class="text-xs font-semibold text-slate-800 dark:text-slate-200">{t('enableSTT')}</label>
+								<p class="text-[10px] text-slate-500 mt-0.5">{t('enableSTTDesc')}</p>
 							</div>
 							<label class="relative inline-flex items-center cursor-pointer ml-3">
 								<input type="checkbox" id="enable-stt" class="sr-only peer" bind:checked={settings.enableSTT}>
 								<div class="w-9 h-5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-teal-500 dark:peer-focus:ring-teal-800 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-slate-600 peer-checked:bg-teal-500"></div>
 							</label>
 						</div>
-						
-						{#if settings.enableSTT}
-							<div class="mt-3">
-								<label for="stt-column-name" class="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-2">Название колонки в БД</label>
-								<ClearableInput id="stt-column-name" class="form-input w-full" bind:value={settings.sttColumnName} placeholder="transcript" />
-							</div>
-						{/if}
 					</div>
 
 
@@ -522,10 +514,10 @@
 									<div class="min-w-0 pr-3">
 										<div class="font-semibold text-sm text-slate-800 dark:text-slate-200 truncate">{preset.name}</div>
 										<div class="text-[11px] text-slate-500 truncate mt-0.5 flex gap-2">
-											{#if preset.src}<span>Src: {preset.src}</span>{/if}
-											{#if preset.dst}<span>Dst: {preset.dst}</span>{/if}
-											{#if preset.disposition}<span>Status: {preset.disposition}</span>{/if}
-											{#if preset.search}<span>Search: {preset.search}</span>{/if}
+											{#if preset.src}<span>{t('src')}: {preset.src}</span>{/if}
+											{#if preset.dst}<span>{t('dst')}: {preset.dst}</span>{/if}
+											{#if preset.disposition}<span>{t('colStatus')}: {preset.disposition}</span>{/if}
+											{#if preset.search}<span>{t('search')}: {preset.search}</span>{/if}
 										</div>
 									</div>
 									<div class="flex shrink-0 gap-1">
@@ -697,7 +689,7 @@
 				<div class="flex flex-col items-center justify-center text-center space-y-2">
 					<img src={logo} alt="Asterisk DialLog Logo" class="h-12 sm:h-14 w-auto drop-shadow-sm" />
 					<div>
-						<p class="text-sm text-slate-500 dark:text-slate-400 mt-2 font-medium">Modern Asterisk CDR Viewer</p>
+						<p class="text-sm text-slate-500 dark:text-slate-400 mt-2 font-medium">{t('aboutSubtitle')}</p>
 						<p class="text-xs text-slate-400 dark:text-slate-500 font-mono mt-1">{appVersion}</p>
 					</div>
 				</div>
