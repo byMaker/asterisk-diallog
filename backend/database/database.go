@@ -5,13 +5,54 @@ import (
 	"log"
 	"net/url"
 	"os"
+	"regexp"
 	"time"
 
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
 )
 
-var DB *gorm.DB
+var (
+	DB            *gorm.DB
+	STTColumnName string
+	HasSTTColumn  bool
+)
+
+var validIdentifierRegex = regexp.MustCompile(`^[a-zA-Z_][a-zA-Z0-9_]*$`)
+
+// ValidateIdentifier checks whether a SQL column identifier is safe to interpolate.
+func ValidateIdentifier(name string) bool {
+	return validIdentifierRegex.MatchString(name)
+}
+
+// InitSTTConfig resolves the configured STT column name and checks if it exists in the cdr table.
+func InitSTTConfig() {
+	col := os.Getenv("STT_COLUMN_NAME")
+	if col == "" {
+		col = os.Getenv("PUBLIC_STT_COLUMN_NAME")
+	}
+	if col == "" {
+		col = "transcript"
+	}
+
+	if !ValidateIdentifier(col) {
+		log.Printf("WARNING: Invalid STT column name %q; disabling STT support", col)
+		STTColumnName = ""
+		HasSTTColumn = false
+		return
+	}
+
+	STTColumnName = col
+	if DB != nil && !DB.DryRun {
+		HasSTTColumn = DB.Migrator().HasColumn("cdr", STTColumnName)
+		if HasSTTColumn {
+			log.Printf("STT support enabled using column %q", STTColumnName)
+		}
+	} else {
+		HasSTTColumn = false
+	}
+}
 
 func Connect() {
 	user := os.Getenv("DB_USER")
@@ -43,8 +84,17 @@ func Connect() {
 	var err error
 	maxRetries := 10
 
+	var gormLogger logger.Interface
+	if os.Getenv("DB_DEBUG") == "true" {
+		gormLogger = logger.Default.LogMode(logger.Info)
+	} else {
+		gormLogger = logger.Default.LogMode(logger.Warn)
+	}
+
 	for i := 0; i < maxRetries; i++ {
-		db, err = gorm.Open(mysql.Open(dsn), &gorm.Config{})
+		db, err = gorm.Open(mysql.Open(dsn), &gorm.Config{
+			Logger: gormLogger,
+		})
 		if err == nil {
 			break
 		}
@@ -58,4 +108,5 @@ func Connect() {
 
 	log.Println("Successfully connected to the database")
 	DB = db
+	InitSTTConfig()
 }

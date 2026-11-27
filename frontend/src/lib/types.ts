@@ -1,5 +1,5 @@
 export interface CallRecord {
-	id: string;
+	id: number;
 	calldate: string;
 	clid: string;
 	src: string;
@@ -25,6 +25,7 @@ export interface CallRecord {
 	recordings_count?: number;
 	unique_dst_count?: number;
 	business_status?: string;
+	transcript?: string;
 	linkedid?: string;
 	expanded?: boolean;
 	legs?: CallRecord[];

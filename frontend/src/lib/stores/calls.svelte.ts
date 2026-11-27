@@ -98,9 +98,6 @@ export class CallsStore {
 		
 		if (settings.enableSTT) {
 			params.append('stt_enabled', 'true');
-			if (settings.sttColumnName) {
-				params.append('stt_column', settings.sttColumnName);
-			}
 		}
 		
 		params.append('limit', settings.itemsPerPage.toString());

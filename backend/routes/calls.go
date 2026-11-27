@@ -35,7 +35,8 @@ func RegisterCallRoutes(r *gin.Engine) {
 
 func GetConfig(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
-		"allow_delete": os.Getenv("ALLOW_DELETE") == "true",
+		"allow_delete":  os.Getenv("ALLOW_DELETE") == "true",
+		"stt_available": database.HasSTTColumn,
 	})
 }
 
@@ -165,11 +166,8 @@ func GetCalls(c *gin.Context) {
 		GroupByLinkedid: c.Query("group_by_linkedid") == "true",
 	}
 
-	sttEnabled := c.Query("stt_enabled") == "true"
-	sttColumn := c.Query("stt_column")
-	if sttColumn == "" {
-		sttColumn = "transcript"
-	}
+	sttEnabled := c.Query("stt_enabled") == "true" && database.HasSTTColumn && database.ValidateIdentifier(database.STTColumnName)
+	sttColumn := database.STTColumnName
 
 	limitStr := c.Query("limit")
 	pageStr := c.Query("page")
@@ -317,7 +315,7 @@ func GetCalls(c *gin.Context) {
 			SUBSTRING_INDEX(GROUP_CONCAT(filename ORDER BY CASE WHEN filename != '' AND filename != 'none' THEN 0 ELSE 1 END, calldate ASC SEPARATOR '|'), '|', 1) as filename`
 		
 		if sttEnabled {
-			aggSelect += `, SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(` + sttColumn + `, '') ORDER BY calldate DESC, id DESC SEPARATOR '|'), '|', 1) as transcript`
+			aggSelect += ", SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(`" + sttColumn + "`, '') ORDER BY calldate DESC, id DESC SEPARATOR '|'), '|', 1) as transcript"
 		}
 
 		if err := query.Select(aggSelect).Group("IF(linkedid = '' OR linkedid IS NULL, CAST(id AS CHAR), linkedid)").Order(orderClause).Offset(offset).Limit(limit).Find(&calls).Error; err != nil {
@@ -333,7 +331,7 @@ func GetCalls(c *gin.Context) {
 			END as business_status`
 		
 		if sttEnabled {
-			selectClause += `, ` + sttColumn + ` as transcript`
+			selectClause += ", `" + sttColumn + "` as transcript"
 		}
 
 		query = services.BuildFilterQuery(params).Select(selectClause)
@@ -357,7 +355,7 @@ func GetCalls(c *gin.Context) {
 		if calls[i].Filename != "" && calls[i].Filename != "none" {
 			baseFilename := strings.TrimSuffix(calls[i].Filename, filepath.Ext(calls[i].Filename))
 			
-			// recursiveSearch = false, так как сканировать весь диск для 100 звонков - убьет IO
+			// Avoid full recursive disk scan per row to prevent excessive I/O on large pages
 			relPath, info, err := FindAudioFile(monitorDir, baseFilename, calls[i].Calldate)
 
 			if err == nil {
@@ -410,13 +408,10 @@ func GetCallLegs(c *gin.Context) {
 	}
 
 	var legs []models.CDR
-	sttEnabled := c.Query("stt_enabled") == "true"
-	sttColumn := c.Query("stt_column")
-	if sttColumn == "" {
-		sttColumn = "transcript"
-	}
+	sttEnabled := c.Query("stt_enabled") == "true" && database.HasSTTColumn && database.ValidateIdentifier(database.STTColumnName)
+	sttColumn := database.STTColumnName
 	
-	selectClause := `*, CASE 
+	selectClause := `cdr.*, CASE 
 				WHEN disposition = 'ANSWERED' AND dstchannel != '' THEN 'ANSWERED'
 				WHEN disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) AND LOWER(lastapp) NOT IN ('hangup', 'queue', 'appqueue') THEN 'AUTOANSWER'
 				WHEN disposition = 'ANSWERED' AND (dstchannel = '' OR dstchannel IS NULL) AND LOWER(lastapp) IN ('hangup', 'queue', 'appqueue') THEN 'NO ANSWER'
@@ -424,10 +419,10 @@ func GetCallLegs(c *gin.Context) {
 			END as business_status`
 			
 	if sttEnabled {
-		selectClause += `, ` + sttColumn + ` as transcript`
+		selectClause += ", `" + sttColumn + "` as transcript"
 	}
 
-	if err := database.DB.Select(selectClause).Where("linkedid = ?", linkedid).Order("calldate ASC").Find(&legs).Error; err != nil {
+	if err := database.DB.Model(&models.CDR{}).Select(selectClause).Where("linkedid = ?", linkedid).Order("calldate ASC").Find(&legs).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}

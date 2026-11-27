@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS `cdr` (
   `sequence` int(11) NOT NULL DEFAULT 0,
   `filename` varchar(255) DEFAULT 'none',
   `comment` text DEFAULT NULL,
+  `transcript` text DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `calldate` (`calldate`),
   KEY `src` (`src`),

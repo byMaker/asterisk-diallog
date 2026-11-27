@@ -62,14 +62,9 @@ class SettingsStore {
 	get groupCallsByLinkedId() { return this.#groupCallsByLinkedId; }
 	set groupCallsByLinkedId(v: boolean) { this.#groupCallsByLinkedId = v; if (browser) localStorage.setItem('groupCallsByLinkedId', v ? 'true' : 'false'); }
 
-	#enableSTT = $state(browser ? (localStorage.getItem('enableSTT') === 'true') : false);
+	#enableSTT = $state(browser ? (localStorage.getItem('enableSTT') !== 'false') : true);
 	get enableSTT() { return this.#enableSTT; }
 	set enableSTT(v: boolean) { this.#enableSTT = v; if (browser) localStorage.setItem('enableSTT', v ? 'true' : 'false'); }
-
-	#sttColumnName = $state(browser ? (localStorage.getItem('sttColumnName') || 'transcript') : 'transcript');
-	get sttColumnName() { return this.#sttColumnName; }
-	set sttColumnName(v: string) { this.#sttColumnName = v; if (browser) localStorage.setItem('sttColumnName', v); }
-
 }
 
 export const settings = new SettingsStore();

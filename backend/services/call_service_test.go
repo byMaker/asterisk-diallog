@@ -78,7 +78,8 @@ func TestBuildFilterQuery(t *testing.T) {
 		SkipInitializeWithVersion: true,
 	})
 	db, err := gorm.Open(dialector, &gorm.Config{
-		DryRun: true,
+		DryRun:               true,
+		DisableAutomaticPing: true,
 	})
 	if err != nil {
 		t.Fatalf("Failed to initialize dry run db: %v", err)

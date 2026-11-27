@@ -27,7 +27,8 @@ func setupDryRunDB(t *testing.T) {
 		SkipInitializeWithVersion: true,
 	})
 	db, err := gorm.Open(dialector, &gorm.Config{
-		DryRun: true,
+		DryRun:               true,
+		DisableAutomaticPing: true,
 	})
 	if err != nil {
 		t.Fatalf("Failed to initialize dry run db: %v", err)
@@ -62,7 +63,7 @@ func TestGetConfig(t *testing.T) {
 func TestSystemVersion(t *testing.T) {
 	r := setupTestRouter()
 	r.GET("/api/system/version", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{"version": "1.5.2"})
+		c.JSON(http.StatusOK, gin.H{"version": "1.8.6"})
 	})
 
 	w := httptest.NewRecorder()
@@ -79,7 +80,23 @@ func TestSystemVersion(t *testing.T) {
 		t.Fatalf("Failed to parse JSON: %v", err)
 	}
 
-	if version, ok := response["version"].(string); !ok || version != "1.5.2" {
-		t.Errorf("Expected version 1.5.2, got %v", response["version"])
+	if version, ok := response["version"].(string); !ok || version != "1.8.6" {
+		t.Errorf("Expected version 1.8.6, got %v", response["version"])
+	}
+}
+
+func TestValidateIdentifier(t *testing.T) {
+	valid := []string{"transcript", "stt_text", "_custom_col1"}
+	for _, col := range valid {
+		if !database.ValidateIdentifier(col) {
+			t.Errorf("Expected %q to be a valid identifier", col)
+		}
+	}
+
+	invalid := []string{"", "123col", "transcript; DROP TABLE cdr;--", "col name", "col`name", "(SELECT 1)"}
+	for _, col := range invalid {
+		if database.ValidateIdentifier(col) {
+			t.Errorf("Expected %q to be rejected as invalid identifier", col)
+		}
 	}
 }

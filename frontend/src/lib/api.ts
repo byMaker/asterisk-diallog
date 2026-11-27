@@ -33,8 +33,9 @@ export const api = {
 		return handleResponse(res);
 	},
 
-	async getCallLegs(linkedid: string) {
-		const res = await fetch(`${BASE_URL}/api/calls/legs/${encodeURIComponent(linkedid)}`);
+	async getCallLegs(linkedid: string, sttEnabled: boolean = false) {
+		const query = sttEnabled ? '?stt_enabled=true' : '';
+		const res = await fetch(`${BASE_URL}/api/calls/legs/${encodeURIComponent(linkedid)}${query}`);
 		return handleResponse(res);
 	},
 
